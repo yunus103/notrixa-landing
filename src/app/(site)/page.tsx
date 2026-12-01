@@ -1,12 +1,21 @@
 import { Metadata } from "next";
 import { cachedFetch } from "@/sanity/lib/client";
-import { homePageQuery } from "@/sanity/lib/queries";
+import { blogFallbackQuery, homePageQuery } from "@/sanity/lib/queries";
 import { buildMetadata } from "@/lib/seo";
 import { HeroSection } from "@/components/home/HeroSection";
-import { StatsStrip } from "@/components/home/StatsStrip";
+import { StatsSection } from "@/components/home/StatsSection";
+import { ReturnCostSection } from "@/components/home/ReturnCostSection";
 import { HowItWorks } from "@/components/home/HowItWorks";
+import { PanelSection } from "@/components/home/PanelSection";
+import { SetupSection } from "@/components/home/SetupSection";
+import { ReferencesSection } from "@/components/home/ReferencesSection";
+import { SecuritySection } from "@/components/home/SecuritySection";
+import { PricingSection } from "@/components/home/PricingSection";
+import { FaqSection } from "@/components/home/FaqSection";
+import { FinalCtaSection } from "@/components/home/FinalCtaSection";
+import { BlogSection } from "@/components/home/BlogSection";
 import { scenarios } from "@/content/scenarios";
-import { HomePage as HomePageType } from "@/types";
+import type { BlogPost, HomePage as HomePageType } from "@/types";
 
 async function getHomePage() {
   return cachedFetch<HomePageType>(homePageQuery, {}, { next: { tags: ["home", "home:featured"] } });
@@ -17,38 +26,35 @@ export async function generateMetadata(): Promise<Metadata> {
   return buildMetadata({ canonicalPath: "/", pageSeo: data?.seo });
 }
 
-// Temporary scaffold: proves the data layer end to end. Each section is
-// replaced by its designed component in the prototype phase.
 export default async function HomePage() {
   const data = await getHomePage();
+  const { stats, problem, howItWorks, panel, setup, references, security, pricing, faq, finalCta, blog } = data ?? {};
 
-  const stageNames = data?.howItWorks?.stages?.map((stage) => stage.title) ?? [];
+  // Hand-picked posts win; otherwise the latest 3, fetched only when the section is on.
+  const blogPosts = !blog?.enabled
+    ? []
+    : blog.featuredPosts?.length
+      ? blog.featuredPosts
+      : await cachedFetch<BlogPost[]>(blogFallbackQuery, {}, { next: { tags: ["blog:list"] } });
 
-  const sections = [
-    { id: "sorun", data: data?.problem },
-    { id: "panel", data: data?.panel },
-    { id: "entegrasyonlar", data: data?.setup },
-    { id: "referanslar", data: data?.references },
-    { id: "guvenlik", data: data?.security },
-    { id: "fiyatlandirma", data: data?.pricing },
-    { id: "sss", data: data?.faq },
-    { id: "iletisime-gecin", data: data?.finalCta },
-    { id: "blog", data: data?.blog },
-  ].filter((section) => section.data?.enabled);
+  const stageNames = howItWorks?.stages?.map((stage) => stage.title) ?? [];
+  const carriers = setup?.carriers ?? [];
+  const visibleStats = stats?.enabled ? stats : undefined;
 
   return (
     <>
-      <HeroSection hero={data?.hero} integrations={data?.setup?.integrations} scenario={scenarios[0]} stageNames={stageNames} />
-      <StatsStrip stats={data?.stats} />
-      <HowItWorks data={data?.howItWorks} scenarios={scenarios} />
-      <div className="divide-y divide-rule px-6 md:px-14">
-        {sections.map((section) => (
-          <section key={section.id} id={section.id} className="py-6">
-            <h2 className="text-2xl font-semibold">{section.data?.title}</h2>
-            {section.data?.intro && <p className="mt-2 max-w-[60ch] text-ink-2">{section.data.intro}</p>}
-          </section>
-        ))}
-      </div>
+      <HeroSection hero={data?.hero} integrations={setup?.integrations} scenario={scenarios[0]} stageNames={stageNames} />
+      {(visibleStats || carriers.length > 0) && <StatsSection stats={visibleStats} carriers={carriers} />}
+      {problem?.enabled && <ReturnCostSection data={problem} />}
+      {howItWorks?.enabled && <HowItWorks data={howItWorks} scenarios={scenarios} />}
+      {panel?.enabled && <PanelSection data={panel} />}
+      {setup?.enabled && <SetupSection data={setup} />}
+      {references?.enabled && <ReferencesSection data={references} />}
+      {security?.enabled && <SecuritySection data={security} />}
+      {pricing?.enabled && <PricingSection data={pricing} />}
+      {faq?.enabled && <FaqSection data={faq} />}
+      {finalCta?.enabled && <FinalCtaSection data={finalCta} />}
+      {blog?.enabled && blogPosts.length > 0 && <BlogSection title={blog.title} posts={blogPosts} />}
     </>
   );
 }

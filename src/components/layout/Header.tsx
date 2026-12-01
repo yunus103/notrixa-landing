@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
-import { SanityImage } from "@/components/ui/SanityImage";
 import { ButtonLink } from "@/components/site/ButtonLink";
+import { Container } from "@/components/site/Container";
+import { Wordmark } from "@/components/site/Wordmark";
 import { cn } from "@/lib/utils";
 import type { LinkButton, NavItem, SanityImage as SanityImageType } from "@/types";
 
@@ -17,19 +18,7 @@ export interface HeaderProps {
   cta?: LinkButton;
 }
 
-function Wordmark({ siteName, logo }: Pick<HeaderProps, "siteName" | "logo">) {
-  if (logo?.asset) {
-    return <SanityImage image={logo} width={320} height={80} fit="max" priority className="h-7 w-auto object-contain object-left" />;
-  }
-  return (
-    <span className="flex items-center gap-2.5">
-      <span aria-hidden className="grid size-7 place-items-center rounded-[3px] bg-graphite font-mono text-sm font-semibold text-signal">
-        N
-      </span>
-      <span className="text-[19px] font-semibold tracking-[-0.01em]">{siteName}</span>
-    </span>
-  );
-}
+const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export function Header({ siteName, logo, links = [], loginButton, cta }: HeaderProps) {
   const pathname = usePathname();
@@ -37,12 +26,34 @@ export function Header({ siteName, logo, links = [], loginButton, cta }: HeaderP
   const [openOnPath, setOpenOnPath] = useState<string | null>(null);
   const menuOpen = openOnPath === pathname;
   const closeMenu = () => setOpenOnPath(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!menuOpen) return;
+    const toggle = toggleRef.current;
+    const panel = panelRef.current;
     document.body.style.overflow = "hidden";
+    panel?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpenOnPath(null);
+      if (e.key === "Escape") {
+        setOpenOnPath(null);
+        toggle?.focus();
+        return;
+      }
+      // Keep Tab focus inside the toggle button + menu panel while open.
+      if (e.key !== "Tab" || !panel || !toggle) return;
+      const items = [toggle, ...panel.querySelectorAll<HTMLElement>(FOCUSABLE)];
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
@@ -54,73 +65,83 @@ export function Header({ siteName, logo, links = [], loginButton, cta }: HeaderP
   const isActive = (href: string) => !href.includes("#") && href !== "/" && pathname.startsWith(href);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-ink bg-paper/95 backdrop-blur-sm">
-      <div className="flex h-16 items-center justify-between gap-6 px-5 sm:px-8 md:px-10 xl:px-14">
-        <Link href="/" aria-label={`${siteName} ana sayfa`} className="shrink-0 rounded-[3px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">
-          <Wordmark siteName={siteName} logo={logo} />
-        </Link>
+    <>
+      <header className="sticky top-0 z-50 border-b border-line bg-[color-mix(in_oklab,var(--bg)_78%,transparent)] backdrop-blur-[14px]">
+        <Container className="flex h-[var(--header-h)] items-center justify-between gap-6">
+          <Link href="/" aria-label={`${siteName} ana sayfa`} className="shrink-0 rounded-md">
+            <Wordmark siteName={siteName} logo={logo} priority />
+          </Link>
 
-        <nav aria-label="Ana menü" className="hidden lg:block">
-          <ul className="flex items-center gap-7">
-            {links.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  target={item.openInNewTab ? "_blank" : undefined}
-                  aria-current={isActive(item.href) ? "page" : undefined}
-                  className={cn(
-                    "text-[15px] text-ink-2 underline-offset-[6px] transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink",
-                    isActive(item.href) && "text-ink underline decoration-signal decoration-2"
-                  )}
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div className="flex items-center gap-2">
-          {loginButton && <ButtonLink button={loginButton} variant="outline" size="sm" className="hidden sm:inline-flex" />}
-          {cta && <ButtonLink button={cta} variant="primary" size="sm" className="hidden sm:inline-flex" />}
-          <button
-            type="button"
-            onClick={() => (menuOpen ? closeMenu() : setOpenOnPath(pathname))}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
-            aria-label={menuOpen ? "Menüyü kapat" : "Menüyü aç"}
-            className="grid size-10 place-items-center rounded-[3px] border border-ink lg:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-          >
-            {menuOpen ? <X size={18} /> : <Menu size={18} />}
-          </button>
-        </div>
-      </div>
-
-      {menuOpen && (
-        <div id="mobile-menu" className="fixed inset-x-0 top-16 bottom-0 flex flex-col overflow-y-auto border-t border-ink bg-paper lg:hidden">
-          <nav aria-label="Mobil menü" className="flex-1">
-            <ul>
+          <nav aria-label="Ana menü" className="hidden lg:block">
+            <ul className="flex items-center gap-[30px]">
               {links.map((item) => (
-                <li key={item.href} className="border-b border-rule">
+                <li key={item.href}>
                   <Link
                     href={item.href}
                     target={item.openInNewTab ? "_blank" : undefined}
-                    onClick={closeMenu}
-                    className="flex items-center justify-between px-5 py-4 text-2xl font-medium tracking-[-0.01em] sm:px-8"
+                    aria-current={isActive(item.href) ? "page" : undefined}
+                    className={cn("rounded-sm text-[14.5px] text-fg-muted transition-colors hover:text-fg", isActive(item.href) && "text-fg")}
                   >
                     {item.label}
-                    <span aria-hidden className="font-mono text-base text-ink-2">→</span>
                   </Link>
                 </li>
               ))}
             </ul>
           </nav>
-          <div className="grid gap-3 border-t border-ink p-5 sm:grid-cols-2 sm:p-8">
-            {loginButton && <ButtonLink button={loginButton} variant="outline" arrow onClick={closeMenu} />}
-            {cta && <ButtonLink button={cta} variant="primary" arrow onClick={closeMenu} />}
+
+          <div className="flex items-center gap-2.5">
+            {loginButton && <ButtonLink button={loginButton} variant="secondary" size="sm" className="hidden lg:inline-flex" />}
+            {cta && <ButtonLink button={cta} variant="primary" size="sm" />}
+            <button
+              ref={toggleRef}
+              type="button"
+              onClick={() => (menuOpen ? closeMenu() : setOpenOnPath(pathname))}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              aria-label={menuOpen ? "Menüyü kapat" : "Menüyü aç"}
+              className="grid size-[38px] place-items-center rounded-[9px] border border-line-strong bg-surface-2/60 text-fg transition-colors hover:bg-surface-3 lg:hidden"
+            >
+              {menuOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
           </div>
+        </Container>
+      </header>
+
+      {/* Rendered outside <header>: its backdrop-filter would become the containing block for this fixed panel. */}
+      {menuOpen && (
+        <div
+          id="mobile-menu"
+          ref={panelRef}
+          className="fixed inset-x-0 top-[var(--header-h)] bottom-0 z-40 flex animate-in flex-col overflow-y-auto border-t border-line bg-bg duration-200 fade-in slide-in-from-top-2 lg:hidden"
+        >
+          <Container className="flex flex-1 flex-col py-4">
+            <nav aria-label="Mobil menü" className="flex-1">
+              <ul>
+                {links.map((item) => (
+                  <li key={item.href} className="border-b border-line">
+                    <Link
+                      href={item.href}
+                      target={item.openInNewTab ? "_blank" : undefined}
+                      aria-current={isActive(item.href) ? "page" : undefined}
+                      onClick={closeMenu}
+                      className="flex items-center justify-between py-4 text-[22px] font-medium tracking-[-0.02em] text-fg"
+                    >
+                      {item.label}
+                      <span aria-hidden className="font-mono text-base text-fg-faint">
+                        →
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <div className="grid gap-3 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:grid-cols-2">
+              {loginButton && <ButtonLink button={loginButton} variant="secondary" onClick={closeMenu} />}
+              {cta && <ButtonLink button={cta} variant="primary" arrow onClick={closeMenu} />}
+            </div>
+          </Container>
         </div>
       )}
-    </header>
+    </>
   );
 }

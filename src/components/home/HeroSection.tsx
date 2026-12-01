@@ -35,7 +35,7 @@ export function HeroSection({ hero, integrations = [], scenario, stageNames }: H
           {hero.subtitle && <p className="mt-7 max-w-[54ch] text-[17px] leading-relaxed text-ink-2 sm:text-lg">{hero.subtitle}</p>}
           <div className="mt-9 flex flex-wrap gap-3">
             {hero.primaryButton && <ButtonLink button={hero.primaryButton} variant="primary" arrow />}
-            {hero.secondaryButton && <ButtonLink button={hero.secondaryButton} variant="outline" />}
+            {hero.secondaryButton && <ButtonLink button={hero.secondaryButton} variant="secondary" />}
           </div>
         </div>
 

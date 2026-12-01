@@ -1,28 +1,10 @@
 import Link from "next/link";
-import {
-  FaInstagram,
-  FaFacebook,
-  FaLinkedin,
-  FaYoutube,
-  FaTiktok,
-  FaPinterest,
-  FaWhatsapp,
-} from "react-icons/fa";
+import { FaInstagram, FaFacebook, FaLinkedin, FaYoutube, FaTiktok, FaPinterest, FaWhatsapp } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
-import { RiMailLine, RiPhoneLine, RiMapPinLine } from "react-icons/ri";
-
-import { SiteSettings, Navigation } from "@/types";
-
-type NavItem = {
-  label: string;
-  href: string;
-  openInNewTab?: boolean;
-};
-
-type SocialLink = {
-  platform: string;
-  url: string;
-};
+import { Mail, MapPin, Phone } from "lucide-react";
+import { Container } from "@/components/site/Container";
+import { Wordmark } from "@/components/site/Wordmark";
+import type { Navigation, NavItem, SiteSettings } from "@/types";
 
 const socialIconMap: Record<string, React.ElementType> = {
   instagram: FaInstagram,
@@ -35,108 +17,125 @@ const socialIconMap: Record<string, React.ElementType> = {
   whatsapp: FaWhatsapp,
 };
 
-function resolveHref(item: NavItem): string {
-  return item.href || "#";
+const linkClass = "rounded-sm text-[14.5px] text-fg-muted transition-colors hover:text-fg";
+
+function FooterLink({ item }: { item: NavItem }) {
+  return (
+    <Link
+      href={item.href || "#"}
+      prefetch={false}
+      target={item.openInNewTab ? "_blank" : undefined}
+      rel={item.openInNewTab ? "noopener noreferrer" : undefined}
+      className={linkClass}
+    >
+      {item.label}
+    </Link>
+  );
 }
 
-export function Footer({ settings, navigation }: { settings: SiteSettings; navigation: Navigation }) {
-  const footerLinks: NavItem[] = navigation?.footerLinks || [];
-  const socialLinks: SocialLink[] = (settings?.socialLinks || []).filter((s: SocialLink) => s.url);
+export function Footer({ settings, navigation }: { settings?: SiteSettings; navigation?: Navigation }) {
+  const allLinks = navigation?.footerLinks ?? [];
+  // Items with sub-links become their own titled column; plain items share one column.
+  const groups = allLinks.filter((item) => item.subLinks?.length);
+  const flatLinks = allLinks.filter((item) => !item.subLinks?.length);
+  const socialLinks = (settings?.socialLinks ?? []).filter((s) => s.url && socialIconMap[s.platform]);
   const contact = settings?.contactInfo;
-  const currentYear = new Date().getFullYear();
+  const whatsapp = contact?.whatsappNumber?.replace(/\D/g, "");
+  const hasContact = contact?.email || contact?.phone || whatsapp || contact?.address;
 
   return (
-    <footer className="border-t bg-background">
-      <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-
-          {/* Marka & İletişim */}
-          <div className="space-y-4">
-            <h3 className="font-bold text-lg">{settings?.siteName}</h3>
-            {settings?.siteTagline && (
-              <p className="text-sm text-muted-foreground">{settings.siteTagline}</p>
-            )}
-            <div className="space-y-2">
-              {contact?.phone && (
-                <a
-                  href={`tel:${contact.phone}`}
-                  className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
-                >
-                  <RiPhoneLine className="shrink-0" />
-                  {contact.phone}
-                </a>
-              )}
-              {contact?.email && (
-                <a
-                  href={`mailto:${contact.email}`}
-                  className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
-                >
-                  <RiMailLine className="shrink-0" />
-                  {contact.email}
-                </a>
-              )}
-              {contact?.address && (
-                <p className="flex items-start gap-2 text-sm text-muted-foreground">
-                  <RiMapPinLine className="shrink-0 mt-0.5" />
-                  {contact.address}
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* Footer Linkleri */}
-          {footerLinks.length > 0 && (
-            <div className="space-y-4">
-              <h3 className="font-bold text-sm uppercase tracking-wider">Hızlı Linkler</h3>
-              <nav className="space-y-2">
-                {footerLinks.map((item, i) => (
-                  <Link
-                    key={i}
-                    href={resolveHref(item)}
-                    prefetch={false}
-                    target={item.openInNewTab ? "_blank" : undefined}
-                    rel={item.openInNewTab ? "noopener noreferrer" : undefined}
-                    className="block text-sm text-muted-foreground hover:text-primary transition-colors"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-              </nav>
-            </div>
-          )}
-
-          {/* Sosyal Medya */}
+    <footer className="border-t border-line bg-surface-1">
+      <Container className="grid gap-12 py-14 md:py-20 lg:grid-cols-12 lg:gap-8">
+        <div className="flex flex-col gap-5 lg:col-span-4">
+          <Link href="/" aria-label={`${settings?.siteName} ana sayfa`} className="self-start rounded-md">
+            <Wordmark siteName={settings?.siteName} logo={settings?.logo} />
+          </Link>
+          {settings?.footerText && <p className="max-w-[40ch] text-[14.5px] leading-relaxed text-fg-muted">{settings.footerText}</p>}
           {socialLinks.length > 0 && (
-            <div className="space-y-4">
-              <h3 className="font-bold text-sm uppercase tracking-wider">Sosyal Medya</h3>
-              <div className="flex flex-wrap gap-3">
-                {socialLinks.map((social, i) => {
-                  const Icon = socialIconMap[social.platform];
-                  if (!Icon) return null;
-                  return (
+            <ul className="flex flex-wrap gap-2">
+              {socialLinks.map((social) => {
+                const Icon = socialIconMap[social.platform];
+                return (
+                  <li key={social.platform}>
                     <a
-                      key={i}
                       href={social.url}
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={social.platform}
-                      className="flex h-9 w-9 items-center justify-center rounded-full border text-muted-foreground hover:text-primary hover:border-primary transition-colors"
+                      className="grid size-9 place-items-center rounded-[9px] border border-line-strong text-fg-muted transition-colors hover:border-white/20 hover:text-fg"
                     >
-                      <Icon size={16} />
+                      <Icon size={15} />
                     </a>
-                  );
-                })}
-              </div>
-            </div>
+                  </li>
+                );
+              })}
+            </ul>
           )}
         </div>
 
-        {/* Alt Bar */}
-        <div className="mt-12 border-t pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-muted-foreground w-full text-center sm:text-left">
-            © {currentYear} {settings?.siteName}. Tüm hakları saklıdır.
-          </p>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:col-span-8 lg:grid-cols-4">
+          {flatLinks.length > 0 && (
+            <nav aria-label="Alt menü" className="col-span-2 sm:col-span-2">
+              <ul className="grid grid-cols-2 gap-x-6 gap-y-3">
+                {flatLinks.map((item) => (
+                  <li key={item.href}>
+                    <FooterLink item={item} />
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+
+          {groups.map((group) => (
+            <nav key={group.label} aria-label={group.label}>
+              <p className="mb-4 text-sm font-medium text-fg">{group.label}</p>
+              <ul className="flex flex-col gap-3">
+                {group.subLinks?.map((item) => (
+                  <li key={item.href}>
+                    <FooterLink item={item} />
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+
+          {hasContact && (
+            <address className="col-span-2 flex flex-col gap-3 not-italic sm:col-span-1 lg:col-span-2 lg:justify-self-end">
+              {contact?.email && (
+                <a href={`mailto:${contact.email}`} className={`${linkClass} inline-flex items-center gap-2.5 break-all`}>
+                  <Mail aria-hidden size={15} className="shrink-0 text-fg-faint" />
+                  {contact.email}
+                </a>
+              )}
+              {contact?.phone && (
+                <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className={`${linkClass} inline-flex items-center gap-2.5`}>
+                  <Phone aria-hidden size={15} className="shrink-0 text-fg-faint" />
+                  {contact.phone}
+                </a>
+              )}
+              {whatsapp && (
+                <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className={`${linkClass} inline-flex items-center gap-2.5`}>
+                  <FaWhatsapp aria-hidden size={15} className="shrink-0 text-fg-faint" />
+                  {contact?.whatsappNumber}
+                </a>
+              )}
+              {contact?.address && (
+                <p className="flex items-start gap-2.5 text-[14.5px] leading-relaxed whitespace-pre-line text-fg-muted">
+                  <MapPin aria-hidden size={15} className="mt-[3px] shrink-0 text-fg-faint" />
+                  {contact.address}
+                </p>
+              )}
+            </address>
+          )}
         </div>
+      </Container>
+
+      <div className="border-t border-line">
+        <Container className="py-6">
+          <p className="font-mono text-xs text-fg-faint">
+            © {new Date().getFullYear()} {settings?.siteName}
+          </p>
+        </Container>
       </div>
     </footer>
   );

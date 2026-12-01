@@ -8,7 +8,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const settings = data?.settings;
 
   return (
-    <>
+    <div className="flex min-h-dvh flex-col overflow-x-clip bg-bg text-fg">
       <Header
         siteName={settings?.siteName}
         logo={settings?.logo}
@@ -16,9 +16,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         loginButton={settings?.loginButton}
         cta={settings?.headerCta}
       />
-      <main>{children}</main>
+      <main className="flex-1">{children}</main>
       <Footer settings={settings} navigation={data?.navigation} />
       {settings?.contactInfo?.whatsappNumber && <WhatsAppButton number={settings.contactInfo.whatsappNumber} />}
-    </>
+    </div>
   );
 }
