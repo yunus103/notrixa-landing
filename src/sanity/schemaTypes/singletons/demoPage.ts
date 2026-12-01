@@ -1,8 +1,12 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
+import { keyed } from "../../lib/keyed";
 import { CalendarCheck, FileText, ListChecks, Search } from "lucide-react";
 
 const label = (name: string, title: string, initialValue: string, description?: string) =>
   defineField({ name, title, type: "string", description, initialValue, validation: (Rule) => Rule.required() });
+
+const options = (name: string, title: string, initialValue: string[]) =>
+  defineField({ name, title, type: "array", of: [defineArrayMember({ type: "string" })], initialValue });
 
 export const demoPageType = defineType({
   name: "demoPage",
@@ -33,6 +37,35 @@ export const demoPageType = defineType({
         "Formu doldurun, mağazanızı ve sipariş hacminizi konuşmak için sizi arayalım. Görüşmede hizmetin sizin için nasıl işleyeceğini panel üzerinde gösteririz.",
     }),
     defineField({
+      name: "stepsTitle",
+      title: "Sonraki adımlar başlığı",
+      type: "string",
+      group: "content",
+      initialValue: "Formu gönderdikten sonra",
+    }),
+    defineField({
+      name: "steps",
+      title: "Sonraki adımlar",
+      description: "Talep gönderildikten sonra sırasıyla neler olacağı.",
+      type: "array",
+      group: "content",
+      of: [
+        defineArrayMember({
+          type: "object",
+          name: "step",
+          fields: [
+            defineField({ name: "title", title: "Başlık", type: "string", validation: (Rule) => Rule.required() }),
+            defineField({ name: "description", title: "Açıklama", type: "text", rows: 2 }),
+          ],
+        }),
+      ],
+      initialValue: keyed("step", [
+        { title: "Talebinizi inceleriz", description: "Mağaza altyapınıza ve sipariş hacminize göre görüşmeye hazırlanırız." },
+        { title: "Sizi arayıp görüşme planlarız", description: "Belirttiğiniz numaradan size ulaşır, uygun bir görüşme zamanı belirleriz." },
+        { title: "Kurulumu birlikte planlarız", description: "Devam etmek isterseniz mağaza bağlantısını ve başlangıç tarihini birlikte netleştiririz." },
+      ]),
+    }),
+    defineField({
       name: "pointsTitle",
       title: "Maddeler başlığı",
       type: "string",
@@ -59,33 +92,66 @@ export const demoPageType = defineType({
       group: "form",
       fields: [
         label("nameLabel", "Ad soyad alanı", "Ad soyad"),
+        label("namePlaceholder", "Ad soyad örnek yazısı", "Adınız ve soyadınız"),
         label("companyLabel", "Firma alanı", "Firma / marka adı"),
+        label("companyPlaceholder", "Firma örnek yazısı", "Mağazanızın adı"),
         label("phoneLabel", "Telefon alanı", "Telefon"),
+        label("phonePlaceholder", "Telefon örnek yazısı", "05XX XXX XX XX"),
+        label("phoneHint", "Telefon alanı açıklaması", "Sizi bu numaradan arayacağız."),
         label("emailLabel", "E-posta alanı", "E-posta"),
+        label("emailPlaceholder", "E-posta örnek yazısı", "ornek@firma.com"),
+        label("selectPlaceholder", "Seçim kutusu boş yazısı", "Seçin", "Mağaza altyapısı ve sipariş adedi kutularında seçim yapılmadan önce görünür."),
         label("platformLabel", "Mağaza altyapısı alanı", "Mağaza altyapınız"),
-        defineField({
-          name: "platformOptions",
-          title: "Mağaza altyapısı seçenekleri",
-          type: "array",
-          of: [defineArrayMember({ type: "string" })],
-          initialValue: ["Shopify", "ikas", "Nestro", "Ticimax", "Diğer"],
-        }),
+        options("platformOptions", "Mağaza altyapısı seçenekleri", ["Shopify", "ikas", "Nestro", "Ticimax", "Diğer"]),
         label("ordersLabel", "Sipariş adedi alanı", "Aylık kapıda ödeme sipariş adedi"),
-        defineField({
-          name: "ordersOptions",
-          title: "Sipariş adedi seçenekleri",
-          type: "array",
-          of: [defineArrayMember({ type: "string" })],
-          initialValue: ["0–500", "500–2.000", "2.000–5.000", "5.000–10.000", "10.000 üzeri"],
-        }),
+        options("ordersOptions", "Sipariş adedi seçenekleri", ["0–500", "500–2.000", "2.000–5.000", "5.000–10.000", "10.000 üzeri"]),
         label("carrierLabel", "Kargo firması alanı", "Kullandığınız kargo firması"),
-        label("carrierPlaceholder", "Kargo firması örnek yazısı", "Ör. Aras, Yurtiçi", "Alan boşken içinde soluk görünen yazı."),
+        label("carrierHint", "Kargo firması açıklaması", "Birden fazla seçebilirsiniz."),
+        options("carrierOptions", "Kargo firması seçenekleri", [
+          "Aras",
+          "Yurtiçi",
+          "MNG",
+          "HepsiJET",
+          "Sürat",
+          "PTT",
+          "DHL eCommerce TR",
+          "Sendeo",
+          "Kolay Gelsin",
+          "ASE",
+          "Eli Express",
+          "Diğer",
+        ]),
+        defineField({
+          name: "carrierPlaceholder",
+          title: "Kargo firması örnek yazısı (kullanılmıyor)",
+          type: "string",
+          hidden: true,
+          initialValue: "Ör. Aras, Yurtiçi",
+        }),
         label("messageLabel", "Mesaj alanı", "Eklemek istedikleriniz (isteğe bağlı)"),
+        label("messagePlaceholder", "Mesaj örnek yazısı", "Sorularınızı ya da mevcut sürecinizi kısaca yazabilirsiniz."),
         label("consentText", "Onay kutusu metni", "Kişisel verilerimin KVKK Aydınlatma Metni kapsamında işlenmesini kabul ediyorum."),
+        defineField({
+          name: "consentLink",
+          title: "Aydınlatma metni linki",
+          description: "Link yazısı onay metninin içinde geçiyorsa o kısım link olur, geçmiyorsa metnin sonuna eklenir.",
+          type: "linkButton",
+          initialValue: { label: "KVKK Aydınlatma Metni", href: "/kvkk-aydinlatma-metni" },
+        }),
         label("submitLabel", "Gönder butonu", "Demo talep et"),
+        label("submittingLabel", "Gönderilirken buton yazısı", "Gönderiliyor"),
         label("successTitle", "Başarı başlığı", "Talebiniz alındı"),
         label("successMessage", "Başarı mesajı", "En kısa sürede sizi arayacağız."),
         label("errorMessage", "Hata mesajı", "Bir sorun oluştu. Lütfen tekrar deneyin ya da info@notrixa.com adresine yazın."),
+        label("retryLabel", "Tekrar dene butonu", "Tekrar dene"),
+        label("rateLimitMessage", "Çok fazla deneme mesajı", "Kısa sürede çok fazla talep gönderildi. Lütfen birkaç dakika sonra tekrar deneyin."),
+        label("errorRequired", "Hata: boş alan", "Bu alanı doldurun."),
+        label("errorSelect", "Hata: seçim yapılmadı", "Bir seçenek belirleyin."),
+        label("errorEmail", "Hata: geçersiz e-posta", "Geçerli bir e-posta adresi yazın."),
+        label("errorPhone", "Hata: geçersiz telefon", "Geçerli bir telefon numarası yazın. Ör. 0532 123 45 67"),
+        label("errorTooShort", "Hata: çok kısa", "Lütfen biraz daha uzun yazın."),
+        label("errorTooLong", "Hata: çok uzun", "Bu alana yazdığınız metin çok uzun."),
+        label("errorConsent", "Hata: onay verilmedi", "Devam etmek için onay kutusunu işaretleyin."),
       ],
     }),
     defineField({ name: "seo", title: "SEO", type: "seo", group: "seo" }),

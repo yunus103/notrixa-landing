@@ -1,47 +1,56 @@
 "use client";
 
 import { useEffect } from "react";
-import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { RiAlertLine, RiRefreshLine } from "react-icons/ri";
+import { RotateCcw, TriangleAlert } from "lucide-react";
+import { Container } from "@/components/site/Container";
+import { Wordmark } from "@/components/site/Wordmark";
+import { buttonStyles } from "@/components/site/ButtonLink";
 
-export default function Error({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+// Client boundary outside the (site) layout: it cannot fetch Sanity, so it shows a minimal top bar.
+export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
-    // Hatayı logla
     console.error(error);
   }, [error]);
 
   return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-6 px-4 text-center">
-      <div className="rounded-full bg-destructive/10 p-6 text-destructive">
-        <RiAlertLine size={64} />
-      </div>
-      <div className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl">Bir şeyler yanlış gitti</h1>
-        <p className="mx-auto max-w-[600px] text-muted-foreground md:text-xl/relaxed">
-          Beklenmedik bir hata oluştu. Sayfayı yenilemeyi deneyebilir veya ana sayfaya dönebilirsiniz.
-        </p>
-      </div>
-      <div className="flex flex-wrap items-center justify-center gap-4">
-        <Button onClick={() => reset()} className="gap-2">
-          <RiRefreshLine className="h-4 w-4" />
-          Tekrar Dene
-        </Button>
-        <Button variant="outline" render={<Link href="/" prefetch={false} />}>
-          Ana Sayfaya Dön
-        </Button>
-      </div>
-      {process.env.NODE_ENV === "development" && (
-        <pre className="mt-8 rounded-lg bg-muted p-4 text-left text-xs overflow-auto max-w-full">
-          {error.message}
-        </pre>
-      )}
+    <div className="flex min-h-dvh flex-col overflow-x-clip bg-bg text-fg">
+      <header className="border-b border-line">
+        <Container className="flex h-(--header-h) items-center">
+          <Link href="/" aria-label="Ana sayfa" className="rounded-md">
+            <Wordmark />
+          </Link>
+        </Container>
+      </header>
+
+      <main className="flex flex-1 items-center bg-spot">
+        <Container className="py-[clamp(64px,10vw,140px)]">
+          <div className="mx-auto flex max-w-[600px] flex-col items-center text-center">
+            <span className="grid size-12 place-items-center rounded-xl bg-[color-mix(in_oklab,var(--bad)_14%,transparent)] text-bad">
+              <TriangleAlert aria-hidden className="size-6" />
+            </span>
+            <h1 className="mt-6 text-[clamp(30px,4.4vw,52px)] leading-[1.06] font-semibold tracking-[-0.035em]">Bu sayfa şu anda yüklenemedi</h1>
+            <p className="mt-5 max-w-[46ch] text-base leading-relaxed text-fg-muted sm:text-[17px]">
+              Beklenmedik bir hata oluştu. Sayfayı yeniden yüklemeyi deneyin; sorun sürerse ana sayfadan devam edebilirsiniz.
+            </p>
+            <div className="mt-9 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
+              <button type="button" onClick={() => reset()} className={buttonStyles({ size: "lg" })}>
+                <RotateCcw aria-hidden className="size-4" />
+                Tekrar deneyin
+              </button>
+              <Link href="/" className={buttonStyles({ variant: "secondary", size: "lg" })}>
+                Ana sayfaya dönün
+              </Link>
+            </div>
+            {error.digest && <p className="mt-8 font-mono text-xs text-fg-faint">Hata kodu: {error.digest}</p>}
+            {process.env.NODE_ENV === "development" && (
+              <pre className="mt-6 max-w-full overflow-auto rounded-lg border border-line bg-surface-2 p-4 text-left font-mono text-xs text-fg-muted">
+                {error.message}
+              </pre>
+            )}
+          </div>
+        </Container>
+      </main>
     </div>
   );
 }

@@ -50,6 +50,46 @@ const titleDescriptionItem = (name: string, title: string) =>
     preview: { select: { title: "title", subtitle: "description" } },
   });
 
+interface CalculatorInputDefaults {
+  label: string;
+  hint: string;
+  /** Only cost inputs appear in the breakdown legend. */
+  legendLabel?: string;
+  unit: string;
+  defaultValue: number;
+  min: number;
+  max: number;
+  step: number;
+}
+
+const calculatorInput = (name: string, title: string, defaults: CalculatorInputDefaults) =>
+  defineField({
+    name,
+    title,
+    type: "object",
+    options: { collapsible: true, collapsed: true },
+    fields: [
+      defineField({ name: "label", title: "Etiket", type: "string", validation: (Rule) => Rule.required(), initialValue: defaults.label }),
+      defineField({ name: "hint", title: "Açıklama", type: "string", description: "Etiketin altındaki kısa açıklama.", initialValue: defaults.hint }),
+      ...(defaults.legendLabel
+        ? [
+            defineField({
+              name: "legendLabel",
+              title: "Dağılımdaki kısa adı",
+              type: "string",
+              validation: (Rule) => Rule.required(),
+              initialValue: defaults.legendLabel,
+            }),
+          ]
+        : []),
+      defineField({ name: "unit", title: "Birim", type: "string", description: "Ör. ₺, %, adet", initialValue: defaults.unit }),
+      defineField({ name: "defaultValue", title: "Başlangıç değeri", type: "number", validation: (Rule) => Rule.required().min(0), initialValue: defaults.defaultValue }),
+      defineField({ name: "min", title: "En düşük değer", type: "number", validation: (Rule) => Rule.required().min(0), initialValue: defaults.min }),
+      defineField({ name: "max", title: "En yüksek değer", type: "number", validation: (Rule) => Rule.required().min(1), initialValue: defaults.max }),
+      defineField({ name: "step", title: "Kaydırıcı adımı", type: "number", validation: (Rule) => Rule.required().positive(), initialValue: defaults.step }),
+    ],
+  });
+
 export const homePageType = defineType({
   name: "homePage",
   title: "Ana Sayfa",
@@ -58,7 +98,7 @@ export const homePageType = defineType({
   groups: [
     { name: "hero", title: "Giriş", icon: Home, default: true },
     { name: "stats", title: "Rakamlar", icon: ChartColumn },
-    { name: "problem", title: "Sorun", icon: TriangleAlert },
+    { name: "problem", title: "İade maliyeti", icon: TriangleAlert },
     { name: "howItWorks", title: "Nasıl çalışır", icon: Route },
     { name: "panel", title: "Panel", icon: LayoutDashboard },
     { name: "setup", title: "Kurulum ve entegrasyonlar", icon: Plug },
@@ -86,7 +126,7 @@ export const homePageType = defineType({
           rows: 2,
           description: "Sayfanın en büyük başlığı. Kısa ve net tutun.",
           validation: (Rule) => Rule.required(),
-          initialValue: "Kapıda ödemeli siparişlerinizi arayıp onaylıyor, teslim edilene kadar takip ediyoruz.",
+          initialValue: "Kapıda ödemeli siparişleriniz, teslim edilene kadar bizde.",
         }),
         defineField({
           name: "titleHighlight",
@@ -122,6 +162,13 @@ export const homePageType = defineType({
           type: "string",
           description: "Giriş bölümünün altında, platform adlarının önünde görünür. Platformlar 'Kurulum ve entegrasyonlar' sekmesinden gelir.",
           initialValue: "Entegre çalışır",
+        }),
+        defineField({
+          name: "sampleDataNote",
+          title: "Örnek veri notu",
+          type: "string",
+          description: "Giriş bölümündeki panel görselinin yanında görünen not.",
+          initialValue: "Örnek verilerle gösterilmektedir",
         }),
       ],
     }),
@@ -173,38 +220,119 @@ export const homePageType = defineType({
     // ─── Problem ───────────────────────────────────────────────────────────
     defineField({
       name: "problem",
-      title: "Sorun bölümü",
-      description: "Kapıda ödemede iadenin satıcıya maliyetini anlatan bölüm.",
+      title: "İade maliyeti bölümü",
+      description: "Kapıda ödemede iadenin satıcıya maliyetini anlatan bölüm ve iade maliyeti hesaplayıcısı.",
       type: "object",
       group: "problem",
       fields: [
         enabled(),
         sectionTitle("Kapıda ödemede her iade size üç kez maliyet çıkarır."),
         sectionIntro("Kapıda reddedilen ya da şubede bekleyip geri dönen her sipariş için gidiş-dönüş kargo ücreti ödersiniz, siparişi hazırlamak için harcanan emek boşa gider ve o müşteriyi getiren reklam bütçesi karşılıksız kalır."),
-        defineField({
-          name: "costs",
-          title: "Maliyet kalemleri",
-          type: "array",
-          description: "Bir iadenin satıcıya çıkardığı maliyetler. En iyi görünüm için 3 kalem girin.",
-          of: [titleDescriptionItem("costItem", "Maliyet kalemi")],
-          initialValue: keyed("costItem", [
-            { title: "Gidiş-dönüş kargo", description: "Teslim edilmeyen gönderinin hem gidiş hem dönüş ücreti size yansır." },
-            { title: "Operasyon maliyeti", description: "Paketleme, depo ve iade kabul işlemleri teslim edilmeyen sipariş için de yapılır." },
-            { title: "Boşa giden reklam yatırımı", description: "Siparişi getiren reklam harcaması, teslimat olmadığında karşılıksız kalır." },
-          ]),
+        calculatorInput("outboundShipping", "Hesaplayıcı: gidiş kargo", {
+          label: "Gidiş kargo ücreti",
+          hint: "Siparişi müşteriye gönderirken ödediğiniz",
+          legendLabel: "Gidiş kargo",
+          unit: "₺",
+          defaultValue: 90,
+          min: 0,
+          max: 300,
+          step: 5,
+        }),
+        calculatorInput("returnShipping", "Hesaplayıcı: dönüş kargo", {
+          label: "Dönüş kargo ücreti",
+          hint: "İade dönerken kargo firmasının kestiği",
+          legendLabel: "Dönüş kargo",
+          unit: "₺",
+          defaultValue: 90,
+          min: 0,
+          max: 300,
+          step: 5,
+        }),
+        calculatorInput("codFee", "Hesaplayıcı: kapıda ödeme hizmet bedeli", {
+          label: "Kapıda ödeme hizmet bedeli",
+          hint: "Kargo firmasının tahsilat ücreti",
+          legendLabel: "Kapıda ödeme bedeli",
+          unit: "₺",
+          defaultValue: 25,
+          min: 0,
+          max: 100,
+          step: 1,
+        }),
+        calculatorInput("adCost", "Hesaplayıcı: reklam maliyeti", {
+          label: "Sipariş başı reklam maliyeti",
+          hint: "Bir siparişi getirmek için harcadığınız",
+          legendLabel: "Reklam",
+          unit: "₺",
+          defaultValue: 120,
+          min: 0,
+          max: 600,
+          step: 10,
+        }),
+        calculatorInput("operations", "Hesaplayıcı: paketleme ve operasyon", {
+          label: "Paketleme ve operasyon",
+          hint: "Kutu, etiket, depo ve iade kabul emeği",
+          legendLabel: "Operasyon",
+          unit: "₺",
+          defaultValue: 30,
+          min: 0,
+          max: 200,
+          step: 5,
+        }),
+        calculatorInput("monthlyOrders", "Hesaplayıcı: aylık sipariş", {
+          label: "Aylık kapıda ödeme siparişi",
+          hint: "Ayda aldığınız kapıda ödemeli sipariş sayısı",
+          unit: "adet",
+          defaultValue: 3000,
+          min: 100,
+          max: 20000,
+          step: 100,
+        }),
+        calculatorInput("returnRate", "Hesaplayıcı: iade oranı", {
+          label: "İade oranınız",
+          hint: "Kargoya çıkan siparişlerden geri dönenlerin oranı",
+          unit: "%",
+          defaultValue: 25,
+          min: 1,
+          max: 60,
+          step: 1,
         }),
         defineField({
-          name: "causes",
-          title: "İadenin sebepleri",
-          type: "array",
-          description: "Kısa maddeler halinde iade sebepleri.",
-          of: [defineArrayMember({ type: "string" })],
-          initialValue: [
-            "Sahte ve mükerrer siparişler",
-            "Ulaşılamayan müşteriler",
-            "Kapıda fikir değiştiren müşteriler",
-            "Şubede bekleyip süresi dolan gönderiler",
-          ],
+          name: "perReturnLabel",
+          title: "Sonuç: iade başı maliyet yazısı",
+          type: "string",
+          validation: (Rule) => Rule.required(),
+          initialValue: "Bir iadenin size maliyeti",
+        }),
+        defineField({
+          name: "breakdownLabel",
+          title: "Sonuç: maliyet dağılımı yazısı",
+          type: "string",
+          description: "Renkli maliyet çubuğunun başlığı.",
+          validation: (Rule) => Rule.required(),
+          initialValue: "Maliyetin dağılımı",
+        }),
+        defineField({
+          name: "monthlyLabel",
+          title: "Sonuç: aylık kayıp yazısı",
+          type: "string",
+          validation: (Rule) => Rule.required(),
+          initialValue: "Ayda iadeye giden",
+        }),
+        defineField({
+          name: "yearlyLabel",
+          title: "Sonuç: yıllık kayıp yazısı",
+          type: "string",
+          validation: (Rule) => Rule.required(),
+          initialValue: "Yılda iadeye giden",
+        }),
+        defineField({
+          name: "footnote",
+          title: "Hesaplayıcı dipnotu",
+          type: "text",
+          rows: 3,
+          description: "Hesabın neye dayandığını açıklayan küçük not.",
+          initialValue:
+            "Hesap yalnızca girdiğiniz değerlerle yapılır ve Notrixa'nın etkisine dair bir tahmin içermez. Ürünün kendisi size geri döndüğü için hesaba katılmaz; hasarlı dönen ürünleriniz varsa gerçek kaybınız daha yüksektir.",
         }),
       ],
     }),
@@ -327,6 +455,13 @@ export const homePageType = defineType({
           ]),
         }),
         defineField({
+          name: "sampleNote",
+          title: "Örnek veri notu",
+          type: "string",
+          description: "Panel görünümünün köşesinde, verilerin örnek olduğunu belirten kısa not.",
+          initialValue: "Örnek verilerle gösterilmektedir",
+        }),
+        defineField({
           name: "metricsTitle",
           title: "Ölçüm başlığı",
           type: "string",
@@ -336,17 +471,31 @@ export const homePageType = defineType({
           name: "metrics",
           title: "Ölçülen değerler",
           type: "array",
-          of: [titleDescriptionItem("metric", "Ölçüm")],
+          of: [
+            defineArrayMember({
+              type: "object",
+              name: "metric",
+              title: "Ölçüm",
+              fields: [
+                defineField({ name: "title", title: "Başlık", type: "string", validation: (Rule) => Rule.required() }),
+                defineField({ name: "description", title: "Açıklama", type: "text", rows: 3 }),
+                defineField({ name: "formula", title: "Formül", type: "string", description: "Kartın altında gösterilen kısa hesaplama. Ör. Toplam Katkı ÷ Hizmet bedeli" }),
+              ],
+              preview: { select: { title: "title", subtitle: "formula" } },
+            }),
+          ],
           initialValue: keyed("metric", [
             {
               title: "Toplam Katkı",
               description:
                 "Kargoya çıkmadan ayıklanan iptal ve sahte siparişlerde önlenen operasyon maliyeti ile şubeden kurtarılan siparişlerde korunan reklam yatırımının toplamı.",
+              formula: "Önlenen operasyon maliyeti + Korunan reklam yatırımı",
             },
-            { title: "ROI", description: "Toplam Katkı'nın ödediğiniz hizmet bedeline oranı." },
+            { title: "ROI", description: "Toplam Katkı'nın ödediğiniz hizmet bedeline oranı.", formula: "Toplam Katkı ÷ Hizmet bedeli" },
             {
               title: "Teslimat oranı",
               description: "Teslim edilen siparişlerin, teslim ve iade olan siparişlerin toplamına oranı. Kargoya çıkmamış siparişler hesaba katılmaz.",
+              formula: "Teslim ÷ (Teslim + İade)",
             },
           ]),
         }),
@@ -371,6 +520,7 @@ export const homePageType = defineType({
         enabled(),
         sectionTitle("Kurulumu ekibimiz yönetir, sizden yalnızca bir onay beklenir."),
         sectionIntro("Mağazanıza kod eklemeniz ya da bir uygulama ayarlamanız gerekmez. Kurulum linkini onayladığınız anda kapıda ödemeli siparişleriniz panele düşmeye başlar."),
+        defineField({ name: "soonLabel", title: "Yakında etiketi", type: "string", description: "Henüz yayında olmayan entegrasyonların üzerinde görünür.", initialValue: "Yakında" }),
         defineField({
           name: "steps",
           title: "Kurulum adımları",
@@ -459,6 +609,7 @@ export const homePageType = defineType({
       fields: [
         enabled(),
         sectionTitle("Kapıda ödemeyle satış yapan markalar Notrixa ile çalışıyor."),
+        sectionIntro("Notrixa ile kapıda ödemeli siparişlerini yöneten markalardan bazıları."),
         defineField({
           name: "items",
           title: "Referanslar",
@@ -500,6 +651,7 @@ export const homePageType = defineType({
       fields: [
         enabled(),
         sectionTitle("Sizin ve müşterilerinizin verileri korunur."),
+        sectionIntro("Mağaza ve müşteri verileriniz yalnızca hizmetin gerektirdiği kapsamda işlenir."),
         defineField({
           name: "items",
           title: "Güvenlik maddeleri",
@@ -565,6 +717,8 @@ export const homePageType = defineType({
       fields: [
         enabled(),
         sectionTitle("Sıkça sorulan sorular"),
+        sectionIntro("Aklınıza takılan başka bir konu varsa ekibimize doğrudan yazabilirsiniz."),
+        defineField({ name: "contactButton", title: "İletişim butonu", type: "linkButton", initialValue: { label: "Sorunuzu bize iletin", href: "/iletisim" } }),
         defineField({
           name: "items",
           title: "Sorular",
@@ -650,6 +804,8 @@ export const homePageType = defineType({
       fields: [
         enabled(false),
         sectionTitle("Kapıda ödeme ve e-ticaret operasyonu üzerine yazılar"),
+        sectionIntro("Mağaza operasyonu, kargo ve iade yönetimi üzerine pratik yazılar."),
+        defineField({ name: "allPostsButton", title: "Tüm yazılar butonu", type: "linkButton", initialValue: { label: "Tüm yazıları görün", href: "/blog" } }),
         defineField({
           name: "featuredPosts",
           title: "Öne çıkan yazılar",

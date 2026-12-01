@@ -118,6 +118,7 @@ export const siteSettingsType = defineType({
       group: "cookies",
       description: "Ziyaretçiye ilk girişte gösterilen çerez onayı. Analitik araçları yalnızca ziyaretçi kabul ederse çalışır.",
       fields: [
+        defineField({ name: "title", title: "Bildirim başlığı", type: "string", initialValue: "Çerez tercihiniz" }),
         defineField({
           name: "text",
           title: "Bildirim metni",
@@ -128,6 +129,13 @@ export const siteSettingsType = defineType({
         }),
         defineField({ name: "acceptLabel", title: "Kabul butonu", type: "string", initialValue: "Kabul et" }),
         defineField({ name: "rejectLabel", title: "Reddet butonu", type: "string", initialValue: "Reddet" }),
+        defineField({
+          name: "settingsLabel",
+          title: "Çerez tercihleri linki",
+          type: "string",
+          description: "Footer'da görünür; ziyaretçi seçimini değiştirmek için bildirimi yeniden açar.",
+          initialValue: "Çerez tercihleri",
+        }),
         defineField({ name: "policyLink", title: "Çerez politikası linki", type: "linkButton", initialValue: { label: "Çerez Politikası", href: "/cerez-politikasi" } }),
       ],
     }),

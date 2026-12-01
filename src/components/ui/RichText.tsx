@@ -1,6 +1,24 @@
 import { PortableText, PortableTextComponents, type PortableTextBlock } from "@portabletext/react";
 import Link from "next/link";
 import { SanityImage } from "@/components/ui/SanityImage";
+import { cn } from "@/lib/utils";
+
+const linkClass = "font-medium text-[#7fa2ff] underline decoration-[#7fa2ff]/35 underline-offset-4 transition-colors hover:text-fg hover:decoration-fg/50";
+
+// Typography plugin colours mapped onto the night tokens (the site has no light theme).
+const proseTheme = [
+  "[--tw-prose-body:#b6bfcd] [--tw-prose-headings:var(--fg)] [--tw-prose-lead:var(--fg-muted)]",
+  "[--tw-prose-links:#7fa2ff] [--tw-prose-bold:var(--fg)] [--tw-prose-counters:var(--fg-faint)]",
+  "[--tw-prose-bullets:var(--fg-faint)] [--tw-prose-hr:var(--line-strong)] [--tw-prose-quotes:var(--fg)]",
+  "[--tw-prose-quote-borders:var(--accent)] [--tw-prose-captions:var(--fg-faint)] [--tw-prose-code:var(--fg)]",
+  "[--tw-prose-pre-code:#d5dbe5] [--tw-prose-pre-bg:var(--surface-2)] [--tw-prose-th-borders:var(--line-strong)]",
+  "[--tw-prose-td-borders:var(--line)] [--tw-prose-kbd:var(--fg)]",
+  "prose-headings:font-semibold prose-headings:tracking-[-0.02em] prose-headings:scroll-mt-28",
+  "prose-blockquote:border-l-2 prose-blockquote:font-normal prose-blockquote:not-italic",
+  "prose-code:rounded-md prose-code:bg-surface-3 prose-code:px-1.5 prose-code:py-0.5 prose-code:font-medium prose-code:before:content-none prose-code:after:content-none",
+  "prose-pre:rounded-xl prose-pre:border prose-pre:border-line",
+  "prose-strong:font-semibold prose-li:marker:text-fg-faint",
+].join(" ");
 
 const components: PortableTextComponents = {
   types: {
@@ -43,10 +61,10 @@ const components: PortableTextComponents = {
             width={width}
             height={height}
             fit="max"
-            className="w-full h-auto rounded-lg shadow-md"
+            className="h-auto w-full rounded-xl border border-line"
           />
           {value.caption && (
-            <figcaption className="mt-2 text-sm text-center text-muted-foreground italic">
+            <figcaption className="mt-3 text-center text-sm text-fg-faint">
               {value.caption}
             </figcaption>
           )}
@@ -72,11 +90,11 @@ const components: PortableTextComponents = {
     link: ({ value, children }) => {
       const isInternal = value?.href?.startsWith("/");
       return isInternal ? (
-        <Link href={value.href} prefetch={false} className="underline underline-offset-4 hover:text-primary">
+        <Link href={value.href} prefetch={false} className={linkClass}>
           {children}
         </Link>
       ) : (
-        <a href={value.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-primary">
+        <a href={value.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
           {children}
         </a>
       );
@@ -84,10 +102,10 @@ const components: PortableTextComponents = {
   },
 };
 
-export function RichText({ value, className = "" }: { value?: PortableTextBlock[]; className?: string }) {
+export function RichText({ value, className }: { value?: PortableTextBlock[]; className?: string }) {
   if (!value) return null;
   return (
-    <div className={`prose prose-lg max-w-none break-words flow-root ${className}`}>
+    <div className={cn("prose max-w-none flow-root break-words sm:prose-lg", proseTheme, className)}>
       <PortableText value={value} components={components} />
     </div>
   );

@@ -1,130 +1,161 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
+import { Mail, MapPin, Phone } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
 import { cachedFetch } from "@/sanity/lib/client";
 import { contactPageQuery } from "@/sanity/lib/queries";
 import { buildMetadata } from "@/lib/seo";
-import { FadeIn } from "@/components/ui/FadeIn";
+import { cn } from "@/lib/utils";
+import { Container } from "@/components/site/Container";
+import { Card } from "@/components/site/Card";
+import { ButtonLink } from "@/components/site/ButtonLink";
 import { ContactForm } from "@/components/forms/ContactForm";
-import { PageHero } from "@/components/layout/PageHero";
-import { ContactPage as ContactPageType } from "@/types";
-import { RiPhoneLine, RiMailLine, RiMapPinLine } from "react-icons/ri";
-import { FaWhatsapp } from "react-icons/fa";
+import type { ContactPage as ContactPageType } from "@/types";
+
+async function getContactPage() {
+  return cachedFetch<ContactPageType>(contactPageQuery, {}, { next: { tags: ["contact", "layout"] } });
+}
 
 export async function generateMetadata(): Promise<Metadata> {
-  const data = await cachedFetch<ContactPageType>(contactPageQuery, {}, { next: { tags: ["contact"] } });
+  const data = await getContactPage();
   return buildMetadata({
-    title: data?.heroTitle || data?.pageTitle || "İletişim",
+    title: data?.heroTitle || data?.pageTitle,
+    description: data?.heroSubtitle || data?.pageSubtitle,
     canonicalPath: "/iletisim",
     pageSeo: data?.seo,
   });
 }
 
-export default async function ContactPage() {
-  const data = await cachedFetch<ContactPageType>(contactPageQuery, {}, { next: { tags: ["contact"] } });
-  const contact = data?.contactInfo;
-  const hasContactInfo = Boolean(
-    contact?.phone || contact?.email || contact?.address || contact?.whatsappNumber
+// Accepts the stored Google Maps embed code or a bare embed URL; anything else renders no map.
+function mapEmbedSrc(value?: string) {
+  const raw = value?.match(/src=["']([^"']+)["']/i)?.[1] ?? value?.trim();
+  if (!raw) return undefined;
+  try {
+    const url = new URL(raw.replace(/&amp;/g, "&"));
+    const google = url.hostname === "www.google.com" && url.pathname.startsWith("/maps/embed");
+    const legacy = url.hostname === "maps.google.com";
+    return url.protocol === "https:" && (google || legacy) ? url.toString() : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+interface InfoItem {
+  key: string;
+  label?: string;
+  value: string;
+  href?: string;
+  external?: boolean;
+  icon: React.ReactNode;
+}
+
+function InfoCard({ item }: { item: InfoItem }) {
+  const content = (
+    <>
+      <span className="grid size-10 shrink-0 place-items-center rounded-[10px] border border-line bg-surface-3 text-fg-muted transition-colors group-hover:text-fg">
+        {item.icon}
+      </span>
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span className="text-[13px] text-fg-faint">{item.label}</span>
+        <span className="text-[15px] font-medium break-words whitespace-pre-line text-fg">{item.value}</span>
+      </span>
+    </>
   );
+  const classes = "group flex min-h-[72px] items-center gap-4 rounded-2xl border border-line bg-surface-2 p-4";
+
+  if (!item.href) return <div className={classes}>{content}</div>;
+  return (
+    <a
+      href={item.href}
+      {...(item.external && { target: "_blank", rel: "noopener noreferrer" })}
+      className={cn(classes, "transition-colors hover:border-line-strong hover:bg-surface-3")}
+    >
+      {content}
+    </a>
+  );
+}
+
+export default async function ContactPage() {
+  const data = await getContactPage();
+  if (!data) return null;
+
+  const contact = data.contactInfo;
+  const labels = data.infoLabels;
+  const title = data.heroTitle || data.pageTitle;
+  const subtitle = data.heroSubtitle || data.pageSubtitle;
+  const showForm = Boolean(data.showForm && data.form);
+  const mapSrc = mapEmbedSrc(contact?.mapIframe);
+
+  const items: InfoItem[] = [];
+  if (contact?.email)
+    items.push({ key: "email", label: labels?.emailLabel, value: contact.email, href: `mailto:${contact.email}`, icon: <Mail aria-hidden className="size-[18px]" /> });
+  if (contact?.phone)
+    items.push({ key: "phone", label: labels?.phoneLabel, value: contact.phone, href: `tel:${contact.phone.replace(/[^\d+]/g, "")}`, icon: <Phone aria-hidden className="size-[18px]" /> });
+  if (contact?.whatsappNumber)
+    items.push({
+      key: "whatsapp",
+      label: labels?.whatsappLabel,
+      value: contact.whatsappNumber,
+      href: `https://wa.me/${contact.whatsappNumber.replace(/\D/g, "")}`,
+      external: true,
+      icon: <FaWhatsapp aria-hidden className="size-[18px]" />,
+    });
+  if (contact?.address) items.push({ key: "address", label: labels?.addressLabel, value: contact.address, icon: <MapPin aria-hidden className="size-[18px]" /> });
 
   return (
-    <div className="flex flex-col gap-12 md:gap-16 pb-16">
-      {/* Page Hero */}
-      <PageHero
-        title={data?.heroTitle || data?.pageTitle || "İletişim"}
-        subtitle={data?.heroSubtitle || data?.pageSubtitle}
-        backgroundImage={data?.heroImage}
-      />
+    <div className="relative bg-spot">
+      <Container
+        className={cn(
+          "grid gap-12 pt-[clamp(40px,7vw,96px)] pb-[clamp(72px,10vw,140px)]",
+          showForm && "lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16 xl:gap-24"
+        )}
+      >
+        <div className={cn("flex flex-col gap-10", showForm && "lg:sticky lg:top-[calc(var(--header-h)+40px)] lg:self-start")}>
+          <div className="flex flex-col gap-5">
+            <h1 className="text-chrome max-w-[14ch] pb-1 text-[clamp(36px,5vw,60px)] leading-[1.04] font-semibold tracking-[-0.035em]">{title}</h1>
+            {subtitle && <p className="max-w-[46ch] text-base leading-relaxed text-fg-muted sm:text-[17px]">{subtitle}</p>}
+          </div>
 
-      <div className="container mx-auto px-4">
-        <div className="max-w-5xl mx-auto space-y-12">
-          {/* İletişim Bilgileri (Site Ayarlarında tanımlıysa gösterilir) */}
-          {hasContactInfo && (
-            <FadeIn>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                {contact?.phone && (
-                  <a
-                    href={`tel:${contact.phone}`}
-                    className="flex flex-col items-center text-center p-6 rounded-xl border border-border bg-card hover:border-primary/50 transition-colors"
-                  >
-                    <span className="p-3 rounded-full bg-primary/10 text-primary mb-3">
-                      <RiPhoneLine className="size-6" />
-                    </span>
-                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">
-                      Telefon
-                    </span>
-                    <span className="text-sm font-medium text-foreground">{contact.phone}</span>
-                  </a>
-                )}
-
-                {contact?.email && (
-                  <a
-                    href={`mailto:${contact.email}`}
-                    className="flex flex-col items-center text-center p-6 rounded-xl border border-border bg-card hover:border-primary/50 transition-colors"
-                  >
-                    <span className="p-3 rounded-full bg-primary/10 text-primary mb-3">
-                      <RiMailLine className="size-6" />
-                    </span>
-                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">
-                      E-posta
-                    </span>
-                    <span className="text-sm font-medium text-foreground">{contact.email}</span>
-                  </a>
-                )}
-
-                {contact?.whatsappNumber && (
-                  <a
-                    href={`https://wa.me/${contact.whatsappNumber.replace(/[^0-9]/g, "")}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex flex-col items-center text-center p-6 rounded-xl border border-border bg-card hover:border-primary/50 transition-colors"
-                  >
-                    <span className="p-3 rounded-full bg-primary/10 text-primary mb-3">
-                      <FaWhatsapp className="size-6" />
-                    </span>
-                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">
-                      WhatsApp
-                    </span>
-                    <span className="text-sm font-medium text-foreground">{contact.whatsappNumber}</span>
-                  </a>
-                )}
-
-                {contact?.address && (
-                  <div className="flex flex-col items-center text-center p-6 rounded-xl border border-border bg-card">
-                    <span className="p-3 rounded-full bg-primary/10 text-primary mb-3">
-                      <RiMapPinLine className="size-6" />
-                    </span>
-                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">
-                      Adres
-                    </span>
-                    <span className="text-sm font-medium text-foreground">{contact.address}</span>
-                  </div>
-                )}
-              </div>
-            </FadeIn>
+          {items.length > 0 && (
+            <ul className={cn("grid gap-3", showForm ? "sm:grid-cols-2 lg:grid-cols-1" : "sm:grid-cols-2 lg:grid-cols-4")}>
+              {items.map((item) => (
+                <li key={item.key} className="min-w-0">
+                  <InfoCard item={item} />
+                </li>
+              ))}
+            </ul>
           )}
 
-          {/* İletişim Formu (Sanity'de showForm aktifse gösterilir) */}
-          {data?.showForm && (
-            <div className="max-w-2xl mx-auto">
-              <FadeIn delay={0.15}>
-                <ContactForm
-                  formTitle={data?.formTitle}
-                  successMessage={data?.successMessage}
-                />
-              </FadeIn>
+          {(data.demoText || data.demoButton?.href) && (
+            <div className="flex flex-col items-start gap-4 border-t border-line pt-8">
+              {data.demoText && <p className="max-w-[44ch] text-sm leading-relaxed text-fg-muted">{data.demoText}</p>}
+              {data.demoButton?.href && <ButtonLink button={data.demoButton} variant="secondary" arrow />}
             </div>
           )}
-
-          {/* Harita İframe (Site Ayarlarında tanımlıysa) */}
-          {contact?.mapIframe && (
-            <FadeIn delay={0.2}>
-              <div
-                className="w-full rounded-2xl overflow-hidden border border-border shadow-sm [&_iframe]:w-full [&_iframe]:h-[380px] [&_iframe]:border-0"
-                dangerouslySetInnerHTML={{ __html: contact.mapIframe }}
-              />
-            </FadeIn>
-          )}
         </div>
-      </div>
+
+        {showForm && data.form && (
+          <Card className="p-5 shadow-window sm:p-8 lg:p-10">
+            {data.formTitle && (
+              <h2 id="contact-form-title" className="mb-6 text-xl font-semibold tracking-[-0.02em] sm:mb-8 sm:text-2xl">
+                {data.formTitle}
+              </h2>
+            )}
+            <ContactForm labels={data.form} successMessage={data.successMessage} labelledBy={data.formTitle ? "contact-form-title" : undefined} />
+          </Card>
+        )}
+
+        {mapSrc && (
+          <div className={cn("overflow-hidden rounded-2xl border border-line", showForm && "lg:col-span-2")}>
+            <iframe
+              src={mapSrc}
+              title={labels?.addressLabel}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="block h-[320px] w-full border-0 sm:h-[400px]"
+            />
+          </div>
+        )}
+      </Container>
     </div>
   );
 }

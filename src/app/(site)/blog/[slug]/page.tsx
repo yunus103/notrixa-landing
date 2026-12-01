@@ -1,27 +1,24 @@
 import { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 import { cachedFetch } from "@/sanity/lib/client";
-import { blogPostBySlugQuery, blogSlugsQuery } from "@/sanity/lib/queries";
+import { blogPageQuery, blogPostBySlugQuery, blogRelatedPostsQuery, blogSlugsQuery, pageCtaQuery } from "@/sanity/lib/queries";
 import { buildMetadata, getLayoutData } from "@/lib/seo";
 import { RichText } from "@/components/ui/RichText";
 import { SanityImage } from "@/components/ui/SanityImage";
-import { FadeIn } from "@/components/ui/FadeIn";
 import { JsonLd, articleJsonLd } from "@/components/seo/JsonLd";
-import { formatDate } from "@/lib/utils";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { blogRelatedPostsQuery } from "@/sanity/lib/queries";
-
-import { BlogPost } from "@/types";
+import { PageHero } from "@/components/layout/PageHero";
+import { PageCta } from "@/components/layout/PageCta";
+import { BlogMeta } from "@/components/blog/BlogMeta";
+import { BlogCard } from "@/components/blog/BlogCard";
+import { Container } from "@/components/site/Container";
+import type { BlogPage, BlogPost, FinalCtaSection } from "@/types";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateStaticParams() {
-  const posts = await cachedFetch<Array<{ slug: string }>>(
-    blogSlugsQuery,
-    {},
-    { next: { tags: ["blog:list"] } }
-  );
+  const posts = await cachedFetch<Array<{ slug: string }>>(blogSlugsQuery, {}, { next: { tags: ["blog:list"] } });
   return (posts || []).map((post) => ({ slug: post.slug }));
 }
 
@@ -33,10 +30,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     { next: { tags: [`blog:detail:${slug}`, "blog:categories"] } }
   );
   if (!post) return {};
-  
+
   const baseSeo = await buildMetadata({
     title: post.title,
     description: post.excerpt,
+    ogImage: post.mainImage,
     canonicalPath: `/blog/${slug}`,
     pageSeo: post.seo,
   });
@@ -50,131 +48,112 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
-  const [post, layoutData] = await Promise.all([
-    cachedFetch<BlogPost | null>(
-      blogPostBySlugQuery,
-      { slug },
-      { next: { tags: [`blog:detail:${slug}`, "blog:categories"] } }
-    ),
+  const [post, layoutData, pageData, cta] = await Promise.all([
+    cachedFetch<BlogPost | null>(blogPostBySlugQuery, { slug }, { next: { tags: [`blog:detail:${slug}`, "blog:categories"] } }),
     getLayoutData(),
+    cachedFetch<BlogPage | null>(blogPageQuery, {}, { next: { tags: ["blogPage"] } }),
+    cachedFetch<FinalCtaSection | null>(pageCtaQuery, {}, { next: { tags: ["home"] } }),
   ]);
 
   if (!post) notFound();
 
-  let relatedPosts: BlogPost[] = [];
-  if (post.category?._id) {
-    relatedPosts = await cachedFetch<BlogPost[]>(
-      blogRelatedPostsQuery,
-      { categoryId: post.category._id, currentPostId: post._id },
-      { next: { tags: [`blog:related:${post.category._id}`] } }
-    );
-  }
+  const relatedPosts = post.category?._id
+    ? await cachedFetch<BlogPost[]>(
+        blogRelatedPostsQuery,
+        { categoryId: post.category._id, currentPostId: post._id },
+        { next: { tags: [`blog:related:${post.category._id}`] } }
+      )
+    : [];
+
+  const categorySlug = post.category?.slug?.current;
+  const blogLabel = pageData?.heroTitle || pageData?.pageTitle || "";
 
   return (
     <>
       <JsonLd data={articleJsonLd(post, layoutData?.settings)} />
 
-      <article className="container mx-auto px-4 py-16 max-w-3xl break-words overflow-x-hidden">
-        <FadeIn direction="up">
-          <Button variant="ghost" className="mb-8 -ml-2" render={<Link href="/blog" prefetch={false} />}>
-            {"← Blog'a Dön"}
-          </Button>
+      <article>
+        <PageHero
+          title={post.title}
+          subtitle={post.excerpt}
+          breadcrumbs={[
+            { label: blogLabel, href: "/blog" },
+            { label: post.title, href: `/blog/${slug}`, active: true },
+          ]}
+        >
+          <BlogMeta
+            post={post}
+            readingTimeSuffix={pageData?.readingTimeSuffix}
+            className="text-sm"
+            categorySlot={
+              post.category?.title && categorySlug ? (
+                <Link
+                  href={`/blog?category=${encodeURIComponent(categorySlug)}`}
+                  prefetch={false}
+                  className="rounded-full bg-accent-soft px-3 py-1.5 font-medium text-[#7fa2ff] transition-colors hover:bg-accent hover:text-on-accent"
+                >
+                  {post.category.title}
+                </Link>
+              ) : undefined
+            }
+          />
+        </PageHero>
 
-          <div className="flex items-center gap-3 mb-4">
-            {post.category && (
+        <Container className="pt-[clamp(32px,5vw,64px)]">
+          {post.mainImage?.asset && (
+            <div className="relative mx-auto mb-[clamp(36px,5vw,64px)] aspect-[16/9] max-w-[1120px] overflow-hidden rounded-2xl border border-line bg-surface-2 sm:rounded-3xl">
+              <SanityImage image={post.mainImage} fill sizes="(max-width: 1200px) 100vw, 1120px" className="object-cover" priority />
+            </div>
+          )}
+
+          <div className="mx-auto max-w-[68ch]">
+            <RichText value={post.body} />
+
+            {(post.seoTags?.length ?? 0) > 0 && (
+              <div className="mt-14 flex flex-col gap-3 border-t border-line pt-8">
+                {pageData?.tagsLabel && <h2 className="text-sm font-medium text-fg-faint">{pageData.tagsLabel}</h2>}
+                <ul className="flex flex-wrap gap-2">
+                  {post.seoTags?.map((tag) => (
+                    <li key={tag} className="rounded-full border border-line-strong px-3 py-1 text-sm text-fg-muted">
+                      {tag}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {pageData?.backLabel && (
               <Link
-                href={post.category.slug?.current ? `/blog?category=${post.category.slug.current}` : "/blog"}
+                href="/blog"
                 prefetch={false}
-                className="text-xs font-medium px-3 py-1 bg-primary/10 text-primary rounded-full hover:bg-primary hover:text-primary-foreground transition-colors"
+                className="group mt-10 inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-medium text-fg-muted transition-colors hover:text-fg"
               >
-                {post.category.title}
+                <ArrowLeft aria-hidden className="size-4 transition-transform group-hover:-translate-x-0.5 motion-reduce:transition-none" />
+                {pageData.backLabel}
               </Link>
             )}
-            {post.publishedAt && (
-              <time className="text-sm text-muted-foreground block">
-                {formatDate(post.publishedAt)}
-              </time>
-            )}
           </div>
-
-          <h1 className="text-4xl font-bold mb-6 pt-2">{post.title}</h1>
-        </FadeIn>
-
-        {post.mainImage && (
-          <FadeIn delay={0.15}>
-            <div className="relative h-64 md:h-96 rounded-xl overflow-hidden mb-12">
-              <SanityImage
-                image={post.mainImage}
-                fill
-                sizes="(max-width: 768px) 100vw, 800px"
-                className="object-cover"
-                priority
-              />
-            </div>
-          </FadeIn>
-        )}
-
-        <FadeIn delay={0.25}>
-          <RichText value={post.body} />
-        </FadeIn>
-
-        {post.seoTags && post.seoTags.length > 0 && (
-          <FadeIn delay={0.3}>
-            <div className="mt-16 pt-8 border-t">
-              <h3 className="text-sm font-semibold mb-3 text-muted-foreground">Etiketler:</h3>
-              <div className="flex flex-wrap gap-2">
-                {post.seoTags.map((tag: string) => (
-                  <span key={tag} className="text-sm bg-secondary px-3 py-1 rounded-md text-secondary-foreground">
-                    #{tag}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </FadeIn>
-        )}
-
-        {relatedPosts?.length > 0 && (
-          <FadeIn delay={0.4}>
-            <div className="mt-20 pt-10 border-t border-border">
-              <h2 className="text-2xl font-bold mb-8 font-bankgothic">İlgili Yazılar</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                {relatedPosts.map((rPost: BlogPost) => (
-                  <Link key={rPost.slug?.current} href={`/blog/${rPost.slug?.current}`} prefetch={false} className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl">
-                    <article className="overflow-hidden h-full flex flex-col">
-                      {rPost.mainImage && (
-                        <div className="relative aspect-[4/3] rounded-xl overflow-hidden mb-4 bg-muted">
-                          <SanityImage
-                            image={rPost.mainImage}
-                            fill
-                            sizes="(max-width: 768px) 100vw, 33vw"
-                            className="object-cover transition-transform duration-700 group-hover:scale-105"
-                          />
-                        </div>
-                      )}
-                      <div className="flex-grow flex flex-col">
-                        {rPost.publishedAt && (
-                          <time className="text-xs text-muted-foreground mb-2 tracking-widest uppercase">
-                            {formatDate(rPost.publishedAt)}
-                          </time>
-                        )}
-                        <h3 className="text-lg font-bold mb-2 font-bankgothic group-hover:text-primary transition-colors line-clamp-2">
-                          {rPost.title}
-                        </h3>
-                        <div className="mt-auto pt-2">
-                          <span className="text-primary font-semibold text-xs tracking-wider uppercase group-hover:underline underline-offset-4 flex items-center">
-                            Devamını Oku
-                            <span className="ml-1 group-hover:translate-x-1 transition-transform">→</span>
-                          </span>
-                        </div>
-                      </div>
-                    </article>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </FadeIn>
-        )}
+        </Container>
       </article>
+
+      {relatedPosts?.length > 0 && (
+        <section aria-label={pageData?.relatedTitle} className="mt-[clamp(56px,8vw,112px)] border-t border-line bg-surface-1/50 py-[clamp(48px,7vw,96px)]">
+          <Container>
+            {pageData?.relatedTitle && (
+              <h2 className="mb-8 text-[clamp(24px,2.6vw,34px)] font-semibold tracking-[-0.03em]">{pageData.relatedTitle}</h2>
+            )}
+            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+              {relatedPosts.map((related) => (
+                <li key={related._id ?? related.slug?.current}>
+                  <BlogCard post={related} headingLevel="h3" readingTimeSuffix={pageData?.readingTimeSuffix} />
+                </li>
+              ))}
+            </ul>
+          </Container>
+        </section>
+      )}
+
+      <PageCta cta={cta} />
     </>
   );
 }

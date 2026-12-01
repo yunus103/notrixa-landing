@@ -25,7 +25,7 @@ export const layoutQuery = groq`{
     socialLinks[] { platform, url },
     gaId, gtmId, googleSearchConsoleId,
     loginButton, headerCta, footerText,
-    cookieBanner { text, acceptLabel, rejectLabel, policyLink },
+    cookieBanner { title, text, acceptLabel, rejectLabel, settingsLabel, policyLink },
     defaultSeo { metaTitle, metaDescription },
     defaultOgImage ${imageFields}
   },
@@ -50,7 +50,7 @@ export const homePageQuery = groq`*[_type == "homePage"][0] {
   faq,
   finalCta,
   blog {
-    enabled, title,
+    enabled, title, intro, allPostsButton,
     featuredPosts[]-> {
       title, slug, excerpt, publishedAt,
       category->{ title, slug },
@@ -61,21 +61,28 @@ export const homePageQuery = groq`*[_type == "homePage"][0] {
 }`;
 
 export const demoPageQuery = groq`*[_type == "demoPage"][0] {
-  title, intro, pointsTitle, points, form, seo
+  title, intro, stepsTitle, steps[] { _key, title, description }, pointsTitle, points, form, seo
 }`;
 
 export const aboutPageQuery = groq`*[_type == "aboutPage"][0] {
   heroTitle, heroSubtitle,
   heroImage ${imageFields},
-  pageTitle, pageSubtitle, body,
+  pageTitle, missionTitle, missionText, storyTitle, body,
   mainImage ${imageFields},
+  valuesTitle, values[] { _key, title, description },
+  teamTitle, teamText,
+  team[] { _key, name, role, photo ${imageFields} },
   seo
 }`;
+
+// Inner pages (blog post, about) reuse the homepage closing call-to-action copy.
+export const pageCtaQuery = groq`*[_type == "homePage"][0].finalCta { title, text, primaryButton, secondaryButton }`;
 
 export const contactPageQuery = groq`*[_type == "contactPage"][0] {
   heroTitle, heroSubtitle,
   heroImage ${imageFields},
-  pageTitle, pageSubtitle, showForm, formTitle, successMessage,
+  pageTitle, pageSubtitle, infoLabels, demoText, demoButton,
+  showForm, formTitle, successMessage, form,
   "contactInfo": *[_type == "siteSettings"][0].contactInfo,
   seo
 }`;
@@ -83,7 +90,10 @@ export const contactPageQuery = groq`*[_type == "contactPage"][0] {
 export const blogPageQuery = groq`*[_type == "blogPage"][0] {
   heroTitle, heroSubtitle,
   heroImage ${imageFields},
-  pageTitle, pageSubtitle, ctaLabel, ctaLink, seo
+  pageTitle, pageSubtitle, ctaLabel, ctaLink,
+  allLabel, filterLabel, emptyTitle, emptyText,
+  readingTimeSuffix, backLabel, relatedTitle, tagsLabel,
+  seo
 }`;
 
 export const servicesPageQuery = groq`*[_type == "servicesPage"][0] {
@@ -100,8 +110,11 @@ export const projectsPageQuery = groq`*[_type == "projectsPage"][0] {
 
 // ─── Blog ──────────────────────────────────────────────────────────────────────
 
+// ~1300 characters of Turkish prose per minute of reading; the UI rounds up to at least 1.
+const readingMinutes = /* groq */ `"readingMinutes": round(length(pt::text(body)) / 1300)`;
+
 export const blogListQuery = groq`*[_type == "blogPost"] | order(publishedAt desc) {
-  title, slug, excerpt, publishedAt, category->{title, slug},
+  _id, title, slug, excerpt, publishedAt, category->{title, slug}, ${readingMinutes},
   mainImage ${imageFields}
 }`;
 
@@ -111,7 +124,7 @@ export const blogFallbackQuery = groq`*[_type == "blogPost"] | order(publishedAt
 }`;
 
 export const blogPostBySlugQuery = groq`*[_type == "blogPost" && slug.current == $slug][0] {
-  _id, _updatedAt, title, slug, publishedAt, excerpt, category->{_id, title, slug}, seoTags,
+  _id, _updatedAt, title, slug, publishedAt, excerpt, category->{_id, title, slug}, seoTags, ${readingMinutes},
   mainImage ${imageFields},
   body[] {
     ...,
@@ -133,7 +146,7 @@ export const blogListByCategorySlugQuery = groq`*[_type == "blogPost" && categor
 }`;
 
 export const blogRelatedPostsQuery = groq`*[_type == "blogPost" && category._ref == $categoryId && _id != $currentPostId] | order(publishedAt desc)[0...3] {
-  title, slug, excerpt, publishedAt, category->{title, slug},
+  _id, title, slug, excerpt, publishedAt, category->{title, slug}, ${readingMinutes},
   mainImage ${imageFields}
 }`;
 

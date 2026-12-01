@@ -46,6 +46,8 @@ export interface BlogPost {
   category?: BlogCategory;
   mainImage?: SanityImage;
   body?: PortableTextBlock[];
+  /** Computed in GROQ from the body text length. */
+  readingMinutes?: number;
   seoTags?: string[];
   seo?: SeoSettings;
 }
@@ -145,17 +147,46 @@ export interface BasePage {
 
 export interface AboutPage extends BasePage {
   pageTitle: string;
-  pageSubtitle?: string;
+  missionTitle?: string;
+  missionText?: string;
+  storyTitle?: string;
   body?: PortableTextBlock[];
   mainImage?: SanityImage;
+  valuesTitle?: string;
+  values?: TitleDescription[];
+  teamTitle?: string;
+  teamText?: string;
+  team?: { _key: string; name: string; role?: string; photo?: SanityImage }[];
+}
+
+export interface ContactFormLabels extends FormMessages {
+  nameLabel: string;
+  namePlaceholder: string;
+  emailLabel: string;
+  emailPlaceholder: string;
+  phoneLabel: string;
+  phonePlaceholder: string;
+  subjectLabel: string;
+  subjectPlaceholder: string;
+  messageLabel: string;
+  messagePlaceholder: string;
 }
 
 export interface ContactPage extends BasePage {
   pageTitle: string;
   pageSubtitle?: string;
+  infoLabels?: {
+    emailLabel: string;
+    phoneLabel: string;
+    whatsappLabel: string;
+    addressLabel: string;
+  };
+  demoText?: string;
+  demoButton?: LinkButton;
   showForm?: boolean;
   formTitle?: string;
   successMessage?: string;
+  form?: ContactFormLabels;
   contactInfo?: SiteSettings["contactInfo"];
 }
 
@@ -166,7 +197,16 @@ export interface InnerPageWithCta extends BasePage {
   ctaLink?: string;
 }
 
-export type BlogPage = InnerPageWithCta;
+export interface BlogPage extends InnerPageWithCta {
+  allLabel?: string;
+  filterLabel?: string;
+  emptyTitle?: string;
+  emptyText?: string;
+  readingTimeSuffix?: string;
+  backLabel?: string;
+  relatedTitle?: string;
+  tagsLabel?: string;
+}
 export type ServicesPage = InnerPageWithCta;
 export type ProjectsPage = InnerPageWithCta;
 
@@ -176,7 +216,9 @@ export interface LinkButton {
 }
 
 export interface CookieBanner {
+  title?: string;
   text?: string;
+  settingsLabel?: string;
   acceptLabel?: string;
   rejectLabel?: string;
   policyLink?: LinkButton;
@@ -203,6 +245,7 @@ export interface HeroSection {
   primaryButton?: LinkButton;
   secondaryButton?: LinkButton;
   integrationsLabel?: string;
+  sampleDataNote?: string;
 }
 
 export interface StatsSection {
@@ -211,9 +254,33 @@ export interface StatsSection {
   footnote?: string;
 }
 
+export interface CalculatorInput {
+  label: string;
+  hint?: string;
+  unit?: string;
+  defaultValue: number;
+  min: number;
+  max: number;
+  step: number;
+}
+
+export interface CalculatorCostInput extends CalculatorInput {
+  legendLabel: string;
+}
+
 export interface ProblemSection extends Section {
-  costs?: TitleDescription[];
-  causes?: string[];
+  outboundShipping: CalculatorCostInput;
+  returnShipping: CalculatorCostInput;
+  codFee: CalculatorCostInput;
+  adCost: CalculatorCostInput;
+  operations: CalculatorCostInput;
+  monthlyOrders: CalculatorInput;
+  returnRate: CalculatorInput;
+  perReturnLabel: string;
+  breakdownLabel: string;
+  monthlyLabel: string;
+  yearlyLabel: string;
+  footnote?: string;
 }
 
 export interface ScenarioEvent {
@@ -248,7 +315,8 @@ export interface HowItWorksSection extends Section {
 export interface PanelSection extends Section {
   screens?: { _key: string; title: string; description?: string; image?: SanityImage }[];
   metricsTitle?: string;
-  metrics?: TitleDescription[];
+  sampleNote?: string;
+  metrics?: (TitleDescription & { formula?: string })[];
   metricsFootnote?: string;
 }
 
@@ -266,6 +334,7 @@ export interface SetupSection extends Section {
   carriersTitle?: string;
   carriers?: string[];
   carriersNote?: string;
+  soonLabel?: string;
 }
 
 export interface ReferencesSection extends Section {
@@ -286,6 +355,7 @@ export interface PricingSection extends Section {
 }
 
 export interface FaqSection extends Section {
+  contactButton?: LinkButton;
   items?: { _key: string; question: string; answer: string }[];
 }
 
@@ -296,6 +366,7 @@ export interface FinalCtaSection extends Section {
 }
 
 export interface BlogPreviewSection extends Section {
+  allPostsButton?: LinkButton;
   featuredPosts?: BlogPost[];
 }
 
@@ -315,28 +386,53 @@ export interface HomePage {
   seo?: SeoSettings;
 }
 
-export interface DemoFormLabels {
+/** Consent, submit-state and validation texts shared by the demo and contact forms. */
+export interface FormMessages {
+  consentText: string;
+  consentLink?: LinkButton;
+  submitLabel: string;
+  submittingLabel: string;
+  successTitle: string;
+  errorMessage: string;
+  retryLabel: string;
+  rateLimitMessage: string;
+  errorRequired: string;
+  errorEmail: string;
+  errorPhone: string;
+  errorTooShort: string;
+  errorTooLong: string;
+  errorConsent: string;
+}
+
+export interface DemoFormLabels extends FormMessages {
   nameLabel: string;
+  namePlaceholder: string;
   companyLabel: string;
+  companyPlaceholder: string;
   phoneLabel: string;
+  phonePlaceholder: string;
+  phoneHint: string;
   emailLabel: string;
+  emailPlaceholder: string;
+  selectPlaceholder: string;
   platformLabel: string;
   platformOptions?: string[];
   ordersLabel: string;
   ordersOptions?: string[];
   carrierLabel: string;
-  carrierPlaceholder: string;
+  carrierHint: string;
+  carrierOptions?: string[];
   messageLabel: string;
-  consentText: string;
-  submitLabel: string;
-  successTitle: string;
+  messagePlaceholder: string;
   successMessage: string;
-  errorMessage: string;
+  errorSelect: string;
 }
 
 export interface DemoPage {
   title: string;
   intro?: string;
+  stepsTitle?: string;
+  steps?: TitleDescription[];
   pointsTitle?: string;
   points?: string[];
   form?: DemoFormLabels;

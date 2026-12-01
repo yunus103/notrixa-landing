@@ -1,28 +1,19 @@
-"use client";
-import { motion } from "framer-motion";
 import { FaWhatsapp } from "react-icons/fa";
 
+// Bottom-right, clear of the iOS home indicator. The cookie banner should keep this corner free.
 export function WhatsAppButton({ number }: { number: string }) {
   const cleanNumber = number.replace(/\D/g, "");
+  if (!cleanNumber) return null;
+
   return (
-    <motion.a
+    <a
       href={`https://wa.me/${cleanNumber}`}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="WhatsApp ile iletişime geç"
-      className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-green-500 text-white shadow-lg hover:bg-green-600"
-      initial={{ scale: 0 }}
-      animate={{ scale: 1 }}
-      transition={{ delay: 1, type: "spring" }}
-      whileHover={{ scale: 1.1 }}
-      whileTap={{ scale: 0.95 }}
+      aria-label="WhatsApp ile yazın (yeni sekmede açılır)"
+      className="fixed right-[max(16px,env(safe-area-inset-right))] bottom-[max(16px,env(safe-area-inset-bottom))] z-40 grid size-13 place-items-center rounded-full bg-[#25d366] text-[#06210f] shadow-[0_12px_32px_-10px_rgba(37,211,102,0.55),0_0_0_1px_rgba(255,255,255,0.12)_inset] transition-[transform,background-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:bg-[#2fe072] hover:shadow-[0_16px_36px_-10px_rgba(37,211,102,0.7),0_0_0_1px_rgba(255,255,255,0.18)_inset] active:translate-y-0 sm:right-[max(24px,env(safe-area-inset-right))] sm:bottom-[max(24px,env(safe-area-inset-bottom))]"
     >
-      <motion.div
-        className="absolute h-full w-full rounded-full bg-green-500 opacity-75"
-        animate={{ scale: [1, 1.4, 1] }}
-        transition={{ duration: 2, repeat: Infinity, ease: "easeOut" }}
-      />
-      <FaWhatsapp size={28} className="relative z-10" />
-    </motion.a>
+      <FaWhatsapp aria-hidden className="size-[26px]" />
+    </a>
   );
 }

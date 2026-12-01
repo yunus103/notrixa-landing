@@ -1,193 +1,124 @@
 "use client";
 
-import { useState } from "react";
-import { z } from "zod";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
+import { contactSchema, type ContactInput } from "@/lib/forms/validation";
+import type { ContactFormLabels } from "@/types";
+import { errorMessage } from "./errorMessage";
+import { ConsentField, controlClass, Field, fieldAria, FormAlert, FormSuccess, HoneypotField, SubmitButton } from "./FormFields";
+import { useValidatedForm } from "./useValidatedForm";
 
-const schema = z.object({
-  name: z.string().min(2, "İsim en az 2 karakter olmalı"),
-  email: z.string().email("Geçerli bir e-posta girin"),
-  phone: z.string().optional(),
-  subject: z.string().optional(),
-  message: z.string().min(10, "Mesaj en az 10 karakter olmalı"),
-});
+const initialValues: ContactInput = { name: "", email: "", phone: "", subject: "", message: "", consent: false };
+const fieldOrder: (keyof ContactInput)[] = ["name", "email", "phone", "subject", "message", "consent"];
 
-type FormData = z.infer<typeof schema>;
-type Status = "idle" | "loading" | "success" | "error";
-type FieldErrors = Partial<Record<keyof FormData, string[]>>;
-
-type ContactFormProps = {
-  formTitle?: string;
+interface ContactFormProps {
+  labels: ContactFormLabels;
   successMessage?: string;
-};
+  /** id of the heading that names the form */
+  labelledBy?: string;
+}
 
-export function ContactForm({
-  formTitle = "Bize Ulaşın",
-  successMessage = "Mesajınız alındı. En kısa sürede size dönüş yapacağız.",
-}: ContactFormProps) {
-  const [status, setStatus] = useState<Status>("idle");
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [formData, setFormData] = useState<FormData>({
-    name: "",
-    email: "",
-    phone: "",
-    subject: "",
-    message: "",
+export function ContactForm({ labels, successMessage, labelledBy }: ContactFormProps) {
+  const { values, errors, status, setValue, fieldId, onSubmit, retry, honeypot, setHoneypot } = useValidatedForm({
+    schema: contactSchema,
+    endpoint: "/api/contact",
+    initialValues,
+    fieldOrder,
+    idPrefix: "contact",
   });
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-    // Alan hatasını temizle
-    if (fieldErrors[name as keyof FormData]) {
-      setFieldErrors((prev) => ({ ...prev, [name]: undefined }));
-    }
-  };
+  if (status === "success") return <FormSuccess title={labels.successTitle} message={successMessage} />;
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setStatus("loading");
-    setFieldErrors({});
-
-    // Client-side validasyon
-    const result = schema.safeParse(formData);
-    if (!result.success) {
-      setFieldErrors(result.error.flatten().fieldErrors as FieldErrors);
-      setStatus("idle");
-      return;
-    }
-
-    // Honeypot alanını al
-    const form = e.currentTarget;
-    const honeypot = (form.elements.namedItem("website") as HTMLInputElement)?.value || "";
-
-    try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...formData, honeypot }),
-      });
-
-      if (res.ok) {
-        setStatus("success");
-      } else {
-        const data = await res.json();
-        if (data.error && typeof data.error === "object") {
-          setFieldErrors(data.error);
-        }
-        setStatus("error");
-      }
-    } catch {
-      setStatus("error");
-    }
-  };
-
-  if (status === "success") {
-    return (
-      <div className="rounded-lg border bg-card p-8 text-center">
-        <div className="text-4xl mb-4">✅</div>
-        <p className="text-lg font-medium">{successMessage}</p>
-      </div>
-    );
-  }
+  const error = (field: keyof ContactInput) => errorMessage(errors[field], labels);
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6" noValidate>
-      {formTitle && <h2 className="text-2xl font-bold">{formTitle}</h2>}
+    <form onSubmit={onSubmit} noValidate aria-labelledby={labelledBy} className="relative grid gap-x-4 gap-y-5 sm:grid-cols-2">
+      <HoneypotField value={honeypot} onChange={setHoneypot} />
 
-      {/* Honeypot — spam botları için gizli alan */}
-      <div className="absolute opacity-0 pointer-events-none h-0 overflow-hidden" aria-hidden="true">
-        <input name="website" type="text" tabIndex={-1} autoComplete="off" />
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="name">Ad Soyad *</Label>
-          <Input
-            id="name"
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-            placeholder="Adınız Soyadınız"
-            aria-invalid={!!fieldErrors.name}
-          />
-          {fieldErrors.name && (
-            <p className="text-sm text-destructive">{fieldErrors.name[0]}</p>
-          )}
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="email">E-posta *</Label>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            value={formData.email}
-            onChange={handleChange}
-            placeholder="ornek@mail.com"
-            aria-invalid={!!fieldErrors.email}
-          />
-          {fieldErrors.email && (
-            <p className="text-sm text-destructive">{fieldErrors.email[0]}</p>
-          )}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="phone">Telefon</Label>
-          <Input
-            id="phone"
-            name="phone"
-            type="tel"
-            value={formData.phone}
-            onChange={handleChange}
-            placeholder="+90 555 000 00 00"
-          />
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="subject">Konu</Label>
-          <Input
-            id="subject"
-            name="subject"
-            value={formData.subject}
-            onChange={handleChange}
-            placeholder="Mesajınızın konusu"
-          />
-        </div>
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="message">Mesaj *</Label>
-        <Textarea
-          id="message"
-          name="message"
-          value={formData.message}
-          onChange={handleChange}
-          placeholder="Mesajınızı buraya yazın..."
-          rows={6}
-          aria-invalid={!!fieldErrors.message}
+      <Field id={fieldId("name")} label={labels.nameLabel} error={error("name")}>
+        <Input
+          {...fieldAria(fieldId("name"), undefined, error("name"))}
+          className={controlClass}
+          autoComplete="name"
+          placeholder={labels.namePlaceholder}
+          value={values.name}
+          onChange={(e) => setValue("name", e.target.value)}
         />
-        {fieldErrors.message && (
-          <p className="text-sm text-destructive">{fieldErrors.message[0]}</p>
-        )}
+      </Field>
+
+      <Field id={fieldId("email")} label={labels.emailLabel} error={error("email")}>
+        <Input
+          {...fieldAria(fieldId("email"), undefined, error("email"))}
+          className={controlClass}
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder={labels.emailPlaceholder}
+          value={values.email}
+          onChange={(e) => setValue("email", e.target.value)}
+        />
+      </Field>
+
+      <Field id={fieldId("phone")} label={labels.phoneLabel} error={error("phone")}>
+        <Input
+          {...fieldAria(fieldId("phone"), undefined, error("phone"))}
+          className={controlClass}
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          placeholder={labels.phonePlaceholder}
+          value={values.phone}
+          onChange={(e) => setValue("phone", e.target.value)}
+        />
+      </Field>
+
+      <Field id={fieldId("subject")} label={labels.subjectLabel} error={error("subject")}>
+        <Input
+          {...fieldAria(fieldId("subject"), undefined, error("subject"))}
+          className={controlClass}
+          placeholder={labels.subjectPlaceholder}
+          value={values.subject}
+          onChange={(e) => setValue("subject", e.target.value)}
+        />
+      </Field>
+
+      <Field id={fieldId("message")} label={labels.messageLabel} error={error("message")} className="sm:col-span-2">
+        <Textarea
+          {...fieldAria(fieldId("message"), undefined, error("message"))}
+          className="min-h-36 text-base md:text-base"
+          rows={5}
+          placeholder={labels.messagePlaceholder}
+          value={values.message}
+          onChange={(e) => setValue("message", e.target.value)}
+        />
+      </Field>
+
+      <div className="sm:col-span-2">
+        <ConsentField
+          id={fieldId("consent")}
+          text={labels.consentText}
+          link={labels.consentLink}
+          checked={values.consent}
+          error={error("consent")}
+          onChange={(checked) => setValue("consent", checked)}
+        />
       </div>
 
-      {status === "error" && (
-        <p className="text-sm text-destructive">
-          Bir hata oluştu. Lütfen tekrar deneyin.
-        </p>
+      {(status === "error" || status === "rateLimited") && (
+        <div className="sm:col-span-2">
+          {status === "error" ? (
+            <FormAlert message={labels.errorMessage} retryLabel={labels.retryLabel} onRetry={retry} />
+          ) : (
+            <FormAlert message={labels.rateLimitMessage} />
+          )}
+        </div>
       )}
 
-      <Button type="submit" disabled={status === "loading"} className="w-full sm:w-auto">
-        {status === "loading" ? "Gönderiliyor..." : "Gönder"}
-      </Button>
+      <div className="pt-1 sm:col-span-2">
+        <SubmitButton submitting={status === "submitting"} label={labels.submitLabel} submittingLabel={labels.submittingLabel} />
+      </div>
     </form>
   );
 }

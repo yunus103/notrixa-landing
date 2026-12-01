@@ -1,5 +1,8 @@
 import { defineField, defineType } from "sanity";
 
+const label = (name: string, title: string, initialValue: string, description?: string) =>
+  defineField({ name, title, type: "string", description, initialValue, validation: (Rule) => Rule.required() });
+
 export const contactPageType = defineType({
   name: "contactPage",
   title: "İletişim Sayfası",
@@ -7,6 +10,7 @@ export const contactPageType = defineType({
   groups: [
     { name: "hero", title: "Page Hero Bölümü" },
     { name: "content", title: "Sayfa İçeriği" },
+    { name: "form", title: "Form" },
     { name: "seo", title: "SEO Ayarları" },
   ],
   fields: [
@@ -23,24 +27,98 @@ export const contactPageType = defineType({
       description: "Hero arka plan resmi. Yüklenmezse şık bir degrade renk arka planı kullanılır."
     }),
     // Content Group
-    defineField({ name: "pageTitle", title: "Sayfa Başlığı", type: "string", group: "content", validation: (Rule) => Rule.required() }),
-    defineField({ name: "pageSubtitle", title: "Giriş Metni", type: "text", rows: 3, group: "content" }),
+    defineField({ name: "pageTitle", title: "Sayfa Başlığı", type: "string", group: "content", validation: (Rule) => Rule.required(), initialValue: "İletişim" }),
+    defineField({
+      name: "pageSubtitle",
+      title: "Giriş Metni",
+      type: "text",
+      rows: 3,
+      group: "content",
+      initialValue: "Sorularınız için bize yazabilir ya da arayabilirsiniz.",
+    }),
+    defineField({
+      name: "infoLabels",
+      title: "İletişim bilgisi başlıkları",
+      description: "İletişim bilgilerinin kendisi Site Ayarları > İletişim bölümünden gelir.",
+      type: "object",
+      group: "content",
+      fields: [
+        label("emailLabel", "E-posta", "E-posta"),
+        label("phoneLabel", "Telefon", "Telefon"),
+        label("whatsappLabel", "WhatsApp", "WhatsApp"),
+        label("addressLabel", "Adres", "Adres"),
+      ],
+    }),
+    defineField({
+      name: "demoText",
+      title: "Demo yönlendirme metni",
+      type: "text",
+      rows: 2,
+      group: "content",
+      initialValue: "Notrixa'yı kendi siparişleriniz üzerinden görmek isterseniz demo talep edebilirsiniz.",
+    }),
+    defineField({
+      name: "demoButton",
+      title: "Demo yönlendirme butonu",
+      type: "linkButton",
+      group: "content",
+      initialValue: { label: "Demo talep edin", href: "/demo" },
+    }),
     defineField({
       name: "showForm",
       title: "İletişim Formunu Göster",
       type: "boolean",
       group: "content",
-      initialValue: false,
+      initialValue: true,
       description: "Açılırsa sayfada e-posta formu gösterilir. Kapalıyken form gizlenir.",
     }),
-    defineField({ name: "formTitle", title: "Form Başlığı", type: "string", group: "content", initialValue: "Bize Ulaşın" }),
+    defineField({ name: "formTitle", title: "Form Başlığı", type: "string", group: "form", initialValue: "Bize yazın" }),
     defineField({
       name: "successMessage",
       title: "Form Başarı Mesajı",
       type: "text",
       rows: 2,
-      group: "content",
+      group: "form",
       initialValue: "Mesajınız alındı. En kısa sürede size dönüş yapacağız.",
+    }),
+    defineField({
+      name: "form",
+      title: "Form metinleri",
+      description: "Formdaki alan adları ve mesajlar.",
+      type: "object",
+      group: "form",
+      fields: [
+        label("nameLabel", "Ad soyad alanı", "Ad soyad"),
+        label("namePlaceholder", "Ad soyad örnek yazısı", "Adınız ve soyadınız"),
+        label("emailLabel", "E-posta alanı", "E-posta"),
+        label("emailPlaceholder", "E-posta örnek yazısı", "ornek@firma.com"),
+        label("phoneLabel", "Telefon alanı", "Telefon (isteğe bağlı)"),
+        label("phonePlaceholder", "Telefon örnek yazısı", "05XX XXX XX XX"),
+        label("subjectLabel", "Konu alanı", "Konu (isteğe bağlı)"),
+        label("subjectPlaceholder", "Konu örnek yazısı", "Mesajınızın konusu"),
+        label("messageLabel", "Mesaj alanı", "Mesajınız"),
+        label("messagePlaceholder", "Mesaj örnek yazısı", "Size nasıl yardımcı olabiliriz?"),
+        label("consentText", "Onay kutusu metni", "Kişisel verilerimin KVKK Aydınlatma Metni kapsamında işlenmesini kabul ediyorum."),
+        defineField({
+          name: "consentLink",
+          title: "Aydınlatma metni linki",
+          description: "Link yazısı onay metninin içinde geçiyorsa o kısım link olur, geçmiyorsa metnin sonuna eklenir.",
+          type: "linkButton",
+          initialValue: { label: "KVKK Aydınlatma Metni", href: "/kvkk-aydinlatma-metni" },
+        }),
+        label("submitLabel", "Gönder butonu", "Mesajı gönder"),
+        label("submittingLabel", "Gönderilirken buton yazısı", "Gönderiliyor"),
+        label("successTitle", "Başarı başlığı", "Mesajınız gönderildi"),
+        label("errorMessage", "Hata mesajı", "Mesajınız gönderilemedi. Lütfen tekrar deneyin ya da info@notrixa.com adresine yazın."),
+        label("retryLabel", "Tekrar dene butonu", "Tekrar dene"),
+        label("rateLimitMessage", "Çok fazla deneme mesajı", "Kısa sürede çok fazla mesaj gönderildi. Lütfen birkaç dakika sonra tekrar deneyin."),
+        label("errorRequired", "Hata: boş alan", "Bu alanı doldurun."),
+        label("errorEmail", "Hata: geçersiz e-posta", "Geçerli bir e-posta adresi yazın."),
+        label("errorPhone", "Hata: geçersiz telefon", "Geçerli bir telefon numarası yazın. Ör. 0532 123 45 67"),
+        label("errorTooShort", "Hata: çok kısa", "Mesajınız en az 10 karakter olmalı."),
+        label("errorTooLong", "Hata: çok uzun", "Bu alana yazdığınız metin çok uzun."),
+        label("errorConsent", "Hata: onay verilmedi", "Devam etmek için onay kutusunu işaretleyin."),
+      ],
     }),
     // SEO Group
     defineField({ name: "seo", title: "SEO", type: "seo", group: "seo" }),

@@ -2,6 +2,7 @@ import { getLayoutData } from "@/lib/seo";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
+import { CookieBanner } from "@/components/consent/CookieBanner";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const data = await getLayoutData();
@@ -19,6 +20,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <main className="flex-1">{children}</main>
       <Footer settings={settings} navigation={data?.navigation} />
       {settings?.contactInfo?.whatsappNumber && <WhatsAppButton number={settings.contactInfo.whatsappNumber} />}
+      <CookieBanner banner={settings?.cookieBanner} />
     </div>
   );
 }

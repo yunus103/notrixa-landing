@@ -1,0 +1,73 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import type { z } from "zod";
+import { HONEYPOT_FIELD, toFieldErrors, type FieldErrors } from "@/lib/forms/validation";
+
+export type SubmitStatus = "idle" | "submitting" | "success" | "error" | "rateLimited";
+
+interface Options<T extends Record<string, unknown>> {
+  schema: z.ZodType<unknown, T>;
+  endpoint: string;
+  initialValues: T;
+  /** DOM order of the fields; the first invalid one gets focus. */
+  fieldOrder: (keyof T & string)[];
+  /** Prefix of the field ids: `${idPrefix}-${field}`. */
+  idPrefix: string;
+}
+
+export function useValidatedForm<T extends Record<string, unknown>>({ schema, endpoint, initialValues, fieldOrder, idPrefix }: Options<T>) {
+  const [values, setValues] = useState(initialValues);
+  const [errors, setErrors] = useState<FieldErrors<T>>({});
+  const [status, setStatus] = useState<SubmitStatus>("idle");
+  const [honeypot, setHoneypot] = useState("");
+
+  const fieldId = (field: keyof T & string) => `${idPrefix}-${field}`;
+
+  function setValue<K extends keyof T & string>(field: K, value: T[K]) {
+    setValues((prev) => ({ ...prev, [field]: value }));
+    setErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
+  }
+
+  function showErrors(next: FieldErrors<T>) {
+    setErrors(next);
+    const first = fieldOrder.find((field) => next[field]);
+    if (first) document.getElementById(fieldId(first))?.focus();
+  }
+
+  async function submit() {
+    const parsed = schema.safeParse(values);
+    if (!parsed.success) {
+      showErrors(toFieldErrors(parsed.error) as FieldErrors<T>);
+      return;
+    }
+
+    setStatus("submitting");
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...(parsed.data as object), [HONEYPOT_FIELD]: honeypot }),
+      });
+      if (res.ok) return setStatus("success");
+      if (res.status === 429) return setStatus("rateLimited");
+
+      const data: unknown = await res.json().catch(() => null);
+      if (res.status === 400 && data && typeof data === "object" && "fields" in data && data.fields && typeof data.fields === "object") {
+        setStatus("idle");
+        showErrors(data.fields as FieldErrors<T>);
+        return;
+      }
+      setStatus("error");
+    } catch {
+      setStatus("error");
+    }
+  }
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (status !== "submitting") void submit();
+  }
+
+  return { values, errors, status, setValue, fieldId, onSubmit, retry: submit, honeypot, setHoneypot };
+}

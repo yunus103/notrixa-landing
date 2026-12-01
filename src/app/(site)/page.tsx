@@ -37,14 +37,13 @@ export default async function HomePage() {
       ? blog.featuredPosts
       : await cachedFetch<BlogPost[]>(blogFallbackQuery, {}, { next: { tags: ["blog:list"] } });
 
-  const stageNames = howItWorks?.stages?.map((stage) => stage.title) ?? [];
   const carriers = setup?.carriers ?? [];
   const visibleStats = stats?.enabled ? stats : undefined;
 
   return (
     <>
-      <HeroSection hero={data?.hero} integrations={setup?.integrations} scenario={scenarios[0]} stageNames={stageNames} />
-      {(visibleStats || carriers.length > 0) && <StatsSection stats={visibleStats} carriers={carriers} />}
+      <HeroSection hero={data?.hero} integrations={setup?.integrations} soonLabel={setup?.soonLabel} />
+      {(visibleStats || carriers.length > 0) && <StatsSection stats={visibleStats} carriers={carriers} carriersTitle={setup?.carriersTitle} />}
       {problem?.enabled && <ReturnCostSection data={problem} />}
       {howItWorks?.enabled && <HowItWorks data={howItWorks} scenarios={scenarios} />}
       {panel?.enabled && <PanelSection data={panel} />}
@@ -54,7 +53,7 @@ export default async function HomePage() {
       {pricing?.enabled && <PricingSection data={pricing} />}
       {faq?.enabled && <FaqSection data={faq} />}
       {finalCta?.enabled && <FinalCtaSection data={finalCta} />}
-      {blog?.enabled && blogPosts.length > 0 && <BlogSection title={blog.title} posts={blogPosts} />}
+      {blog?.enabled && blogPosts.length > 0 && <BlogSection title={blog.title} subtitle={blog.intro} allPostsButton={blog.allPostsButton} posts={blogPosts} />}
     </>
   );
 }

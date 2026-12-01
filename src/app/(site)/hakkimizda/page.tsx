@@ -1,68 +1,116 @@
 import { Metadata } from "next";
 import { cachedFetch } from "@/sanity/lib/client";
-import { aboutPageQuery } from "@/sanity/lib/queries";
+import { aboutPageQuery, pageCtaQuery } from "@/sanity/lib/queries";
 import { buildMetadata } from "@/lib/seo";
-import { FadeIn } from "@/components/ui/FadeIn";
 import { SanityImage } from "@/components/ui/SanityImage";
 import { RichText } from "@/components/ui/RichText";
 import { PageHero } from "@/components/layout/PageHero";
-import { AboutPage as AboutPageType } from "@/types";
+import { PageCta } from "@/components/layout/PageCta";
+import { Container } from "@/components/site/Container";
+import { SectionHeader } from "@/components/site/SectionHeader";
+import { AboutPage as AboutPageType, FinalCtaSection } from "@/types";
 
 export async function generateMetadata(): Promise<Metadata> {
   const data = await cachedFetch<AboutPageType>(aboutPageQuery, {}, { next: { tags: ["about"] } });
   return buildMetadata({
-    title: data?.heroTitle || data?.pageTitle || "Hakkımızda",
+    title: data?.heroTitle || data?.pageTitle,
+    description: data?.heroSubtitle,
     canonicalPath: "/hakkimizda",
     pageSeo: data?.seo,
   });
 }
 
+const sectionY = "py-[clamp(56px,8vw,120px)]";
+
 export default async function AboutPage() {
-  const data = await cachedFetch<AboutPageType>(aboutPageQuery, {}, { next: { tags: ["about"] } });
+  const [data, cta] = await Promise.all([
+    cachedFetch<AboutPageType>(aboutPageQuery, {}, { next: { tags: ["about"] } }),
+    cachedFetch<FinalCtaSection | null>(pageCtaQuery, {}, { next: { tags: ["home"] } }),
+  ]);
+
+  const values = data?.values?.filter((v) => v.title) ?? [];
+  const team = data?.team?.filter((m) => m.name) ?? [];
 
   return (
-    <div className="flex flex-col gap-12 md:gap-16 pb-16">
-      {/* Page Hero */}
-      <PageHero
-        title={data?.heroTitle || data?.pageTitle || "Hakkımızda"}
-        subtitle={data?.heroSubtitle || data?.pageSubtitle}
-        backgroundImage={data?.heroImage}
-      />
+    <>
+      <PageHero title={data?.heroTitle || data?.pageTitle || ""} subtitle={data?.heroSubtitle} backgroundImage={data?.heroImage} />
 
-      <div className="container mx-auto px-4">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* Sol Kolon: Metin İçeriği */}
-          <div className="lg:col-span-7">
-            {/* If there was a body block or pageSubtitle, render it */}
-            <FadeIn direction="up">
-              <h2 className="text-3xl font-bold tracking-tight mb-6">
-                {data?.pageTitle || "Hakkımızda"}
-              </h2>
-            </FadeIn>
-
-            <FadeIn delay={0.2}>
-              <RichText value={data?.body} />
-            </FadeIn>
-          </div>
-
-          {/* Sağ Kolon: Görsel */}
-          <div className="lg:col-span-5 lg:sticky lg:top-24">
-            {data?.mainImage && (
-              <FadeIn direction="left" delay={0.3}>
-                <div className="relative aspect-[4/3] sm:aspect-[3/2] lg:aspect-[3/4] rounded-2xl overflow-hidden shadow-2xl">
-                  <SanityImage
-                    image={data.mainImage}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 40vw"
-                    className="object-cover"
-                    priority
-                  />
-                </div>
-              </FadeIn>
+      {data?.missionText && (
+        <section className={sectionY}>
+          <Container className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)] md:gap-12">
+            {data.missionTitle && (
+              <h2 className="text-[clamp(26px,3vw,40px)] leading-[1.08] font-semibold tracking-[-0.03em]">{data.missionTitle}</h2>
             )}
-          </div>
-        </div>
-      </div>
-    </div>
+            <p className="max-w-[40ch] text-[clamp(20px,2.2vw,30px)] leading-[1.4] tracking-[-0.015em] text-pretty text-fg md:col-start-2 md:pt-1">
+              {data.missionText}
+            </p>
+          </Container>
+        </section>
+      )}
+
+      {(data?.body?.length ?? 0) > 0 && (
+        <section className={`border-y border-line bg-surface-1 ${sectionY}`}>
+          <Container className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:gap-16">
+            <div className="flex flex-col gap-8 lg:sticky lg:top-[calc(var(--header-h)+32px)] lg:self-start">
+              {data?.storyTitle && (
+                <h2 className="max-w-[16ch] text-[clamp(28px,3.6vw,48px)] leading-[1.06] font-semibold tracking-[-0.035em]">{data.storyTitle}</h2>
+              )}
+              {data?.mainImage?.asset && (
+                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-line bg-surface-2">
+                  <SanityImage image={data.mainImage} fill sizes="(max-width: 1024px) 100vw, 40vw" className="object-cover" />
+                </div>
+              )}
+            </div>
+            <RichText value={data?.body} className="max-w-[68ch]" />
+          </Container>
+        </section>
+      )}
+
+      {values.length > 0 && (
+        <section className={sectionY}>
+          <Container>
+            {data?.valuesTitle && <SectionHeader title={data.valuesTitle} align="left" />}
+            <ul className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 xl:grid-cols-4">
+              {values.map((value) => (
+                <li key={value._key} className="flex flex-col gap-3 bg-bg p-6 sm:p-8">
+                  <span aria-hidden className="mb-3 h-0.5 w-8 rounded-full bg-accent" />
+                  <h3 className="text-lg leading-snug font-semibold tracking-[-0.015em]">{value.title}</h3>
+                  {value.description && <p className="text-[15px] leading-relaxed text-fg-muted">{value.description}</p>}
+                </li>
+              ))}
+            </ul>
+          </Container>
+        </section>
+      )}
+
+      {team.length > 0 && (
+        <section className={`border-t border-line ${sectionY}`}>
+          <Container>
+            {data?.teamTitle && <SectionHeader title={data.teamTitle} lead={data.teamText} />}
+            <ul className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
+              {team.map((member) => (
+                <li key={member._key} className="flex flex-col gap-3">
+                  <div className="relative grid aspect-[4/5] place-items-center overflow-hidden rounded-2xl border border-line bg-surface-2 bg-spot">
+                    {member.photo?.asset ? (
+                      <SanityImage image={member.photo} alt={member.name} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover" />
+                    ) : (
+                      <span aria-hidden className="text-chrome text-4xl font-semibold">
+                        {member.name.charAt(0).toLocaleUpperCase("tr-TR")}
+                      </span>
+                    )}
+                  </div>
+                  <div>
+                    <p className="font-medium text-fg">{member.name}</p>
+                    {member.role && <p className="text-sm text-fg-muted">{member.role}</p>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </Container>
+        </section>
+      )}
+
+      <PageCta cta={cta} />
+    </>
   );
 }

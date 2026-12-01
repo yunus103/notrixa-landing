@@ -4,6 +4,7 @@ import { FaXTwitter } from "react-icons/fa6";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { Container } from "@/components/site/Container";
 import { Wordmark } from "@/components/site/Wordmark";
+import { CookieSettingsButton } from "@/components/consent/CookieSettingsButton";
 import type { Navigation, NavItem, SiteSettings } from "@/types";
 
 const socialIconMap: Record<string, React.ElementType> = {
@@ -131,10 +132,11 @@ export function Footer({ settings, navigation }: { settings?: SiteSettings; navi
       </Container>
 
       <div className="border-t border-line">
-        <Container className="py-6">
+        <Container className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-6">
           <p className="font-mono text-xs text-fg-faint">
             © {new Date().getFullYear()} {settings?.siteName}
           </p>
+          {settings?.cookieBanner?.settingsLabel && <CookieSettingsButton label={settings.cookieBanner.settingsLabel} />}
         </Container>
       </div>
     </footer>

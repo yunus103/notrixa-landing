@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { RiArrowRightSLine, RiHome4Line } from "react-icons/ri";
+import { House } from "lucide-react";
 import { JsonLd, breadcrumbListJsonLd } from "@/components/seo/JsonLd";
+import { cn } from "@/lib/utils";
 import { BreadcrumbItem } from "@/types";
 
 const ROUTE_LABELS: Record<string, string> = {
@@ -12,6 +13,7 @@ const ROUTE_LABELS: Record<string, string> = {
   projeler: "Projelerimiz",
   blog: "Blog",
   iletisim: "İletişim",
+  demo: "Demo",
 };
 
 function formatSlugToLabel(slug: string): string {
@@ -31,17 +33,19 @@ function formatSlugToLabel(slug: string): string {
   }
 }
 
-export function Breadcrumbs({ items, className = "" }: { items?: BreadcrumbItem[]; className?: string }) {
+const linkClass = "rounded-sm py-1 transition-colors hover:text-fg";
+
+export function Breadcrumbs({ items, className }: { items?: BreadcrumbItem[]; className?: string }) {
   const pathname = usePathname();
-  
-  // Eğer dışarıdan liste gelmezse current path'ten üret
+
+  // Without explicit items, derive the trail from the current path.
   const generateBreadcrumbs = (): BreadcrumbItem[] => {
     const paths = pathname.split("/").filter(Boolean);
-    return paths.map((path, index) => {
-      const href = `/${paths.slice(0, index + 1).join("/")}`;
-      const label = formatSlugToLabel(path);
-      return { label, href, active: index === paths.length - 1 };
-    });
+    return paths.map((path, index) => ({
+      label: formatSlugToLabel(path),
+      href: `/${paths.slice(0, index + 1).join("/")}`,
+      active: index === paths.length - 1,
+    }));
   };
 
   const breadcrumbs = items || generateBreadcrumbs();
@@ -51,41 +55,30 @@ export function Breadcrumbs({ items, className = "" }: { items?: BreadcrumbItem[
   return (
     <>
       <JsonLd data={breadcrumbListJsonLd(breadcrumbs)} />
-      <nav aria-label="Breadcrumb" className={`flex items-center text-sm text-muted-foreground ${className}`}>
-      <ol className="flex items-center gap-2 flex-wrap">
-        <li>
-          <Link 
-            href="/" 
-            prefetch={false}
-            className="flex items-center hover:text-primary transition-colors gap-1"
-            title="Ana Sayfa"
-          >
-            <RiHome4Line size={16} />
-            <span className="sr-only">Ana Sayfa</span>
-          </Link>
-        </li>
-        
-        {breadcrumbs.map((crumb, i) => (
-          <li key={i} className="flex items-center gap-2">
-            <RiArrowRightSLine size={14} className="text-muted-foreground/40 shrink-0" />
-            {crumb.active ? (
-              <span className="font-medium text-foreground truncate max-w-[200px]" title={crumb.label}>
-                {crumb.label}
-              </span>
-            ) : (
-              <Link
-                href={crumb.href}
-                prefetch={false}
-                className="hover:text-primary transition-colors truncate max-w-[150px]"
-                title={crumb.label}
-              >
-                {crumb.label}
-              </Link>
-            )}
+      <nav aria-label="Sayfa konumu" className={cn("text-sm text-fg-faint", className)}>
+        <ol className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
+          <li className="flex items-center">
+            <Link href="/" prefetch={false} className={cn(linkClass, "flex items-center")}>
+              <House aria-hidden className="size-4" />
+              <span className="sr-only">Ana sayfa</span>
+            </Link>
           </li>
-        ))}
-      </ol>
-    </nav>
+          {breadcrumbs.map((crumb) => (
+            <li key={crumb.href} className="flex min-w-0 items-center gap-2.5">
+              <span aria-hidden className="h-3.5 w-px rotate-[20deg] bg-line-strong" />
+              {crumb.active ? (
+                <span aria-current="page" className="max-w-[22ch] truncate text-fg-muted sm:max-w-[40ch]" title={crumb.label}>
+                  {crumb.label}
+                </span>
+              ) : (
+                <Link href={crumb.href} prefetch={false} className={cn(linkClass, "max-w-[18ch] truncate")} title={crumb.label}>
+                  {crumb.label}
+                </Link>
+              )}
+            </li>
+          ))}
+        </ol>
+      </nav>
     </>
   );
 }
