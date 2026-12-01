@@ -2,6 +2,9 @@ import { Metadata } from "next";
 import { cachedFetch } from "@/sanity/lib/client";
 import { homePageQuery } from "@/sanity/lib/queries";
 import { buildMetadata } from "@/lib/seo";
+import { HeroSection } from "@/components/home/HeroSection";
+import { StatsStrip } from "@/components/home/StatsStrip";
+import { scenarios } from "@/content/scenarios";
 import { HomePage as HomePageType } from "@/types";
 
 async function getHomePage() {
@@ -18,6 +21,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function HomePage() {
   const data = await getHomePage();
 
+  const stageNames = data?.howItWorks?.stages?.map((stage) => stage.title) ?? [];
+
   const sections = [
     { id: "sorun", data: data?.problem },
     { id: "nasil-calisir", data: data?.howItWorks },
@@ -32,10 +37,10 @@ export default async function HomePage() {
   ].filter((section) => section.data?.enabled);
 
   return (
-    <div className="px-6 py-16 md:px-14">
-      <h1 className="max-w-[18ch] text-4xl font-semibold tracking-tight md:text-6xl">{data?.hero?.title}</h1>
-      <p className="mt-6 max-w-[56ch] text-lg text-ink-2">{data?.hero?.subtitle}</p>
-      <div className="mt-16 divide-y divide-rule border-y border-ink">
+    <>
+      <HeroSection hero={data?.hero} integrations={data?.setup?.integrations} scenario={scenarios[0]} stageNames={stageNames} />
+      <StatsStrip stats={data?.stats} />
+      <div className="divide-y divide-rule px-6 md:px-14">
         {sections.map((section) => (
           <section key={section.id} id={section.id} className="py-6">
             <h2 className="text-2xl font-semibold">{section.data?.title}</h2>
@@ -43,6 +48,6 @@ export default async function HomePage() {
           </section>
         ))}
       </div>
-    </div>
+    </>
   );
 }
