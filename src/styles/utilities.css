@@ -148,7 +148,9 @@
   }
 
   &:focus-visible {
-    outline: none;
+    outline: 2px solid var(--accent);
+    outline-offset: 8px;
+    border-radius: 9px;
   }
 
   &:focus-visible::-webkit-slider-thumb {

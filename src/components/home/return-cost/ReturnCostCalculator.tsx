@@ -1,17 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import type { ProblemSection } from "@/types";
+import type { CalculatorCostKey, CalculatorInputKey, CalculatorSection } from "@/types";
 import { AnimatedNumber } from "./AnimatedNumber";
 import { CalculatorField } from "./CalculatorField";
 import { withUnit } from "./format";
 
-const costKeys = ["outboundShipping", "returnShipping", "codFee", "adCost", "operations"] as const;
-type CostKey = (typeof costKeys)[number];
-type ValueKey = CostKey | "monthlyOrders" | "returnRate";
+const costKeys: CalculatorCostKey[] = ["outboundShipping", "returnShipping", "codFee", "adCost", "operations"];
 
 // Segment colours follow the cost order; the two shipping legs share the blue family.
-const segmentColors: Record<CostKey, string> = {
+const segmentColors: Record<CalculatorCostKey, string> = {
   outboundShipping: "bg-accent",
   returnShipping: "bg-[#7fa2ff]",
   codFee: "bg-warn",
@@ -19,8 +17,8 @@ const segmentColors: Record<CostKey, string> = {
   operations: "bg-fg-faint",
 };
 
-export function ReturnCostCalculator({ data }: { data: ProblemSection }) {
-  const [values, setValues] = useState<Record<ValueKey, number>>(() => ({
+export function ReturnCostCalculator({ data }: { data: CalculatorSection }) {
+  const [values, setValues] = useState<Record<CalculatorInputKey, number>>(() => ({
     outboundShipping: data.outboundShipping.defaultValue,
     returnShipping: data.returnShipping.defaultValue,
     codFee: data.codFee.defaultValue,
@@ -29,7 +27,7 @@ export function ReturnCostCalculator({ data }: { data: ProblemSection }) {
     monthlyOrders: data.monthlyOrders.defaultValue,
     returnRate: data.returnRate.defaultValue,
   }));
-  const set = (key: ValueKey) => (value: number) => setValues((prev) => ({ ...prev, [key]: value }));
+  const set = (key: CalculatorInputKey) => (value: number) => setValues((prev) => ({ ...prev, [key]: value }));
 
   const costs = costKeys.map((key) => ({ key, input: data[key], value: values[key] }));
   const perReturn = costs.reduce((sum, c) => sum + c.value, 0);
@@ -39,13 +37,13 @@ export function ReturnCostCalculator({ data }: { data: ProblemSection }) {
   const currency = data.outboundShipping.unit;
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-5">
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-5">
       <form
         onSubmit={(e) => e.preventDefault()}
-        className="divide-y divide-line rounded-2xl border border-line bg-surface-1 p-[clamp(20px,3vw,36px)]"
+        className="flex flex-col divide-y divide-line rounded-2xl border border-line bg-surface-1 p-[clamp(20px,3vw,36px)]"
       >
         {costs.map(({ key, input, value }) => (
-          <CalculatorField key={key} input={input} value={value} onChange={set(key)} />
+          <CalculatorField key={key} input={input} value={value} onChange={set(key)} className="lg:flex lg:flex-1 lg:flex-col lg:justify-center" />
         ))}
       </form>
 

@@ -27,10 +27,10 @@ export function HeroSection({ hero, integrations = [], soonLabel }: HeroSectionP
   if (!hero) return null;
 
   return (
-    <section className="relative overflow-x-clip bg-spot pt-[clamp(48px,8vw,112px)] pb-6 md:pb-0">
+    <section className="relative overflow-x-clip bg-spot pt-[clamp(48px,8vw,112px)] pb-6 xl:pb-0">
       <Container>
-        <div className="grid gap-7 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:items-end lg:gap-[clamp(28px,4vw,64px)]">
-          <h1 className="max-w-[14ch] text-[clamp(36px,6.2vw,88px)] leading-[1] font-semibold tracking-[-0.045em] text-balance lg:leading-[0.98]">
+        <div className="grid gap-7 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] xl:items-end xl:gap-[clamp(28px,4vw,64px)]">
+          <h1 className="max-w-[14ch] text-[clamp(36px,6.2vw,88px)] leading-[1] font-semibold tracking-[-0.045em] text-balance xl:leading-[0.98]">
             <Highlighted text={hero.title} highlight={hero.titleHighlight} />
           </h1>
           <div>
@@ -39,8 +39,8 @@ export function HeroSection({ hero, integrations = [], soonLabel }: HeroSectionP
             )}
             {(hero.primaryButton || hero.secondaryButton) && (
               <div className="mt-6 flex flex-col gap-2.5 min-[420px]:flex-row min-[420px]:flex-wrap">
-                {hero.primaryButton && <ButtonLink button={hero.primaryButton} variant="primary" arrow />}
-                {hero.secondaryButton && <ButtonLink button={hero.secondaryButton} variant="secondary" />}
+                {hero.primaryButton && <ButtonLink button={hero.primaryButton} variant="primary" arrow className="w-full min-[420px]:w-auto" />}
+                {hero.secondaryButton && <ButtonLink button={hero.secondaryButton} variant="secondary" className="w-full min-[420px]:w-auto" />}
               </div>
             )}
           </div>
@@ -67,7 +67,7 @@ export function HeroSection({ hero, integrations = [], soonLabel }: HeroSectionP
         <HeroWindow sampleNote={hero.sampleDataNote} />
       </Container>
       {/* Fades the bottom of the product window into the page, as in the prototype. */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-10 hidden h-[clamp(80px,10vw,140px)] bg-linear-to-b from-transparent to-bg md:block" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-10 hidden h-[clamp(80px,10vw,140px)] bg-linear-to-b from-transparent to-bg xl:block" />
     </section>
   );
 }

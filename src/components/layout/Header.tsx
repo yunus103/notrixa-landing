@@ -90,8 +90,8 @@ export function Header({ siteName, logo, links = [], loginButton, cta }: HeaderP
           </nav>
 
           <div className="flex items-center gap-2.5">
-            {loginButton && <ButtonLink button={loginButton} variant="secondary" size="sm" className="hidden lg:inline-flex" />}
-            {cta && <ButtonLink button={cta} variant="primary" size="sm" />}
+            {loginButton && <ButtonLink button={loginButton} variant="secondary" size="sm" className="hidden lg:inline-flex" current={pathname === loginButton.href} />}
+            {cta && <ButtonLink button={cta} variant="primary" size="sm" current={pathname === cta.href} />}
             <button
               ref={toggleRef}
               type="button"
@@ -137,7 +137,7 @@ export function Header({ siteName, logo, links = [], loginButton, cta }: HeaderP
             </nav>
             <div className="grid gap-3 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:grid-cols-2">
               {loginButton && <ButtonLink button={loginButton} variant="secondary" onClick={closeMenu} />}
-              {cta && <ButtonLink button={cta} variant="primary" arrow onClick={closeMenu} />}
+              {cta && <ButtonLink button={cta} variant="primary" arrow={pathname !== cta.href} onClick={closeMenu} current={pathname === cta.href} />}
             </div>
           </Container>
         </div>

@@ -13,7 +13,7 @@ export function PricingSection({ data }: { data: PricingSectionData }) {
         <div>
           <SectionHeader title={data.title} lead={data.intro} align="left" className="mb-0" />
           {data.notes && (
-            <p className="mt-8 max-w-[52ch] border-l border-line-strong pl-4 text-sm leading-relaxed text-fg-faint">{data.notes}</p>
+            <p className="mt-8 max-w-[52ch] border-l border-line-strong pl-4 text-sm leading-relaxed text-fg-muted">{data.notes}</p>
           )}
         </div>
 

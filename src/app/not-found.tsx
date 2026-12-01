@@ -1,9 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { getLayoutData } from "@/lib/seo";
+import { buildMetadata, getLayoutData } from "@/lib/seo";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Container } from "@/components/site/Container";
 import { ButtonLink, buttonStyles } from "@/components/site/ButtonLink";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return buildMetadata({ title: "Sayfa bulunamadı", noIndex: true });
+}
 
 // Rendered outside the (site) layout, so it brings its own header and footer.
 export default async function NotFound() {
@@ -27,8 +32,14 @@ export default async function NotFound() {
         />
         <Container className="py-[clamp(64px,10vw,140px)]">
           <div className="mx-auto flex max-w-[640px] flex-col items-center text-center">
-            <p className="font-mono text-sm text-fg-faint">404</p>
-            <h1 className="text-chrome mt-4 pb-[0.08em] text-[clamp(34px,5vw,60px)] leading-[1.05] font-semibold tracking-[-0.04em]">
+            {/* Decorative numeral; the heading carries the meaning. */}
+            <span
+              aria-hidden
+              className="bg-[linear-gradient(180deg,rgba(255,255,255,0.14),rgba(255,255,255,0.02))] bg-clip-text font-mono text-[clamp(96px,18vw,200px)] leading-none font-semibold tracking-[-0.06em] text-transparent select-none"
+            >
+              404
+            </span>
+            <h1 className="text-chrome -mt-[clamp(12px,2vw,24px)] pb-[0.08em] text-[clamp(34px,5vw,60px)] leading-[1.05] font-semibold tracking-[-0.04em] text-balance">
               Aradığınız sayfayı bulamadık
             </h1>
             <p className="mt-5 max-w-[48ch] text-base leading-relaxed text-fg-muted sm:text-[17px]">

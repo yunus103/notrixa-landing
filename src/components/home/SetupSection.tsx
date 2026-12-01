@@ -65,7 +65,7 @@ function IntegrationTile({ item, soonLabel }: { item: Integration; soonLabel?: s
     <li
       className={cn(
         "relative flex h-24 items-center justify-center rounded-xl border px-4 sm:h-28",
-        soon ? "border-dashed border-line-strong bg-transparent" : "border-line bg-surface-2"
+        soon ? "border-dashed border-white/20 bg-surface-2/40" : "border-line bg-surface-2"
       )}
     >
       {item.logo?.asset ? (
@@ -75,14 +75,14 @@ function IntegrationTile({ item, soonLabel }: { item: Integration; soonLabel?: s
           width={240}
           height={72}
           fit="max"
-          className={cn("h-7 w-auto max-w-full object-contain", soon && "opacity-50")}
+          className={cn("h-7 w-auto max-w-full object-contain", soon && "opacity-70")}
         />
       ) : (
-        <span className={cn("text-[clamp(17px,1.6vw,21px)] font-semibold tracking-[-0.02em]", soon ? "text-fg-faint" : "text-fg")}>
+        <span className={cn("text-[clamp(17px,1.6vw,21px)] font-semibold tracking-[-0.02em]", soon ? "text-fg-muted" : "text-fg")}>
           {item.name}
         </span>
       )}
-      {soon && <MonoLabel className="absolute top-2.5 right-2.5">{soonLabel}</MonoLabel>}
+      {soon && <MonoLabel className="absolute top-2.5 right-2.5 border-white/20 text-fg-muted">{soonLabel}</MonoLabel>}
     </li>
   );
 }

@@ -42,7 +42,7 @@ export function PanelSection({ data }: { data: PanelSectionData }) {
   const metrics = data.metrics ?? [];
 
   return (
-    <Section id="panel">
+    <Section id="panel" className="pb-[clamp(48px,6vw,88px)]">
       <SectionHeader title={data.title} lead={data.intro} />
 
       {items.length > 0 && (
@@ -65,11 +65,12 @@ export function PanelSection({ data }: { data: PanelSectionData }) {
                     {metric.description && <p className="mt-3 text-[15px] leading-relaxed text-fg-muted">{metric.description}</p>}
                     {(metric.formula || example) && (
                       <div className="mt-auto pt-6">
-                        <div className="rounded-xl border border-line bg-surface-1 px-4 py-3.5 font-mono text-[12.5px] leading-relaxed">
+                        <div className="flex min-h-[7.5rem] flex-col justify-between gap-2 rounded-xl border border-line bg-surface-1 px-4 py-3.5 font-mono text-[12.5px] leading-relaxed">
                           {metric.formula && <p className="text-fg">{metric.formula}</p>}
                           {example && (
-                            <p className={cn("text-fg-faint", metric.formula && "mt-2 border-t border-line pt-2")}>
-                              {metricExamples.label}: <span className="text-fg-muted">{example.example}</span>
+                            <p className={cn("text-fg-faint", metric.formula && "border-t border-line pt-2")}>
+                              <span className="block text-[11px]">{metricExamples.label}</span>
+                              <span className="text-fg-muted">{example.example}</span>
                             </p>
                           )}
                         </div>

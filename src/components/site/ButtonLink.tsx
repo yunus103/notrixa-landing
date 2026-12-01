@@ -35,11 +35,17 @@ interface ButtonLinkProps {
   arrow?: boolean;
   className?: string;
   onClick?: () => void;
+  /** Marks the link as the current page (aria-current) with a quieter look. */
+  current?: boolean;
 }
 
-export function ButtonLink({ button, variant = "primary", size = "md", arrow, className, onClick }: ButtonLinkProps) {
+export function ButtonLink({ button, variant = "primary", size = "md", arrow, className, onClick, current }: ButtonLinkProps) {
   const external = /^https?:\/\//.test(button.href);
-  const classes = cn(buttonStyles({ variant, size }), className);
+  const classes = cn(
+    buttonStyles({ variant, size }),
+    current && "border-[color-mix(in_oklab,var(--accent)_45%,transparent)] bg-accent-soft text-fg shadow-none hover:translate-y-0 hover:bg-accent-soft",
+    className
+  );
   const content = (
     <>
       {button.label}
@@ -59,7 +65,7 @@ export function ButtonLink({ button, variant = "primary", size = "md", arrow, cl
     );
   }
   return (
-    <Link href={button.href} className={classes} onClick={onClick}>
+    <Link href={button.href} className={classes} onClick={onClick} aria-current={current ? "page" : undefined}>
       {content}
     </Link>
   );

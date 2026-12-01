@@ -10,7 +10,8 @@ interface ScenarioTabsProps {
   /** Share of the active scenario already played (0–1). */
   progress: number;
   idBase: string;
-  onSelect: (index: number) => void;
+  /** source tells apart pointer clicks from keyboard navigation. */
+  onSelect: (index: number, source: "click" | "key") => void;
 }
 
 const KEY_STEPS: Record<string, (i: number, n: number) => number> = {
@@ -30,7 +31,7 @@ export function ScenarioTabs({ scenarios, active, progress, idBase, onSelect }: 
     if (!step) return;
     event.preventDefault();
     const next = step(active, scenarios.length);
-    onSelect(next);
+    onSelect(next, "key");
     tabs.current[next]?.focus();
   };
 
@@ -50,7 +51,7 @@ export function ScenarioTabs({ scenarios, active, progress, idBase, onSelect }: 
             aria-selected={selected}
             aria-controls={`${idBase}-panel`}
             tabIndex={selected ? 0 : -1}
-            onClick={() => onSelect(i)}
+            onClick={() => onSelect(i, "click")}
             className={cn(
               "flex flex-col rounded-xl border px-4 py-3.5 text-left transition-colors duration-200",
               selected ? "border-line-strong bg-surface-2" : "border-line bg-transparent hover:border-line-strong hover:bg-surface-1"

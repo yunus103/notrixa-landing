@@ -101,29 +101,27 @@ export function OrderPanel({ scenario, stageNames, step, id, labelledBy, control
                     )}
                   />
                 </span>
-                {shown ? (
-                  <motion.div
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.35, ease: [0.2, 0.7, 0.2, 1] }}
-                    className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4"
-                  >
-                    <div className="min-w-0">
-                      <p className="font-mono text-xs text-fg-faint">{event.time}</p>
-                      <p className="mt-1 text-sm leading-snug text-fg">{event.text}</p>
-                    </div>
-                    {event.tag && (
-                      <StatusTag tone={tone} className="self-start text-xs sm:mt-0.5">
-                        {event.tag}
-                      </StatusTag>
-                    )}
-                  </motion.div>
-                ) : (
-                  <div aria-hidden className="flex flex-col gap-2 pt-1">
-                    <span className="h-2.5 w-16 rounded-full bg-surface-3" />
-                    <span className="h-3 w-3/5 rounded-full bg-surface-3/70" />
+                {/* Upcoming steps stay in place, dimmed, so the panel height never jumps. */}
+                <motion.div
+                  key={shown ? "shown" : "upcoming"}
+                  initial={shown ? { opacity: 0, y: 6 } : false}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.35, ease: [0.2, 0.7, 0.2, 1] }}
+                  className={cn(
+                    "flex min-w-0 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4",
+                    !shown && "opacity-45"
+                  )}
+                >
+                  <div className="min-w-0">
+                    <p className="font-mono text-xs text-fg-faint">{shown ? event.time : "--:--"}</p>
+                    <p className={cn("mt-1 text-sm leading-snug", shown ? "text-fg" : "text-fg-muted")}>{event.text}</p>
                   </div>
-                )}
+                  {event.tag && (
+                    <StatusTag tone={shown ? tone : "neutral"} className="self-start text-xs sm:mt-0.5">
+                      {event.tag}
+                    </StatusTag>
+                  )}
+                </motion.div>
               </li>
             );
           })}

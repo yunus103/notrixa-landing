@@ -5,6 +5,7 @@ import { MotionConfig, useInView } from "framer-motion";
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from "lucide-react";
 import { mockLabels } from "@/content/scenarios";
 import { OrderPanel } from "./how-it-works/OrderPanel";
+import { ScenarioOutcome } from "./how-it-works/ScenarioOutcome";
 import { ScenarioTabs } from "./how-it-works/ScenarioTabs";
 import { StoreWriteBack } from "./how-it-works/StoreWriteBack";
 import { useJourney } from "./useJourney";
@@ -29,6 +30,7 @@ const controlClass =
 export function JourneyPlayer({ stageNames, scenarios, scenariosIntro, storeTitle, storeText, storeTags = [] }: JourneyPlayerProps) {
   const idBase = useId();
   const ref = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: 0.3 });
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -51,11 +53,16 @@ export function JourneyPlayer({ stageNames, scenarios, scenariosIntro, storeTitl
     return () => clearTimeout(timer);
   }, [finished, playing, interacted, reduceMotion, scenarios.length, setStep]);
 
-  const selectScenario = (index: number) => {
+  const selectScenario = (index: number, source: "click" | "key") => {
     setInteracted(true);
     setActive(index);
     setStep(1);
     setPaused(false);
+    // On stacked layouts the panel sits below the tabs; bring it into view after a tap.
+    const panel = panelRef.current;
+    if (source !== "click" || !panel || !window.matchMedia("(max-width: 1023px)").matches) return;
+    const { top } = panel.getBoundingClientRect();
+    if (top < 0 || top > window.innerHeight - 120) panel.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
   };
   const goTo = (next: number) => {
     setInteracted(true);
@@ -106,9 +113,12 @@ export function JourneyPlayer({ stageNames, scenarios, scenariosIntro, storeTitl
         <div className="flex flex-col gap-5 lg:sticky lg:top-[calc(var(--header-h)+32px)] lg:self-start">
           {scenariosIntro && <p className="max-w-[44ch] text-[15px] leading-relaxed text-fg-muted sm:text-base">{scenariosIntro}</p>}
           <ScenarioTabs scenarios={scenarios} active={active} progress={step / events.length} idBase={idBase} onSelect={selectScenario} />
+          <div className="hidden lg:block">
+            <ScenarioOutcome scenario={scenario} />
+          </div>
         </div>
 
-        <div>
+        <div ref={panelRef}>
           <OrderPanel
             scenario={scenario}
             stageNames={stageNames}

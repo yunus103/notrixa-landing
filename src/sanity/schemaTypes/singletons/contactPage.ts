@@ -34,7 +34,7 @@ export const contactPageType = defineType({
       type: "text",
       rows: 3,
       group: "content",
-      initialValue: "Sorularınız için bize yazabilir ya da arayabilirsiniz.",
+      initialValue: "Sorularınız ve iş birliği talepleriniz için bize yazabilirsiniz.",
     }),
     defineField({
       name: "infoLabels",

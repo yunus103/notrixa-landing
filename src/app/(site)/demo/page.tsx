@@ -25,14 +25,22 @@ export default async function DemoPage() {
 
   return (
     <div className="relative bg-spot">
-      <Container className="grid gap-12 pt-[clamp(40px,7vw,96px)] pb-[clamp(72px,10vw,140px)] lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16 xl:gap-24">
-        <div className="flex flex-col gap-10 lg:sticky lg:top-[calc(var(--header-h)+40px)] lg:self-start">
-          <div className="flex flex-col gap-5">
-            <h1 id="demo-title" className="text-chrome max-w-[14ch] pb-1 text-[clamp(36px,5vw,60px)] leading-[1.04] font-semibold tracking-[-0.035em]">
-              {data.title}
-            </h1>
-            {data.intro && <p className="max-w-[46ch] text-base leading-relaxed text-fg-muted sm:text-[17px]">{data.intro}</p>}
-          </div>
+      {/* Mobile order: heading, form, then details. Desktop: heading and details left, form right. */}
+      <Container className="grid gap-10 pt-[clamp(40px,7vw,96px)] pb-[clamp(72px,10vw,140px)] lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-10 xl:gap-x-24">
+        <div className="flex flex-col gap-5 lg:col-start-1 lg:row-start-1">
+          <h1 id="demo-title" className="text-chrome max-w-[14ch] pb-1 text-[clamp(36px,5vw,60px)] leading-[1.04] font-semibold tracking-[-0.035em]">
+            {data.title}
+          </h1>
+          {data.intro && <p className="max-w-[46ch] text-base leading-relaxed text-fg-muted sm:text-[17px]">{data.intro}</p>}
+        </div>
+
+        {data.form && (
+          <Card className="p-5 shadow-window sm:p-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start lg:p-10">
+            <DemoForm labels={data.form} labelledBy="demo-title" />
+          </Card>
+        )}
+
+        <div className="flex flex-col gap-10 lg:col-start-1 lg:row-start-2">
 
           {steps && steps.length > 0 && (
             <section aria-labelledby="demo-steps" className="flex flex-col gap-5">
@@ -81,12 +89,6 @@ export default async function DemoPage() {
             </section>
           )}
         </div>
-
-        {data.form && (
-          <Card className="p-5 shadow-window sm:p-8 lg:p-10">
-            <DemoForm labels={data.form} labelledBy="demo-title" />
-          </Card>
-        )}
       </Container>
     </div>
   );

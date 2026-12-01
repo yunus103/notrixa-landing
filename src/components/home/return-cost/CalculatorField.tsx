@@ -20,7 +20,6 @@ export function CalculatorField({ input, value, onChange, className }: Calculato
   const [draft, setDraft] = useState<string | null>(null);
   const { min, max, step, unit } = input;
   const commit = (next: number) => onChange(clamp(next, min, max));
-  const unitPrefix = unit === "%";
 
   return (
     <div className={cn("py-5 first:pt-0 last:pb-0", className)}>
@@ -36,7 +35,6 @@ export function CalculatorField({ input, value, onChange, className }: Calculato
           )}
         </div>
         <div className="flex h-10 shrink-0 items-center gap-1 rounded-[9px] border border-line-strong bg-surface-1 px-2.5 font-mono transition-colors focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/30">
-          {unit && unitPrefix && <span className="text-sm text-fg-muted">{unit}</span>}
           <input
             id={`${id}-number`}
             type="text"
@@ -57,9 +55,9 @@ export function CalculatorField({ input, value, onChange, className }: Calculato
               setDraft(null);
               commit(value + (e.key === "ArrowUp" ? step : -step));
             }}
-            className="w-[7ch] bg-transparent text-right text-[15px] font-medium text-fg tabular-nums outline-none"
+            className="h-full w-[7ch] bg-transparent text-right text-[15px] font-medium text-fg tabular-nums outline-none"
           />
-          {unit && !unitPrefix && <span className="text-sm text-fg-muted">{unit}</span>}
+          {unit && <span className="text-sm text-fg-muted">{unit}</span>}
         </div>
       </div>
       <input
@@ -73,7 +71,7 @@ export function CalculatorField({ input, value, onChange, className }: Calculato
         aria-valuetext={withUnit(value, unit)}
         onChange={(e) => commit(Number(e.target.value))}
         style={{ "--p": fillPercent(value, min, max) } as React.CSSProperties}
-        className="range-accent mt-4 block touch-pan-y"
+        className="range-accent mt-4 block touch-pan-y [&:focus-visible::-moz-range-thumb]:shadow-[0_0_0_3px_var(--bg),0_0_0_5px_var(--accent)] [&:focus-visible::-webkit-slider-thumb]:shadow-[0_0_0_3px_var(--bg),0_0_0_5px_var(--accent)]"
       />
     </div>
   );

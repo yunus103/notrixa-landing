@@ -11,11 +11,15 @@ interface PageHeroProps {
   breadcrumbs?: BreadcrumbItem[];
   /** Extra content under the lead, e.g. article meta or buttons. */
   children?: React.ReactNode;
+  /** Smaller title for long headings such as article titles. */
+  compact?: boolean;
+  /** Width/alignment of the text block, e.g. to line up with a narrow article body. */
+  contentClassName?: string;
   className?: string;
 }
 
 /** Shared header for inner pages: breadcrumbs, h1, lead, on the night spotlight with a faint grid. */
-export function PageHero({ title, subtitle, backgroundImage, breadcrumbs, children, className }: PageHeroProps) {
+export function PageHero({ title, subtitle, backgroundImage, breadcrumbs, children, compact, contentClassName, className }: PageHeroProps) {
   return (
     <section className={cn("relative isolate overflow-hidden border-b border-line bg-spot", className)}>
       {backgroundImage?.asset && (
@@ -30,12 +34,21 @@ export function PageHero({ title, subtitle, backgroundImage, breadcrumbs, childr
       />
 
       <Container className="pt-[clamp(40px,6vw,88px)] pb-[clamp(44px,6.5vw,96px)]">
-        <Breadcrumbs items={breadcrumbs} className="mb-[clamp(28px,4vw,48px)]" />
-        <h1 className="text-chrome max-w-[22ch] pb-[0.08em] text-[clamp(36px,5.4vw,72px)] leading-[1.03] font-semibold tracking-[-0.04em]">
-          {title}
-        </h1>
-        {subtitle && <p className="mt-5 max-w-[60ch] text-[clamp(16px,1.3vw,19px)] leading-relaxed text-pretty text-fg-muted">{subtitle}</p>}
-        {children && <div className="mt-8">{children}</div>}
+        <div className={contentClassName}>
+          <Breadcrumbs items={breadcrumbs} className="mb-[clamp(28px,4vw,48px)]" />
+          <h1
+            className={cn(
+              "text-chrome pb-[0.08em] font-semibold text-balance",
+              compact
+                ? "text-[clamp(30px,4.2vw,52px)] leading-[1.08] tracking-[-0.035em]"
+                : "max-w-[22ch] text-[clamp(36px,5.4vw,72px)] leading-[1.03] tracking-[-0.04em]"
+            )}
+          >
+            {title}
+          </h1>
+          {subtitle && <p className="mt-5 max-w-[60ch] text-[clamp(16px,1.3vw,19px)] leading-relaxed text-pretty text-fg-muted">{subtitle}</p>}
+          {children && <div className="mt-8">{children}</div>}
+        </div>
       </Container>
     </section>
   );

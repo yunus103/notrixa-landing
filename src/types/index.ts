@@ -268,20 +268,26 @@ export interface CalculatorCostInput extends CalculatorInput {
   legendLabel: string;
 }
 
+// Input configs are optional here because an editor can clear them; the section
+// narrows to CalculatorSection before rendering the calculator.
 export interface ProblemSection extends Section {
-  outboundShipping: CalculatorCostInput;
-  returnShipping: CalculatorCostInput;
-  codFee: CalculatorCostInput;
-  adCost: CalculatorCostInput;
-  operations: CalculatorCostInput;
-  monthlyOrders: CalculatorInput;
-  returnRate: CalculatorInput;
+  outboundShipping?: CalculatorCostInput;
+  returnShipping?: CalculatorCostInput;
+  codFee?: CalculatorCostInput;
+  adCost?: CalculatorCostInput;
+  operations?: CalculatorCostInput;
+  monthlyOrders?: CalculatorInput;
+  returnRate?: CalculatorInput;
   perReturnLabel: string;
   breakdownLabel: string;
   monthlyLabel: string;
   yearlyLabel: string;
   footnote?: string;
 }
+
+export type CalculatorCostKey = "outboundShipping" | "returnShipping" | "codFee" | "adCost" | "operations";
+export type CalculatorInputKey = CalculatorCostKey | "monthlyOrders" | "returnRate";
+export type CalculatorSection = ProblemSection & Required<Pick<ProblemSection, CalculatorInputKey>>;
 
 export interface ScenarioEvent {
   _key: string;

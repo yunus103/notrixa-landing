@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { StatusTag } from "@/components/site/StatusTag";
 import { cn, formatDate } from "@/lib/utils";
 import type { BlogPost } from "@/types";
 
@@ -10,24 +10,29 @@ interface BlogMetaProps {
   className?: string;
 }
 
-/** Category, date and reading time, separated by thin vertical rules. */
+/** Category chip, then date and reading time as separate mono items; spacing only, no separator glyphs. */
 export function BlogMeta({ post, readingTimeSuffix, categorySlot, className }: BlogMetaProps) {
   const items: React.ReactNode[] = [];
   if (categorySlot) items.push(categorySlot);
-  else if (post.category?.title) items.push(<span className="text-[#7fa2ff]">{post.category.title}</span>);
-  if (post.publishedAt) items.push(<time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>);
+  else if (post.category?.title) items.push(<StatusTag tone="accent">{post.category.title}</StatusTag>);
+  if (post.publishedAt) {
+    items.push(
+      <time dateTime={post.publishedAt} className="font-mono">
+        {formatDate(post.publishedAt)}
+      </time>
+    );
+  }
   if (post.readingMinutes !== undefined && readingTimeSuffix) {
-    items.push(<span>{`${Math.max(1, post.readingMinutes)} ${readingTimeSuffix}`}</span>);
+    items.push(<span className="font-mono">{`${Math.max(1, post.readingMinutes)} ${readingTimeSuffix}`}</span>);
   }
   if (items.length === 0) return null;
 
   return (
-    <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-fg-faint", className)}>
+    <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-fg-faint", className)}>
       {items.map((item, i) => (
-        <Fragment key={i}>
-          {i > 0 && <span aria-hidden className="h-3 w-px bg-line-strong" />}
+        <span key={i} className="inline-flex">
           {item}
-        </Fragment>
+        </span>
       ))}
     </div>
   );

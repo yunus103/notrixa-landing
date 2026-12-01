@@ -68,6 +68,7 @@ const calculatorInput = (name: string, title: string, defaults: CalculatorInputD
     title,
     type: "object",
     options: { collapsible: true, collapsed: true },
+    validation: (Rule) => Rule.required(),
     fields: [
       defineField({ name: "label", title: "Etiket", type: "string", validation: (Rule) => Rule.required(), initialValue: defaults.label }),
       defineField({ name: "hint", title: "Açıklama", type: "string", description: "Etiketin altındaki kısa açıklama.", initialValue: defaults.hint }),
@@ -212,7 +213,7 @@ export const homePageType = defineType({
           title: "Kaynak notu",
           type: "string",
           description: "Rakamların kaynağı ve dönemi. Ör. 'Notrixa panelindeki canlı veriler, Haziran–Kasım 2026'.",
-          initialValue: "Notrixa panelindeki canlı veriler, [dönem].",
+          initialValue: "Notrixa panelindeki canlı verilerden derlenmiştir.",
         }),
       ],
     }),

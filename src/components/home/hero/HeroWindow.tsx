@@ -86,8 +86,9 @@ export function HeroWindow({ sampleNote }: { sampleNote?: string }) {
         notice={heroNotices.confirmed}
         icon={confirmedIcon}
         className={cn(
-          "absolute z-20 hidden md:flex",
-          "bottom-[clamp(64px,9vw,120px)] left-4 xl:bottom-auto xl:top-[64%] xl:-left-9",
+          // Edge offsets stay >= 24px from the viewport (container gutter is 48px at xl).
+          "absolute top-[56%] z-20 hidden xl:flex",
+          "left-[max(-36px,calc(-24px_-_max(0px,(100vw_-_1320px)/2)))]",
           floatMotion,
           "delay-300"
         )}
@@ -96,7 +97,13 @@ export function HeroWindow({ sampleNote }: { sampleNote?: string }) {
       <Notice
         notice={heroNotices.whatsapp}
         icon={whatsappIcon}
-        className={cn("absolute top-[58%] -right-7 z-20 hidden xl:flex", floatMotion, "delay-500")}
+        // Sits in the faded bottom edge so it never covers live feed rows.
+        className={cn(
+          "absolute bottom-[clamp(36px,4vw,64px)] z-20 hidden xl:flex",
+          "right-[max(-28px,calc(-24px_-_max(0px,(100vw_-_1320px)/2)))]",
+          floatMotion,
+          "delay-500"
+        )}
         dataIn={seen}
       />
 
@@ -144,7 +151,7 @@ export function HeroWindow({ sampleNote }: { sampleNote?: string }) {
                   <div key={kpi.label} className="rounded-xl border border-line bg-surface-2 px-3 py-3 sm:px-4 sm:py-3.5">
                     <dt className="truncate text-[11.5px] text-fg-muted sm:text-xs">{kpi.label}</dt>
                     <dd className="mt-1.5 font-mono text-[clamp(17px,2vw,26px)] font-medium tracking-[-0.02em] tabular-nums sm:mt-2">{kpi.value}</dd>
-                    <dd className="mt-1 truncate font-mono text-[11px] text-ok sm:mt-1.5 sm:text-[11.5px]">{kpi.delta}</dd>
+                    <dd className="mt-1 font-mono text-[11px] leading-snug text-ok sm:mt-1.5 sm:text-[11.5px]">{kpi.delta}</dd>
                   </div>
                 ))}
                 <div className="rounded-xl border border-line bg-surface-2 px-3 py-3 sm:px-4 sm:py-3.5">
@@ -182,7 +189,7 @@ export function HeroWindow({ sampleNote }: { sampleNote?: string }) {
       </div>
 
       <p className="mt-3 text-center font-mono text-[11px] text-fg-faint md:hidden">{sampleNote}</p>
-      <Notice notice={heroNotices.confirmed} icon={confirmedIcon} className="mx-auto mt-4 max-w-none md:hidden" dataIn />
+      <Notice notice={heroNotices.confirmed} icon={confirmedIcon} className="mx-auto mt-4 max-w-none md:max-w-[420px] xl:hidden" dataIn />
     </div>
   );
 }

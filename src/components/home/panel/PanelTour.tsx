@@ -103,14 +103,18 @@ export function PanelTour({ items, label, host, workspace, sampleNote }: PanelTo
 
   return (
     <div>
-      <div
-        role="tablist"
-        aria-label={label}
-        aria-orientation="horizontal"
-        onKeyDown={onKeyDown("chips")}
-        className="scrollbar-none -mx-5 mb-4 flex snap-x snap-mandatory scroll-px-5 gap-2 overflow-x-auto px-5 py-1 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:hidden"
-      >
-        {renderTabs("chips")}
+      <div className="relative mb-4 lg:hidden">
+        <div
+          role="tablist"
+          aria-label={label}
+          aria-orientation="horizontal"
+          onKeyDown={onKeyDown("chips")}
+          className="scrollbar-none -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-2 overflow-x-auto px-5 py-1 after:w-8 after:shrink-0 after:content-[''] sm:-mx-8 sm:scroll-px-8 sm:px-8"
+        >
+          {renderTabs("chips")}
+        </div>
+        {/* Static hint that the chip row scrolls; the trailing spacer lets the last chip clear it. */}
+        <span aria-hidden className="pointer-events-none absolute inset-y-0 -right-5 w-12 bg-linear-to-l from-bg to-transparent sm:-right-8" />
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-line bg-surface-1 shadow-window">

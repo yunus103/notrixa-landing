@@ -9,7 +9,7 @@ export function FinalCtaSection({ data }: { data: FinalCtaSectionData }) {
         {/* Hairline highlight along the top edge */}
         <span aria-hidden className="absolute inset-x-[10%] top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.22),transparent)]" />
         <div>
-          <h2 className="text-chrome max-w-[16ch] text-[clamp(32px,4.4vw,60px)] leading-[1.02] font-semibold tracking-[-0.04em]">{data.title}</h2>
+          <h2 className="text-chrome max-w-[16ch] text-balance text-[clamp(32px,4.4vw,60px)] leading-[1.02] font-semibold tracking-[-0.04em]">{data.title}</h2>
           {data.text && <p className="mt-5 max-w-[44ch] text-base leading-relaxed text-fg-muted sm:text-[17px]">{data.text}</p>}
         </div>
         {(data.primaryButton || data.secondaryButton) && (

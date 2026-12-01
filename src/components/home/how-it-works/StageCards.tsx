@@ -113,8 +113,8 @@ export function StageCards({ stages }: { stages: TitleDescription[] }) {
               </div>
             )}
             <div className="p-6 sm:p-7">
-              <h3 className="flex items-baseline gap-3 text-[21px] leading-tight font-semibold tracking-[-0.02em]">
-                <span className="font-mono text-sm font-medium text-fg-faint">{i + 1}</span>
+              <h3 className="flex items-center gap-3 text-[21px] leading-tight font-semibold tracking-[-0.02em] text-balance">
+                <span className="grid size-7 flex-none place-items-center rounded-md border border-line-strong bg-surface-3 font-mono text-[13px] font-medium text-fg">{i + 1}</span>
                 {stage.title}
               </h3>
               {stage.description && <p className="mt-3 text-[15px] leading-relaxed text-fg-muted">{stage.description}</p>}

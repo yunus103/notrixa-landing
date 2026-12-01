@@ -36,7 +36,7 @@ export function StoreWriteBack({ title, text, storeTags, scenarios, active, step
   return (
     <div className="mt-[clamp(56px,7vw,96px)] grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-12">
       <div>
-        <h3 className="max-w-[22ch] text-[clamp(24px,2.6vw,32px)] leading-[1.12] font-semibold tracking-[-0.025em]">{title}</h3>
+        <h3 className="max-w-[22ch] text-[clamp(24px,2.6vw,32px)] leading-[1.12] font-semibold tracking-[-0.025em] text-balance">{title}</h3>
         {text && <p className="mt-5 max-w-[52ch] text-[15px] leading-relaxed text-fg-muted sm:text-base">{text}</p>}
       </div>
 

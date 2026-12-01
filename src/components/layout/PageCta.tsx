@@ -11,7 +11,7 @@ export function PageCta({ cta }: { cta?: Pick<FinalCtaSection, "title" | "text" 
       <Container>
         <div className="grid gap-8 rounded-3xl border border-line bg-surface-1 bg-accent-glow p-[clamp(28px,6vw,80px)] md:grid-cols-[minmax(0,1.2fr)_auto] md:items-end">
           <div>
-            <h2 className="max-w-[18ch] text-[clamp(28px,3.6vw,48px)] leading-[1.06] font-semibold tracking-[-0.035em]">{cta.title}</h2>
+            <h2 className="max-w-[18ch] text-[clamp(28px,3.6vw,48px)] leading-[1.06] font-semibold tracking-[-0.035em] text-balance">{cta.title}</h2>
             {cta.text && <p className="mt-4 max-w-[48ch] text-base leading-relaxed text-fg-muted sm:text-[17px]">{cta.text}</p>}
           </div>
           {(cta.primaryButton?.href || cta.secondaryButton?.href) && (

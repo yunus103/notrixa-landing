@@ -13,8 +13,8 @@ export function OverviewScreen({ title, description }: ScreenProps) {
     <div className="flex flex-col gap-4">
       <ScreenHeader title={title} description={description} />
       <div className="grid gap-3 @2xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
-        <MockCard title={m.funnelTitle}>
-          <ol className="flex flex-col gap-3.5 @3xl:gap-4">
+        <MockCard title={m.funnelTitle} className="flex flex-col" bodyClassName="flex flex-1 flex-col">
+          <ol className="flex flex-1 flex-col justify-between gap-3.5 @3xl:gap-4">
             {m.funnel.map((step, i) => {
               const share = (step.value / top) * 100;
               const last = i === m.funnel.length - 1;

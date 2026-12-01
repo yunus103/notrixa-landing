@@ -13,9 +13,13 @@ import { PageCta } from "@/components/layout/PageCta";
 import { BlogMeta } from "@/components/blog/BlogMeta";
 import { BlogCard } from "@/components/blog/BlogCard";
 import { Container } from "@/components/site/Container";
+import { cn } from "@/lib/utils";
 import type { BlogPage, BlogPost, FinalCtaSection } from "@/types";
 
 type Props = { params: Promise<{ slug: string }> };
+
+// Hero text and body share one reading column so their left edges line up.
+const articleColumn = "mx-auto max-w-[68ch]";
 
 export async function generateStaticParams() {
   const posts = await cachedFetch<Array<{ slug: string }>>(blogSlugsQuery, {}, { next: { tags: ["blog:list"] } });
@@ -76,6 +80,8 @@ export default async function BlogPostPage({ params }: Props) {
         <PageHero
           title={post.title}
           subtitle={post.excerpt}
+          compact
+          contentClassName={articleColumn}
           breadcrumbs={[
             { label: blogLabel, href: "/blog" },
             { label: post.title, href: `/blog/${slug}`, active: true },
@@ -106,7 +112,7 @@ export default async function BlogPostPage({ params }: Props) {
             </div>
           )}
 
-          <div className="mx-auto max-w-[68ch]">
+          <div className={articleColumn}>
             <RichText value={post.body} />
 
             {(post.seoTags?.length ?? 0) > 0 && (
@@ -140,15 +146,19 @@ export default async function BlogPostPage({ params }: Props) {
         <section aria-label={pageData?.relatedTitle} className="mt-[clamp(56px,8vw,112px)] border-t border-line bg-surface-1/50 py-[clamp(48px,7vw,96px)]">
           <Container>
             {pageData?.relatedTitle && (
-              <h2 className="mb-8 text-[clamp(24px,2.6vw,34px)] font-semibold tracking-[-0.03em]">{pageData.relatedTitle}</h2>
+              <h2 className="mb-8 text-[clamp(24px,2.6vw,34px)] font-semibold tracking-[-0.03em] text-balance">{pageData.relatedTitle}</h2>
             )}
-            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-              {relatedPosts.map((related) => (
-                <li key={related._id ?? related.slug?.current}>
-                  <BlogCard post={related} headingLevel="h3" readingTimeSuffix={pageData?.readingTimeSuffix} />
-                </li>
-              ))}
-            </ul>
+            {relatedPosts.length === 1 ? (
+              <BlogCard post={relatedPosts[0]} featured headingLevel="h3" readingTimeSuffix={pageData?.readingTimeSuffix} />
+            ) : (
+              <ul className={cn("grid gap-5 sm:grid-cols-2 lg:gap-6", relatedPosts.length > 2 && "lg:grid-cols-3")}>
+                {relatedPosts.map((related) => (
+                  <li key={related._id ?? related.slug?.current}>
+                    <BlogCard post={related} headingLevel="h3" readingTimeSuffix={pageData?.readingTimeSuffix} />
+                  </li>
+                ))}
+              </ul>
+            )}
           </Container>
         </section>
       )}

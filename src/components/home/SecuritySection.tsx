@@ -26,17 +26,18 @@ export function SecuritySection({ data }: { data: SecuritySectionData }) {
             <ShieldCheck className="size-5" strokeWidth={1.75} />
           </span>
           <div>
-            <h2 className="max-w-[22ch] text-[clamp(22px,2.2vw,28px)] leading-tight font-semibold tracking-[-0.025em]">{data.title}</h2>
+            <h2 className="max-w-[22ch] text-balance text-[clamp(22px,2.2vw,28px)] leading-tight font-semibold tracking-[-0.025em]">{data.title}</h2>
             {data.intro && <p className="mt-3 max-w-[40ch] text-[15px] leading-relaxed text-fg-muted">{data.intro}</p>}
           </div>
         </div>
 
+        {/* Flex-wrap with growing items: any count fills its last row instead of leaving a lone item in a grid cell. */}
         {items.length > 0 && (
-          <ul className="grid gap-x-8 gap-y-6 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="flex flex-wrap gap-x-8 gap-y-6">
             {items.map((item) => {
               const Icon = iconFor(item.title);
               return (
-                <li key={item._key} className="flex gap-3.5">
+                <li key={item._key} className="flex min-w-0 grow basis-[15rem] gap-3.5">
                   <Icon aria-hidden className="mt-0.5 size-[18px] shrink-0 text-fg-muted" strokeWidth={1.75} />
                   <div className="min-w-0">
                     <h3 className="text-[15px] font-medium">{item.title}</h3>

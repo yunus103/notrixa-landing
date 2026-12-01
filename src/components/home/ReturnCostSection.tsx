@@ -1,13 +1,23 @@
 import { Section } from "@/components/site/Section";
 import { SectionHeader } from "@/components/site/SectionHeader";
-import type { ProblemSection } from "@/types";
+import type { CalculatorInput, CalculatorInputKey, CalculatorSection, ProblemSection } from "@/types";
 import { ReturnCostCalculator } from "./return-cost/ReturnCostCalculator";
+
+const inputKeys: CalculatorInputKey[] = ["outboundShipping", "returnShipping", "codFee", "adCost", "operations", "monthlyOrders", "returnRate"];
+
+const isUsable = (input?: CalculatorInput) =>
+  !!input && [input.defaultValue, input.min, input.max, input.step].every((n) => typeof n === "number");
+
+// A cleared input config in Studio hides the calculator instead of crashing the page.
+function hasCalculator(data: ProblemSection): data is CalculatorSection {
+  return inputKeys.every((key) => isUsable(data[key]));
+}
 
 export function ReturnCostSection({ data }: { data: ProblemSection }) {
   return (
     <Section id="iade-maliyeti">
       <SectionHeader title={data.title} lead={data.intro} />
-      <ReturnCostCalculator data={data} />
+      {hasCalculator(data) && <ReturnCostCalculator data={data} />}
     </Section>
   );
 }

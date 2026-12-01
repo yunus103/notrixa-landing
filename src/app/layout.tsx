@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { buildMetadata, getLayoutData } from "@/lib/seo";
@@ -18,6 +18,12 @@ const plexMono = IBM_Plex_Mono({
   weight: ["400", "500", "600"],
   variable: "--font-plex-mono",
 });
+
+// Matches --bg in src/styles/theme.css.
+export const viewport: Viewport = {
+  themeColor: "#07090d",
+  colorScheme: "dark",
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildMetadata();

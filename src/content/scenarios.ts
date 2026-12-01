@@ -100,4 +100,11 @@ export const mockLabels = {
   tags: "Notrixa etiketleri",
   note: "Sipariş notu",
   sample: "Örnek verilerle gösterilmektedir",
+  result: "Sonuç",
+  legend: [
+    { tone: "ok", label: "Olumlu sonuç" },
+    { tone: "warn", label: "Takipte" },
+    { tone: "bad", label: "Kargoya çıkmadı" },
+    { tone: "accent", label: "Mağazaya yazıldı" },
+  ],
 } as const;

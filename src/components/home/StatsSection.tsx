@@ -35,8 +35,8 @@ export function StatsSection({ stats, carriers, carriersTitle }: StatsSectionPro
       )}
 
       {items.length > 0 && (
-        <Container className="py-[clamp(48px,7vw,96px)]">
-          <dl className="grid grid-cols-2 gap-y-10 md:grid-cols-4">
+        <Container className="py-[clamp(32px,4.5vw,60px)]">
+          <dl className="grid grid-cols-2 gap-y-8 md:grid-cols-4">
             {items.map((item, i) => (
               <div
                 key={item._key}
@@ -47,13 +47,19 @@ export function StatsSection({ stats, carriers, carriersTitle }: StatsSectionPro
                 )}
               >
                 <dt className="max-w-[22ch] text-sm leading-snug text-fg-muted sm:text-[15px]">{item.label}</dt>
-                <dd className="text-chrome font-mono text-[clamp(30px,4.2vw,56px)] leading-none font-medium tracking-[-0.04em] tabular-nums">
+                {/* Values without digits are owner placeholders (e.g. "XX.XXX"): shown muted, not as real figures. */}
+                <dd
+                  className={cn(
+                    "font-mono text-[clamp(28px,3.6vw,48px)] leading-none font-medium tracking-[-0.04em] tabular-nums",
+                    /\d/.test(item.value) ? "text-chrome" : "text-fg-faint/70"
+                  )}
+                >
                   {item.value}
                 </dd>
               </div>
             ))}
           </dl>
-          {stats?.footnote && <p className="mt-10 text-[12.5px] leading-relaxed text-fg-faint">{stats.footnote}</p>}
+          {stats?.footnote && <p className="mt-7 text-[12.5px] leading-relaxed text-fg-faint">{stats.footnote}</p>}
         </Container>
       )}
     </section>
