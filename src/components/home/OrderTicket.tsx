@@ -80,20 +80,22 @@ export function OrderTicket({ scenario, stageNames, visible, className }: OrderT
 
       <ol>
         {events.map((event, i) => (
-          <li
-            key={event._key}
-            className={cn(
-              "grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 border-b border-dashed border-rule px-4 py-2.5 transition-[opacity,translate] duration-300 last:border-b-0 sm:grid-cols-[7.25rem_minmax(0,1fr)_auto] sm:items-center",
-              i < visible ? "translate-y-0 opacity-100" : "-translate-y-1 opacity-0"
-            )}
-          >
-            <time className="font-mono text-[11.5px] text-ink-2">{event.time}</time>
-            <span className="order-3 col-span-2 text-[14px] leading-snug sm:order-none sm:col-span-1">{event.text}</span>
-            {event.tag && (
-              <span className="justify-self-end">
-                <StatusTag tone={event.tone}>{event.tag}</StatusTag>
-              </span>
-            )}
+          // Ruled lines stay visible so an unfinished ticket reads like a form waiting to be filled.
+          <li key={event._key} className="border-b border-dashed border-rule px-4 py-2.5 last:border-b-0">
+            <div
+              className={cn(
+                "grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 transition-[opacity,translate] duration-300 sm:grid-cols-[7.25rem_minmax(0,1fr)_auto] sm:items-center",
+                i < visible ? "translate-y-0 opacity-100" : "-translate-y-1 opacity-0"
+              )}
+            >
+              <time className="font-mono text-[11.5px] text-ink-2">{event.time}</time>
+              <span className="order-3 col-span-2 text-[14px] leading-snug sm:order-none sm:col-span-1">{event.text}</span>
+              {event.tag && (
+                <span className="justify-self-end">
+                  <StatusTag tone={event.tone}>{event.tag}</StatusTag>
+                </span>
+              )}
+            </div>
           </li>
         ))}
       </ol>
@@ -103,7 +105,7 @@ export function OrderTicket({ scenario, stageNames, visible, className }: OrderT
       {scenario.result && (
         <p
           className={cn(
-            "absolute -bottom-6 right-5 rotate-[-6deg] rounded-[3px] border-2 px-3.5 py-1.5 font-mono text-[13px] font-semibold tracking-[0.12em] uppercase transition-[opacity,scale] duration-300",
+            "absolute -bottom-11 right-4 rotate-[-6deg] rounded-[3px] border-2 px-3.5 py-1.5 font-mono text-[13px] font-semibold tracking-[0.12em] uppercase transition-[opacity,scale] duration-300",
             stampTones[scenario.resultTone ?? "ok"],
             stamped ? "scale-100 opacity-100" : "scale-125 opacity-0"
           )}

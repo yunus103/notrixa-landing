@@ -4,6 +4,7 @@ import { homePageQuery } from "@/sanity/lib/queries";
 import { buildMetadata } from "@/lib/seo";
 import { HeroSection } from "@/components/home/HeroSection";
 import { StatsStrip } from "@/components/home/StatsStrip";
+import { HowItWorks } from "@/components/home/HowItWorks";
 import { scenarios } from "@/content/scenarios";
 import { HomePage as HomePageType } from "@/types";
 
@@ -25,7 +26,6 @@ export default async function HomePage() {
 
   const sections = [
     { id: "sorun", data: data?.problem },
-    { id: "nasil-calisir", data: data?.howItWorks },
     { id: "panel", data: data?.panel },
     { id: "entegrasyonlar", data: data?.setup },
     { id: "referanslar", data: data?.references },
@@ -40,6 +40,7 @@ export default async function HomePage() {
     <>
       <HeroSection hero={data?.hero} integrations={data?.setup?.integrations} scenario={scenarios[0]} stageNames={stageNames} />
       <StatsStrip stats={data?.stats} />
+      <HowItWorks data={data?.howItWorks} scenarios={scenarios} />
       <div className="divide-y divide-rule px-6 md:px-14">
         {sections.map((section) => (
           <section key={section.id} id={section.id} className="py-6">
