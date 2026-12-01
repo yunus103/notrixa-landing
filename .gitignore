@@ -31,9 +31,9 @@ yarn-error.log*
 .pnpm-debug.log*
 
 # env files
-# .env.local kasıtlı olarak takip edilmektedir (sadece placeholder içerir)
+# Real values live in .env.local (untracked); .env.example holds placeholders
 .env*
-!.env.local
+!.env.example
 
 # vercel
 .vercel

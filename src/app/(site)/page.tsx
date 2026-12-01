@@ -1,97 +1,48 @@
 import { Metadata } from "next";
 import { cachedFetch } from "@/sanity/lib/client";
-import {
-  homePageQuery,
-  serviceFallbackQuery,
-  projectFallbackQuery,
-  blogFallbackQuery,
-} from "@/sanity/lib/queries";
+import { homePageQuery } from "@/sanity/lib/queries";
 import { buildMetadata } from "@/lib/seo";
-import { HeroSection } from "@/components/home/HeroSection";
-import { AboutSection } from "@/components/home/AboutSection";
-import { ServicesSection } from "@/components/home/ServicesSection";
-import { ProjectsSection } from "@/components/home/ProjectsSection";
-import { BlogSection } from "@/components/home/BlogSection";
-import { HomePage as HomePageType, Service, Project, BlogPost } from "@/types";
+import { HomePage as HomePageType } from "@/types";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const data = await cachedFetch<HomePageType>(homePageQuery, {}, { next: { tags: ["home", "home:featured"] } });
-  return buildMetadata({
-    canonicalPath: "/",
-    pageSeo: data?.seo,
-  });
+async function getHomePage() {
+  return cachedFetch<HomePageType>(homePageQuery, {}, { next: { tags: ["home", "home:featured"] } });
 }
 
+export async function generateMetadata(): Promise<Metadata> {
+  const data = await getHomePage();
+  return buildMetadata({ canonicalPath: "/", pageSeo: data?.seo });
+}
+
+// Temporary scaffold: proves the data layer end to end. Each section is
+// replaced by its designed component in the prototype phase.
 export default async function HomePage() {
-  // 1. First fetch the main homepage configuration
-  const data = await cachedFetch<HomePageType>(homePageQuery, {}, { next: { tags: ["home", "home:featured"] } });
+  const data = await getHomePage();
 
-  // 2. Determine if fallback queries are actually needed
-  const needsFallbackServices = !data?.featuredServices || data.featuredServices.length === 0;
-  const needsFallbackProjects = !data?.featuredProjects || data.featuredProjects.length === 0;
-  const needsFallbackPosts = !data?.featuredPosts || data.featuredPosts.length === 0;
-
-  // 3. Fetch fallbacks in parallel only if necessary
-  const [fallbackServices, fallbackProjects, fallbackPosts] = await Promise.all([
-    needsFallbackServices
-      ? cachedFetch<Service[]>(serviceFallbackQuery, {}, { next: { tags: ["service:list"] } })
-      : Promise.resolve([]),
-    needsFallbackProjects
-      ? cachedFetch<Project[]>(projectFallbackQuery, {}, { next: { tags: ["project:list"] } })
-      : Promise.resolve([]),
-    needsFallbackPosts
-      ? cachedFetch<BlogPost[]>(blogFallbackQuery, {}, { next: { tags: ["blog:list", "blog:categories"] } })
-      : Promise.resolve([]),
-  ]);
-
-  // Determine which items to display (Sanity references or dynamic fallbacks)
-  const servicesToDisplay = data?.featuredServices && data.featuredServices.length > 0
-    ? data.featuredServices
-    : fallbackServices;
-
-  const projectsToDisplay = data?.featuredProjects && data.featuredProjects.length > 0
-    ? data.featuredProjects
-    : fallbackProjects;
-
-  const postsToDisplay = data?.featuredPosts && data.featuredPosts.length > 0
-    ? data.featuredPosts
-    : fallbackPosts;
+  const sections = [
+    { id: "sorun", data: data?.problem },
+    { id: "nasil-calisir", data: data?.howItWorks },
+    { id: "panel", data: data?.panel },
+    { id: "entegrasyonlar", data: data?.setup },
+    { id: "referanslar", data: data?.references },
+    { id: "guvenlik", data: data?.security },
+    { id: "fiyatlandirma", data: data?.pricing },
+    { id: "sss", data: data?.faq },
+    { id: "iletisime-gecin", data: data?.finalCta },
+    { id: "blog", data: data?.blog },
+  ].filter((section) => section.data?.enabled);
 
   return (
-    <div className="flex flex-col w-full">
-      {/* 1. Hero Section */}
-      <HeroSection data={data} />
-
-      {/* 2. Hakkımızda Bölümü */}
-      <AboutSection
-        title={data?.aboutTitle}
-        subtitle={data?.aboutSubtitle}
-        text={data?.aboutText}
-        image={data?.aboutImage}
-        ctaLabel={data?.aboutCtaLabel}
-        ctaLink={data?.aboutCtaLink}
-      />
-
-      {/* 3. Öne Çıkan Hizmetler */}
-      <ServicesSection
-        title={data?.servicesTitle}
-        subtitle={data?.servicesSubtitle}
-        services={servicesToDisplay}
-      />
-
-      {/* 4. Öne Çıkan Projeler */}
-      <ProjectsSection
-        title={data?.projectsTitle}
-        subtitle={data?.projectsSubtitle}
-        projects={projectsToDisplay}
-      />
-
-      {/* 5. Son Blog Yazıları */}
-      <BlogSection
-        title={data?.blogTitle}
-        subtitle={data?.blogSubtitle}
-        posts={postsToDisplay}
-      />
+    <div className="px-6 py-16 md:px-14">
+      <h1 className="max-w-[18ch] text-4xl font-semibold tracking-tight md:text-6xl">{data?.hero?.title}</h1>
+      <p className="mt-6 max-w-[56ch] text-lg text-ink-2">{data?.hero?.subtitle}</p>
+      <div className="mt-16 divide-y divide-rule border-y border-ink">
+        {sections.map((section) => (
+          <section key={section.id} id={section.id} className="py-6">
+            <h2 className="text-2xl font-semibold">{section.data?.title}</h2>
+            {section.data?.intro && <p className="mt-2 max-w-[60ch] text-ink-2">{section.data.intro}</p>}
+          </section>
+        ))}
+      </div>
     </div>
   );
 }

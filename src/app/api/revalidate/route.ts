@@ -31,6 +31,7 @@ const singletonTags: Record<string, string> = {
   siteSettings: "layout",
   navigation: "layout",
   homePage: "home",
+  demoPage: "demo",
   aboutPage: "about",
   contactPage: "contact",
   blogPage: "blogPage",
@@ -40,6 +41,7 @@ const singletonTags: Record<string, string> = {
 
 const sitemapPageTypes = new Set([
   "homePage",
+  "demoPage",
   "aboutPage",
   "contactPage",
   "blogPage",

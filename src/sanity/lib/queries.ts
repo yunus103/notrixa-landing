@@ -24,6 +24,8 @@ export const layoutQuery = groq`{
     contactInfo { phone, email, address, whatsappNumber, mapIframe },
     socialLinks[] { platform, url },
     gaId, gtmId, googleSearchConsoleId,
+    loginButton, headerCta, footerText,
+    cookieBanner { text, acceptLabel, rejectLabel, policyLink },
     defaultSeo { metaTitle, metaDescription },
     defaultOgImage ${imageFields}
   },
@@ -36,33 +38,30 @@ export const layoutQuery = groq`{
 // ─── Sayfalar ──────────────────────────────────────────────────────────────────
 
 export const homePageQuery = groq`*[_type == "homePage"][0] {
-  heroTitle, heroSubtitle, heroCtaLabel,
-  heroCtaLink {
-    linkType,
-    manual,
-    internal->{ _type, "slug": slug.current }
-  },
-  heroImage ${imageFields},
-  aboutTitle, aboutSubtitle, aboutText,
-  aboutImage ${imageFields},
-  aboutCtaLabel, aboutCtaLink,
-  servicesTitle, servicesSubtitle,
-  featuredServices[]-> {
-    title, slug,
-    mainImage ${imageFields}
-  },
-  projectsTitle, projectsSubtitle,
-  featuredProjects[]-> {
-    title, slug,
-    mainImage ${imageFields}
-  },
-  blogTitle, blogSubtitle,
-  featuredPosts[]-> {
-    title, slug, excerpt, publishedAt,
-    category->{ title, slug },
-    mainImage ${imageFields}
+  hero,
+  stats,
+  problem,
+  howItWorks,
+  panel { ..., screens[] { ..., image ${imageFields} } },
+  setup { ..., integrations[] { ..., logo ${imageFields} } },
+  references { ..., items[] { ..., logo ${imageFields} } },
+  security,
+  pricing,
+  faq,
+  finalCta,
+  blog {
+    enabled, title,
+    featuredPosts[]-> {
+      title, slug, excerpt, publishedAt,
+      category->{ title, slug },
+      mainImage ${imageFields}
+    }
   },
   seo
+}`;
+
+export const demoPageQuery = groq`*[_type == "demoPage"][0] {
+  title, intro, pointsTitle, points, form, seo
 }`;
 
 export const aboutPageQuery = groq`*[_type == "aboutPage"][0] {
@@ -187,6 +186,7 @@ export const projectBySlugQuery = groq`*[_type == "project" && slug.current == $
 export const allSlugsForSitemapQuery = groq`{
   "pages": {
     "home": *[_type == "homePage"][0] { _updatedAt, "noIndex": seo.noIndex },
+    "demo": *[_type == "demoPage"][0] { _updatedAt, "noIndex": seo.noIndex },
     "about": *[_type == "aboutPage"][0] { _updatedAt, "noIndex": seo.noIndex },
     "contact": *[_type == "contactPage"][0] { _updatedAt, "noIndex": seo.noIndex },
     "blog": *[_type == "blogPage"][0] { _updatedAt, "noIndex": seo.noIndex },

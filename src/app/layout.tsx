@@ -1,15 +1,22 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { buildMetadata, getLayoutData } from "@/lib/seo";
 
-import { GoogleAnalytics, GoogleTagManager } from "@next/third-parties/google";
+import { ConsentAnalytics } from "@/components/consent/ConsentAnalytics";
 import { JsonLd, organizationJsonLd, websiteJsonLd } from "@/components/seo/JsonLd";
 import NextTopLoader from "nextjs-toploader";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-sans",
+// latin-ext is required for Turkish glyphs (ğ, ş, ı, İ).
+const plexSans = IBM_Plex_Sans({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-plex-sans",
+});
+
+const plexMono = IBM_Plex_Mono({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600"],
+  variable: "--font-plex-mono",
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,8 +27,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const { settings } = await getLayoutData();
 
   return (
-    <html lang="tr" className={inter.variable} suppressHydrationWarning>
-      <body className={inter.className}>
+    <html lang="tr" className={`${plexSans.variable} ${plexMono.variable}`} suppressHydrationWarning>
+      <body>
         <noscript>
           <style>{`[data-fade-in]{opacity:1!important;transform:none!important}`}</style>
         </noscript>
@@ -34,8 +41,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           speed={200}
           crawlSpeed={200}
         />
-        {settings?.gtmId && <GoogleTagManager gtmId={settings.gtmId} />}
-        {settings?.gaId && <GoogleAnalytics gaId={settings.gaId} />}
+        <ConsentAnalytics gaId={settings?.gaId} gtmId={settings?.gtmId} />
         <JsonLd data={organizationJsonLd(settings)} />
         <JsonLd data={websiteJsonLd(settings)} />
         {children}

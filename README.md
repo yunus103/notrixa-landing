@@ -27,7 +27,8 @@ cd proje-adi
 # 2. Bağımlılıkları yükle
 npm install
 
-# 3. .env.local içindeki placeholder değerleri gerçek değerlerle doldur
+# 3. .env.example dosyasını .env.local olarak kopyala ve gerçek değerlerle doldur
+# (.env.local git'e girmez)
 # (Aşağıdaki "Zorunlu Kurulum Adımları" bölümüne bak)
 
 # 4. Geliştirme sunucusunu başlat
@@ -71,6 +72,7 @@ _type in [
   "siteSettings",
   "navigation",
   "homePage",
+  "demoPage",
   "aboutPage",
   "contactPage",
   "blogPage",

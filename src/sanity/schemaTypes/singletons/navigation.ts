@@ -1,46 +1,86 @@
-import { defineField, defineType } from "sanity";
+import { defineArrayMember, defineField, defineType } from "sanity";
+import { Menu } from "lucide-react";
+import { keyed } from "../../lib/keyed";
 
-const navItemFields = [
-  defineField({ name: "label", title: "Etiket", type: "string", validation: (Rule) => Rule.required() }),
-  defineField({
-    name: "href",
-    title: "Link / Path",
-    type: "string",
-    description: "İç sayfa için: /hakkimizda, /blog gibi. Dış link için: https://google.com",
-    validation: (Rule) => Rule.required(),
-  }),
-  defineField({ name: "openInNewTab", title: "Yeni Sekmede Aç", type: "boolean", initialValue: false }),
-  defineField({
-    name: "subLinks",
-    title: "Alt Linkler",
-    type: "array",
-    of: [{
-      type: "object",
-      fields: [
-        defineField({ name: "label", title: "Etiket", type: "string", validation: (Rule) => Rule.required() }),
-        defineField({ name: "href", title: "Link / Path", type: "string", description: "Örn: /blog/ilk-yazi" }),
-        defineField({ name: "openInNewTab", title: "Yeni Sekmede Aç", type: "boolean", initialValue: false }),
-      ],
-    }],
-  }),
-];
+const hrefField = defineField({
+  name: "href",
+  title: "Gideceği adres",
+  type: "string",
+  description:
+    "Site içi sayfa için / ile başlayın (ör. /blog). Ana sayfadaki bölümler: /#nasil-calisir, /#panel, /#entegrasyonlar, /#fiyatlandirma, /#sss. Başka site için https:// ile yazın.",
+  validation: (Rule) => Rule.required(),
+});
+
+const subLink = defineArrayMember({
+  type: "object",
+  name: "navSubItem",
+  title: "Alt link",
+  fields: [
+    defineField({ name: "label", title: "Görünen ad", type: "string", validation: (Rule) => Rule.required() }),
+    hrefField,
+    defineField({ name: "openInNewTab", title: "Yeni sekmede aç", type: "boolean", initialValue: false }),
+  ],
+  preview: { select: { title: "label", subtitle: "href" } },
+});
+
+const navItem = defineArrayMember({
+  type: "object",
+  name: "navItem",
+  title: "Link",
+  fields: [
+    defineField({ name: "label", title: "Görünen ad", type: "string", validation: (Rule) => Rule.required() }),
+    hrefField,
+    defineField({ name: "openInNewTab", title: "Yeni sekmede aç", type: "boolean", initialValue: false }),
+    defineField({
+      name: "subLinks",
+      title: "Alt linkler",
+      type: "array",
+      description: "İsteğe bağlı. Doldurursanız bu link açılır menü olur.",
+      of: [subLink],
+    }),
+  ],
+  preview: { select: { title: "label", subtitle: "href" } },
+});
 
 export const navigationType = defineType({
   name: "navigation",
-  title: "Navigasyon",
+  title: "Menüler",
   type: "document",
+  icon: Menu,
   fields: [
     defineField({
       name: "headerLinks",
-      title: "Header Menü Linkleri",
+      title: "Üst menü",
       type: "array",
-      of: [{ type: "object", fields: navItemFields, preview: { select: { title: "label", subtitle: "href" } } }],
+      description:
+        "Sayfanın üstündeki menü. Sürükleyerek sıralayabilirsiniz. 'Giriş' ve 'Demo talep edin' butonları Site Ayarları'ndan yönetilir.",
+      of: [navItem],
+      initialValue: keyed("navItem", [
+        { label: "Nasıl çalışır", href: "/#nasil-calisir" },
+        { label: "Panel", href: "/#panel" },
+        { label: "Entegrasyonlar", href: "/#entegrasyonlar" },
+        { label: "Fiyatlandırma", href: "/#fiyatlandirma" },
+        { label: "Blog", href: "/blog" },
+        { label: "İletişim", href: "/iletisim" },
+      ]),
     }),
     defineField({
       name: "footerLinks",
-      title: "Footer Menü Linkleri",
+      title: "Alt menü (footer)",
       type: "array",
-      of: [{ type: "object", fields: navItemFields, preview: { select: { title: "label", subtitle: "href" } } }],
+      description: "Sayfanın en altındaki linkler.",
+      of: [navItem],
+      initialValue: keyed("navItem", [
+        { label: "Nasıl çalışır", href: "/#nasil-calisir" },
+        { label: "Panel", href: "/#panel" },
+        { label: "Entegrasyonlar", href: "/#entegrasyonlar" },
+        { label: "Fiyatlandırma", href: "/#fiyatlandirma" },
+        { label: "SSS", href: "/#sss" },
+        { label: "Blog", href: "/blog" },
+        { label: "Demo talep edin", href: "/demo" },
+        { label: "İletişim", href: "/iletisim" },
+      ]),
     }),
   ],
+  preview: { prepare: () => ({ title: "Menüler" }) },
 });

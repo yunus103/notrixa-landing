@@ -74,6 +74,10 @@ export interface SiteSettings {
   gaId?: string;
   gtmId?: string;
   googleSearchConsoleId?: string;
+  loginButton?: LinkButton;
+  headerCta?: LinkButton;
+  footerText?: string;
+  cookieBanner?: CookieBanner;
   defaultSeo?: {
     metaTitle?: string;
     metaDescription?: string;
@@ -166,27 +170,176 @@ export type BlogPage = InnerPageWithCta;
 export type ServicesPage = InnerPageWithCta;
 export type ProjectsPage = InnerPageWithCta;
 
-export interface HomePage {
-  heroTitle: string;
-  heroSubtitle?: string;
-  heroImage?: SanityImage;
-  heroCtaLabel?: string;
-  heroCtaLink?: CtaLink;
-  aboutTitle?: string;
-  aboutSubtitle?: string;
-  aboutText?: PortableTextBlock[];
-  aboutImage?: SanityImage;
-  aboutCtaLabel?: string;
-  aboutCtaLink?: string;
-  servicesTitle?: string;
-  servicesSubtitle?: string;
-  featuredServices?: Service[];
-  projectsTitle?: string;
-  projectsSubtitle?: string;
-  featuredProjects?: Project[];
-  blogTitle?: string;
-  blogSubtitle?: string;
+export interface LinkButton {
+  label: string;
+  href: string;
+}
+
+export interface CookieBanner {
+  text?: string;
+  acceptLabel?: string;
+  rejectLabel?: string;
+  policyLink?: LinkButton;
+}
+
+export type Tone = "neutral" | "ok" | "warn" | "bad";
+
+export interface TitleDescription {
+  _key: string;
+  title: string;
+  description?: string;
+}
+
+interface Section {
+  enabled?: boolean;
+  title: string;
+  intro?: string;
+}
+
+export interface HeroSection {
+  title: string;
+  titleHighlight?: string;
+  subtitle?: string;
+  primaryButton?: LinkButton;
+  secondaryButton?: LinkButton;
+  integrationsLabel?: string;
+}
+
+export interface StatsSection {
+  enabled?: boolean;
+  items?: { _key: string; value: string; label: string }[];
+  footnote?: string;
+}
+
+export interface ProblemSection extends Section {
+  costs?: TitleDescription[];
+  causes?: string[];
+}
+
+export interface ScenarioEvent {
+  _key: string;
+  stage: 1 | 2 | 3;
+  time: string;
+  text: string;
+  tag?: string;
+  tone?: Tone;
+}
+
+export interface Scenario {
+  _key: string;
+  title: string;
+  summary?: string;
+  orderNo?: string;
+  orderTotal?: string;
+  carrier?: string;
+  events?: ScenarioEvent[];
+  result?: string;
+  resultTone?: Tone;
+}
+
+export interface HowItWorksSection extends Section {
+  stages?: TitleDescription[];
+  scenariosIntro?: string;
+  storeTitle?: string;
+  storeText?: string;
+  storeTags?: string[];
+}
+
+export interface PanelSection extends Section {
+  screens?: { _key: string; title: string; description?: string; image?: SanityImage }[];
+  metricsTitle?: string;
+  metrics?: TitleDescription[];
+  metricsFootnote?: string;
+}
+
+export interface Integration {
+  _key: string;
+  name: string;
+  status?: "live" | "soon";
+  logo?: SanityImage;
+}
+
+export interface SetupSection extends Section {
+  steps?: TitleDescription[];
+  integrationsTitle?: string;
+  integrations?: Integration[];
+  carriersTitle?: string;
+  carriers?: string[];
+  carriersNote?: string;
+}
+
+export interface ReferencesSection extends Section {
+  items?: { _key: string; brand: string; logo?: SanityImage; quote?: string; person?: string; role?: string }[];
+}
+
+export interface SecuritySection extends Section {
+  items?: TitleDescription[];
+}
+
+export interface PricingSection extends Section {
+  priceLabel?: string;
+  price?: string;
+  priceNote?: string;
+  includes?: string[];
+  notes?: string;
+  button?: LinkButton;
+}
+
+export interface FaqSection extends Section {
+  items?: { _key: string; question: string; answer: string }[];
+}
+
+export interface FinalCtaSection extends Section {
+  text?: string;
+  primaryButton?: LinkButton;
+  secondaryButton?: LinkButton;
+}
+
+export interface BlogPreviewSection extends Section {
   featuredPosts?: BlogPost[];
+}
+
+export interface HomePage {
+  hero?: HeroSection;
+  stats?: StatsSection;
+  problem?: ProblemSection;
+  howItWorks?: HowItWorksSection;
+  panel?: PanelSection;
+  setup?: SetupSection;
+  references?: ReferencesSection;
+  security?: SecuritySection;
+  pricing?: PricingSection;
+  faq?: FaqSection;
+  finalCta?: FinalCtaSection;
+  blog?: BlogPreviewSection;
+  seo?: SeoSettings;
+}
+
+export interface DemoFormLabels {
+  nameLabel: string;
+  companyLabel: string;
+  phoneLabel: string;
+  emailLabel: string;
+  platformLabel: string;
+  platformOptions?: string[];
+  ordersLabel: string;
+  ordersOptions?: string[];
+  carrierLabel: string;
+  carrierPlaceholder: string;
+  messageLabel: string;
+  consentText: string;
+  submitLabel: string;
+  successTitle: string;
+  successMessage: string;
+  errorMessage: string;
+}
+
+export interface DemoPage {
+  title: string;
+  intro?: string;
+  pointsTitle?: string;
+  points?: string[];
+  form?: DemoFormLabels;
   seo?: SeoSettings;
 }
 

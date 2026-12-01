@@ -1,70 +1,191 @@
 import { defineField, defineType } from "sanity";
+import { Settings, Building2, Phone, PanelTop, Cookie, ChartLine } from "lucide-react";
 
 export const siteSettingsType = defineType({
   name: "siteSettings",
   title: "Site Ayarları",
   type: "document",
+  icon: Settings,
+  groups: [
+    { name: "general", title: "Genel", icon: Building2, default: true },
+    { name: "contact", title: "İletişim", icon: Phone },
+    { name: "header", title: "Üst ve alt alan", icon: PanelTop },
+    { name: "cookies", title: "Çerez bildirimi", icon: Cookie },
+    { name: "tracking", title: "SEO ve analitik", icon: ChartLine },
+  ],
   fields: [
-    defineField({ name: "siteName", title: "Site Adı", type: "string", validation: (Rule) => Rule.required() }),
-    defineField({ name: "siteTagline", title: "Slogan", type: "string" }),
+    // ─── General ───────────────────────────────────────────────────────────
+    defineField({
+      name: "siteName",
+      title: "Site adı",
+      type: "string",
+      group: "general",
+      description: "Tarayıcı sekmesinde ve arama sonuçlarında görünür.",
+      validation: (Rule) => Rule.required(),
+      initialValue: "Notrixa",
+    }),
+    defineField({
+      name: "siteTagline",
+      title: "Kısa tanım",
+      type: "string",
+      group: "general",
+      description: "Ana sayfanın arama sonuçlarındaki başlığında site adının yanında görünür.",
+      initialValue: "Kapıda Ödeme Sipariş Onayı ve İade Önleme",
+    }),
     defineField({
       name: "logo",
       title: "Logo",
       type: "image",
-      options: { hotspot: true },
-      description: "Önerilen: 400x120px (Yatay) veya 200x200px (Kare). Şeffaf PNG veya SVG tercih edilmelidir.",
+      group: "general",
+      description: "Şeffaf arka planlı SVG veya PNG yükleyin. Yatay logo için önerilen boyut 400×120 piksel.",
+      fields: [defineField({ name: "alt", title: "Görsel açıklaması", type: "string", description: "Ör. Notrixa" })],
+    }),
+    defineField({
+      name: "favicon",
+      title: "Sekme ikonu (favicon)",
+      type: "image",
+      group: "general",
+      description: "Tarayıcı sekmesinde görünen küçük ikon. 512×512 piksel kare görsel yükleyin.",
+    }),
+
+    // ─── Contact ───────────────────────────────────────────────────────────
+    defineField({
+      name: "contactInfo",
+      title: "İletişim bilgileri",
+      type: "object",
+      group: "contact",
+      description: "Footer'da, iletişim sayfasında ve WhatsApp butonunda kullanılır.",
       fields: [
+        defineField({ name: "email", title: "E-posta", type: "string", initialValue: "info@notrixa.com" }),
+        defineField({ name: "phone", title: "Telefon", type: "string", description: "Sitede görüneceği şekilde yazın. Ör. 0850 123 45 67" }),
         defineField({
-          name: "alt",
-          title: "Alternatif Metin",
+          name: "whatsappNumber",
+          title: "WhatsApp numarası",
           type: "string",
-          description: "Görsel yüklenemediğinde görünecek olan yazı (Örn: Şirket Logo)",
+          description: "Ülke koduyla, boşluksuz yazın. Ör. +905001234567. Boş bırakılırsa sağ alttaki WhatsApp butonu görünmez.",
+        }),
+        defineField({ name: "address", title: "Adres", type: "text", rows: 3 }),
+        defineField({
+          name: "mapIframe",
+          title: "Harita kodu",
+          type: "text",
+          rows: 4,
+          description: "Google Maps'te Paylaş > Haritayı yerleştir adımındaki HTML kodunu yapıştırın. İsteğe bağlı.",
         }),
       ],
     }),
-    defineField({ name: "favicon", title: "Favicon", type: "image", description: "512x512px kare görsel önerilir." }),
-    defineField({ name: "defaultOgImage", title: "Varsayılan OG Görseli", type: "image", description: "Sosyal medya paylaşımları için. 1200x630px." }),
+    defineField({
+      name: "socialLinks",
+      title: "Sosyal medya hesapları",
+      type: "array",
+      group: "contact",
+      of: [{ type: "socialLink" }],
+    }),
+
+    // ─── Header & footer ───────────────────────────────────────────────────
+    defineField({
+      name: "loginButton",
+      title: "Giriş butonu",
+      type: "linkButton",
+      group: "header",
+      description: "Üst menüde satıcı paneline giden buton.",
+      initialValue: { label: "Giriş", href: "https://call.notrixa.com" },
+    }),
+    defineField({
+      name: "headerCta",
+      title: "Üst menü ana butonu",
+      type: "linkButton",
+      group: "header",
+      description: "Üst menünün sağındaki öne çıkan buton.",
+      initialValue: { label: "Demo talep edin", href: "/demo" },
+    }),
+    defineField({
+      name: "footerText",
+      title: "Footer açıklaması",
+      type: "text",
+      rows: 3,
+      group: "header",
+      description: "Footer'da logonun altında görünen kısa tanıtım metni.",
+      initialValue:
+        "Kapıda ödemeli siparişler için sipariş onayı, kargo takibi ve iade önleme hizmeti. Shopify, ikas ve Nestro mağazalarıyla entegre çalışır.",
+    }),
+
+    // ─── Cookies ───────────────────────────────────────────────────────────
+    defineField({
+      name: "cookieBanner",
+      title: "Çerez bildirimi",
+      type: "object",
+      group: "cookies",
+      description: "Ziyaretçiye ilk girişte gösterilen çerez onayı. Analitik araçları yalnızca ziyaretçi kabul ederse çalışır.",
+      fields: [
+        defineField({
+          name: "text",
+          title: "Bildirim metni",
+          type: "text",
+          rows: 3,
+          initialValue:
+            "Sitemizin nasıl kullanıldığını anlamak için analitik çerezler kullanıyoruz. Kabul etmezseniz yalnızca sitenin çalışması için gereken çerezler kullanılır.",
+        }),
+        defineField({ name: "acceptLabel", title: "Kabul butonu", type: "string", initialValue: "Kabul et" }),
+        defineField({ name: "rejectLabel", title: "Reddet butonu", type: "string", initialValue: "Reddet" }),
+        defineField({ name: "policyLink", title: "Çerez politikası linki", type: "linkButton", initialValue: { label: "Çerez Politikası", href: "/cerez-politikasi" } }),
+      ],
+    }),
+
+    // ─── SEO & tracking ────────────────────────────────────────────────────
     defineField({
       name: "defaultSeo",
       title: "Varsayılan SEO",
       type: "object",
+      group: "tracking",
+      description: "Bir sayfanın kendi SEO alanı boşsa bu değerler kullanılır.",
       fields: [
-        defineField({ name: "metaTitle", title: "Meta Başlık", type: "string", validation: (Rule) => Rule.max(60) }),
-        defineField({ name: "metaDescription", title: "Meta Açıklama", type: "text", rows: 3, validation: (Rule) => Rule.max(160) }),
+        defineField({
+          name: "metaTitle",
+          title: "Arama sonucu başlığı",
+          type: "string",
+          validation: (Rule) => Rule.max(60),
+          initialValue: "Notrixa | Kapıda Ödeme Sipariş Onayı ve İade Önleme",
+        }),
+        defineField({
+          name: "metaDescription",
+          title: "Arama sonucu açıklaması",
+          type: "text",
+          rows: 3,
+          validation: (Rule) => Rule.max(160),
+          initialValue:
+            "Kapıda ödemeli siparişlerinizi arayıp onaylıyor, kargoyu takip ediyor ve şubeye dönen gönderileri kurtarıyoruz. Shopify, ikas ve Nestro ile entegre.",
+        }),
       ],
     }),
     defineField({
-      name: "contactInfo",
-      title: "İletişim Bilgileri",
-      type: "object",
-      fields: [
-        defineField({ name: "phone", title: "Telefon", type: "string" }),
-        defineField({ name: "email", title: "E-posta", type: "string" }),
-        defineField({ name: "address", title: "Adres", type: "text", rows: 3 }),
-        defineField({
-          name: "whatsappNumber",
-          title: "WhatsApp Numarası",
-          type: "string",
-          description: "Başında + ile ülke kodu dahil. Örn: +905001234567",
-        }),
-        defineField({
-          name: "mapIframe",
-          title: "Harita iFrame Kodu",
-          type: "text",
-          rows: 4,
-          description: "Google Maps > Paylaş > Haritayı göm > HTML kodunu buraya yapıştır.",
-        }),
-      ],
+      name: "defaultOgImage",
+      title: "Paylaşım görseli",
+      type: "image",
+      group: "tracking",
+      description: "Site linki WhatsApp, LinkedIn gibi yerlerde paylaşıldığında görünen görsel. 1200×630 piksel.",
     }),
-    defineField({ name: "socialLinks", title: "Sosyal Medya Hesapları", type: "array", of: [{ type: "socialLink" }] }),
-    defineField({ name: "gaId", title: "Google Analytics ID", type: "string", description: "Örn: G-XXXXXXXXXX" }),
-    defineField({ name: "gtmId", title: "Google Tag Manager ID", type: "string", description: "Örn: GTM-XXXXXXX" }),
+    defineField({
+      name: "gaId",
+      title: "Google Analytics kimliği",
+      type: "string",
+      group: "tracking",
+      description: "G- ile başlayan kimlik. Ör. G-XXXXXXXXXX",
+    }),
+    defineField({
+      name: "gtmId",
+      title: "Google Tag Manager kimliği",
+      type: "string",
+      group: "tracking",
+      description: "GTM- ile başlayan kimlik. Analytics'i Tag Manager üzerinden kuruyorsanız yalnızca bunu doldurun.",
+    }),
     defineField({
       name: "googleSearchConsoleId",
-      title: "Google Search Console Doğrulama Kodu",
+      title: "Google Search Console doğrulama kodu",
       type: "string",
-      description: "Search Console meta etiketi içerisindeki 'content' değerini buraya girin. Örn: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      group: "tracking",
+      description: "Search Console'un verdiği meta etiketindeki content değeri.",
     }),
   ],
-  preview: { select: { title: "siteName" } },
+  preview: { prepare: () => ({ title: "Site Ayarları" }) },
 });

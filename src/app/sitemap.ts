@@ -14,7 +14,7 @@ type SitemapPage = {
 };
 
 type SitemapData = {
-  pages?: Record<"home" | "about" | "contact" | "blog" | "services" | "projects", SitemapPage | null>;
+  pages?: Record<"home" | "demo" | "about" | "contact" | "blog" | "services" | "projects", SitemapPage | null>;
   blogPosts?: SitemapItem[];
   services?: SitemapItem[];
   projects?: SitemapItem[];
@@ -35,6 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticRouteEntries: MetadataRoute.Sitemap = [
     { url: base, lastModified: lastModified(pages?.home?._updatedAt), changeFrequency: "weekly", priority: 1 },
+    { url: `${base}/demo`, lastModified: lastModified(pages?.demo?._updatedAt), changeFrequency: "monthly", priority: 0.9 },
     { url: `${base}/hakkimizda`, lastModified: lastModified(pages?.about?._updatedAt), changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/iletisim`, lastModified: lastModified(pages?.contact?._updatedAt), changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/blog`, lastModified: lastModified(pages?.blog?._updatedAt), changeFrequency: "weekly", priority: 0.9 },
@@ -45,6 +46,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes = staticRouteEntries.filter((route) => {
     const path = route.url.replace(base, "") || "/";
     if (path === "/") return !pages?.home?.noIndex;
+    if (path === "/demo") return !pages?.demo?.noIndex;
     if (path === "/hakkimizda") return !pages?.about?.noIndex;
     if (path === "/iletisim") return !pages?.contact?.noIndex;
     if (path === "/blog") return !pages?.blog?.noIndex;
