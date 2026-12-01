@@ -1,325 +1,126 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect } from "react";
-import { usePathname, useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { Menu, X } from "lucide-react";
 import { SanityImage } from "@/components/ui/SanityImage";
-import { Button } from "@/components/ui/button";
-import {
-  FaInstagram,
-  FaFacebook,
-  FaLinkedin,
-  FaYoutube,
-  FaTiktok,
-  FaPinterest,
-  FaWhatsapp,
-} from "react-icons/fa";
-import { FaXTwitter } from "react-icons/fa6";
-import { RiMenu3Line, RiCloseLine, RiArrowDownSLine, RiMailLine, RiPhoneLine } from "react-icons/ri";
+import { ButtonLink } from "@/components/site/ButtonLink";
 import { cn } from "@/lib/utils";
-
-import { SanityImage as SanityImageType, NavItem, SocialLink } from "@/types";
-
-const socialIconMap: Record<string, React.ElementType> = {
-  instagram: FaInstagram,
-  facebook: FaFacebook,
-  twitter: FaXTwitter,
-  linkedin: FaLinkedin,
-  youtube: FaYoutube,
-  tiktok: FaTiktok,
-  pinterest: FaPinterest,
-  whatsapp: FaWhatsapp,
-};
-
-export interface HeaderContactInfo {
-  phone?: string;
-  email?: string;
-  whatsappNumber?: string;
-  address?: string;
-}
+import type { LinkButton, NavItem, SanityImage as SanityImageType } from "@/types";
 
 export interface HeaderProps {
   siteName?: string;
   logo?: SanityImageType;
   links?: NavItem[];
-  contactInfo?: HeaderContactInfo;
-  socialLinks?: SocialLink[];
+  loginButton?: LinkButton;
+  cta?: LinkButton;
 }
 
-function resolveHref(item: NavItem): string {
-  return item.href || "#";
-}
-
-export function Header({
-  siteName,
-  logo,
-  links = [],
-  contactInfo,
-  socialLinks = [],
-}: HeaderProps) {
-  const pathname = usePathname();
-  const router = useRouter();
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  // Sayfa değiştiğinde menüyü kapat
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
-
-  // Menü açıkken arka plan scroll kilidi
-  useEffect(() => {
-    if (menuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [menuOpen]);
-
-  // Escape tuşuna basıldığında menüyü kapat
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
-    };
-    if (menuOpen) {
-      window.addEventListener("keydown", handleKeyDown);
-      return () => window.removeEventListener("keydown", handleKeyDown);
-    }
-  }, [menuOpen]);
-
-  const isActive = (item: NavItem) => {
-    const href = resolveHref(item);
-    if (href === "/" && pathname !== "/") return false;
-    return pathname.startsWith(href);
-  };
-
+function Wordmark({ siteName, logo }: Pick<HeaderProps, "siteName" | "logo">) {
+  if (logo?.asset) {
+    return <SanityImage image={logo} width={320} height={80} fit="max" priority className="h-7 w-auto object-contain object-left" />;
+  }
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container mx-auto flex h-20 items-center justify-between px-4">
-        <Link
-          href="/"
-          prefetch={false}
-          onMouseEnter={() => router.prefetch("/")}
-          className="flex items-center group h-full"
-        >
-          <div className="relative flex items-center justify-start transition-all duration-200 group-hover:scale-[1.02] active:scale-95 h-full py-4 max-w-[250px] md:max-w-[450px]">
-            {logo ? (
-              <SanityImage
-                image={logo}
-                width={800}
-                height={200}
-                fit="max"
-                className="h-full w-auto object-contain object-left"
-                priority
-              />
-            ) : (
-              <span className="font-bold text-xl tracking-tight leading-none">{siteName}</span>
-            )}
-          </div>
-        </Link>
-
-        {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-6">
-          {links.map((item, i) => (
-            <DesktopNavItem key={i} item={item} active={isActive(item)} />
-          ))}
-        </nav>
-
-        {/* Mobile Controls */}
-        <div className="flex items-center gap-2 md:hidden">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label={menuOpen ? "Menüyü kapat" : "Menüyü aç"}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
-          >
-            {menuOpen ? <RiCloseLine size={20} /> : <RiMenu3Line size={20} />}
-          </Button>
-        </div>
-      </div>
-
-      {/* Mobile Menu - Sağdan sola kayarak açılan tam ekran menü */}
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            id="mobile-menu"
-            initial={{ x: "100%", opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={{ x: "100%", opacity: 0 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className="fixed inset-x-0 top-20 bottom-0 h-[calc(100dvh-5rem)] bg-background/98 backdrop-blur-md z-40 md:hidden overflow-y-auto border-t"
-          >
-            <nav className="container mx-auto flex flex-col gap-2 px-6 py-6">
-              {links.map((item, i) => (
-                <div key={i} className="flex flex-col gap-1">
-                  <div className="flex items-center justify-between">
-                    <Link
-                      href={resolveHref(item)}
-                      prefetch={false}
-                      className={cn(
-                        "text-base font-medium py-2.5 transition-colors hover:text-primary",
-                        isActive(item) ? "text-primary font-semibold" : "text-foreground"
-                      )}
-                    >
-                      {item.label}
-                    </Link>
-                  </div>
-                  {item.subLinks && (
-                    <div className="flex flex-col gap-1 pl-4 border-l ml-1 mt-1">
-                      {item.subLinks.map((sub, j) => (
-                        <Link
-                          key={j}
-                          href={resolveHref(sub)}
-                          prefetch={false}
-                          className={cn(
-                            "text-sm font-medium py-2 transition-colors hover:text-primary",
-                            isActive(sub) ? "text-primary" : "text-muted-foreground"
-                          )}
-                        >
-                          {sub.label}
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))}
-
-              {(contactInfo?.phone || contactInfo?.email || (socialLinks && socialLinks.length > 0)) && (
-                <div className="mt-8 pt-6 border-t flex flex-col gap-4">
-                  {contactInfo?.phone && (
-                    <a
-                      href={`tel:${contactInfo.phone}`}
-                      className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
-                    >
-                      <RiPhoneLine className="shrink-0" />
-                      {contactInfo.phone}
-                    </a>
-                  )}
-                  {contactInfo?.email && (
-                    <a
-                      href={`mailto:${contactInfo.email}`}
-                      className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
-                    >
-                      <RiMailLine className="shrink-0" />
-                      {contactInfo.email}
-                    </a>
-                  )}
-                  {socialLinks && socialLinks.length > 0 && (
-                    <div className="flex flex-wrap gap-2 pt-2">
-                      {socialLinks.map((social, i) => {
-                        const Icon = socialIconMap[social.platform];
-                        if (!Icon || !social.url) return null;
-                        return (
-                          <a
-                            key={i}
-                            href={social.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={social.platform}
-                            className="flex h-9 w-9 items-center justify-center rounded-full border text-muted-foreground hover:text-primary hover:border-primary transition-colors"
-                          >
-                            <Icon size={16} />
-                          </a>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
-            </nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </header>
+    <span className="flex items-center gap-2.5">
+      <span aria-hidden className="grid size-7 place-items-center rounded-[3px] bg-graphite font-mono text-sm font-semibold text-signal">
+        N
+      </span>
+      <span className="text-[19px] font-semibold tracking-[-0.01em]">{siteName}</span>
+    </span>
   );
 }
 
-function DesktopNavItem({ item, active }: { item: NavItem; active: boolean }) {
+export function Header({ siteName, logo, links = [], loginButton, cta }: HeaderProps) {
   const pathname = usePathname();
-  const router = useRouter();
-  const [isOpen, setIsOpen] = useState(false);
+  // Remembering the path the menu was opened on closes it automatically after navigation.
+  const [openOnPath, setOpenOnPath] = useState<string | null>(null);
+  const menuOpen = openOnPath === pathname;
+  const closeMenu = () => setOpenOnPath(null);
 
-  // Alt menü linklerinden biri aktifse üst menüyü de aktif boyarız
-  const isSubActive = item.subLinks?.some(sub => pathname === resolveHref(sub));
-  const reallyActive = active || isSubActive;
+  useEffect(() => {
+    if (!menuOpen) return;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenOnPath(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
 
-  if (!item.subLinks || item.subLinks.length === 0) {
-    return (
-      <Link
-        href={resolveHref(item)}
-        prefetch={false}
-        onMouseEnter={() => router.prefetch(resolveHref(item))}
-        target={item.openInNewTab ? "_blank" : undefined}
-        rel={item.openInNewTab ? "noopener noreferrer" : undefined}
-        className={cn(
-          "text-sm font-medium transition-colors hover:text-primary",
-          reallyActive ? "text-primary font-semibold" : "text-foreground/70"
-        )}
-      >
-        {item.label}
-      </Link>
-    );
-  }
+  const isActive = (href: string) => !href.includes("#") && href !== "/" && pathname.startsWith(href);
 
   return (
-    <div 
-      className="relative group"
-      onMouseEnter={() => setIsOpen(true)}
-      onMouseLeave={() => setIsOpen(false)}
-    >
-      <Link
-        href={resolveHref(item)}
-        prefetch={false}
-        onMouseEnter={() => router.prefetch(resolveHref(item))}
-        className={cn(
-          "flex items-center gap-1 text-sm font-medium transition-colors hover:text-primary",
-          reallyActive ? "text-primary font-semibold" : "text-foreground/70"
-        )}
-      >
-        {item.label}
-        <motion.span animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
-          <RiArrowDownSLine size={16} />
-        </motion.span>
-      </Link>
-      
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.95 }}
-            transition={{ duration: 0.2 }}
-            className="absolute left-0 top-full pt-4 min-w-[200px]"
+    <header className="sticky top-0 z-40 border-b border-ink bg-paper/95 backdrop-blur-sm">
+      <div className="flex h-16 items-center justify-between gap-6 px-5 sm:px-8 md:px-10 xl:px-14">
+        <Link href="/" aria-label={`${siteName} ana sayfa`} className="shrink-0 rounded-[3px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">
+          <Wordmark siteName={siteName} logo={logo} />
+        </Link>
+
+        <nav aria-label="Ana menü" className="hidden lg:block">
+          <ul className="flex items-center gap-7">
+            {links.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  target={item.openInNewTab ? "_blank" : undefined}
+                  aria-current={isActive(item.href) ? "page" : undefined}
+                  className={cn(
+                    "text-[15px] text-ink-2 underline-offset-[6px] transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink",
+                    isActive(item.href) && "text-ink underline decoration-signal decoration-2"
+                  )}
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="flex items-center gap-2">
+          {loginButton && <ButtonLink button={loginButton} variant="outline" size="sm" className="hidden sm:inline-flex" />}
+          {cta && <ButtonLink button={cta} variant="primary" size="sm" className="hidden sm:inline-flex" />}
+          <button
+            type="button"
+            onClick={() => (menuOpen ? closeMenu() : setOpenOnPath(pathname))}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            aria-label={menuOpen ? "Menüyü kapat" : "Menüyü aç"}
+            className="grid size-10 place-items-center rounded-[3px] border border-ink lg:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
-            <div className="bg-popover border rounded-xl shadow-xl p-2 overflow-hidden">
-              {item.subLinks.map((sub, j) => {
-                const subActive = pathname === resolveHref(sub);
-                return (
+            {menuOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
+        </div>
+      </div>
+
+      {menuOpen && (
+        <div id="mobile-menu" className="fixed inset-x-0 top-16 bottom-0 flex flex-col overflow-y-auto border-t border-ink bg-paper lg:hidden">
+          <nav aria-label="Mobil menü" className="flex-1">
+            <ul>
+              {links.map((item) => (
+                <li key={item.href} className="border-b border-rule">
                   <Link
-                    key={j}
-                    href={resolveHref(sub)}
-                    prefetch={false}
-                    onMouseEnter={() => router.prefetch(resolveHref(sub))}
-                    target={sub.openInNewTab ? "_blank" : undefined}
-                    rel={sub.openInNewTab ? "noopener noreferrer" : undefined}
-                    className={cn(
-                      "flex items-center px-4 py-2.5 text-sm font-medium rounded-lg hover:bg-muted transition-colors",
-                      subActive ? "text-primary bg-primary/5" : "text-foreground/70"
-                    )}
+                    href={item.href}
+                    target={item.openInNewTab ? "_blank" : undefined}
+                    onClick={closeMenu}
+                    className="flex items-center justify-between px-5 py-4 text-2xl font-medium tracking-[-0.01em] sm:px-8"
                   >
-                    {sub.label}
+                    {item.label}
+                    <span aria-hidden className="font-mono text-base text-ink-2">→</span>
                   </Link>
-                );
-              })}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="grid gap-3 border-t border-ink p-5 sm:grid-cols-2 sm:p-8">
+            {loginButton && <ButtonLink button={loginButton} variant="outline" arrow onClick={closeMenu} />}
+            {cta && <ButtonLink button={cta} variant="primary" arrow onClick={closeMenu} />}
+          </div>
+        </div>
+      )}
+    </header>
   );
 }

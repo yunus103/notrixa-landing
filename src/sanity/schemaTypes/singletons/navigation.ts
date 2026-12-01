@@ -11,18 +11,6 @@ const hrefField = defineField({
   validation: (Rule) => Rule.required(),
 });
 
-const subLink = defineArrayMember({
-  type: "object",
-  name: "navSubItem",
-  title: "Alt link",
-  fields: [
-    defineField({ name: "label", title: "Görünen ad", type: "string", validation: (Rule) => Rule.required() }),
-    hrefField,
-    defineField({ name: "openInNewTab", title: "Yeni sekmede aç", type: "boolean", initialValue: false }),
-  ],
-  preview: { select: { title: "label", subtitle: "href" } },
-});
-
 const navItem = defineArrayMember({
   type: "object",
   name: "navItem",
@@ -31,13 +19,6 @@ const navItem = defineArrayMember({
     defineField({ name: "label", title: "Görünen ad", type: "string", validation: (Rule) => Rule.required() }),
     hrefField,
     defineField({ name: "openInNewTab", title: "Yeni sekmede aç", type: "boolean", initialValue: false }),
-    defineField({
-      name: "subLinks",
-      title: "Alt linkler",
-      type: "array",
-      description: "İsteğe bağlı. Doldurursanız bu link açılır menü olur.",
-      of: [subLink],
-    }),
   ],
   preview: { select: { title: "label", subtitle: "href" } },
 });

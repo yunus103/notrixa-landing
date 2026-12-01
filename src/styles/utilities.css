@@ -3,3 +3,37 @@
 @keyframes spinner-reveal {
   to { opacity: 1; }
 }
+
+/* Ledger paper: horizontal rules behind order tickets */
+@utility bg-ledger {
+  background-image: repeating-linear-gradient(to bottom, transparent 0 31px, var(--rule) 31px 32px);
+}
+
+/* Highlight band behind headline words, like a strip of packing tape */
+@utility text-tape {
+  background-color: transparent;
+  color: inherit;
+  background-image: linear-gradient(var(--signal), var(--signal));
+  background-repeat: no-repeat;
+  background-size: 100% 0.36em;
+  background-position: 0 88%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Waybill barcode */
+@utility barcode {
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--ink) 0 2px, transparent 2px 4px,
+    var(--ink) 4px 5px, transparent 5px 8px,
+    var(--ink) 8px 11px, transparent 11px 12px
+  );
+}
+
+/* Torn/perforated bottom edge of a receipt */
+@utility perforated {
+  height: 12px;
+  background: radial-gradient(circle at 6px 0, transparent 5px, var(--card-paper) 5.5px) repeat-x;
+  background-size: 12px 12px;
+}

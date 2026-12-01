@@ -5,30 +5,20 @@ import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const data = await getLayoutData();
-  const contact = data?.settings?.contactInfo;
+  const settings = data?.settings;
 
   return (
     <>
       <Header
-        siteName={data?.settings?.siteName}
-        logo={data?.settings?.logo}
+        siteName={settings?.siteName}
+        logo={settings?.logo}
         links={data?.navigation?.headerLinks}
-        contactInfo={
-          contact
-            ? {
-                phone: contact.phone,
-                email: contact.email,
-                whatsappNumber: contact.whatsappNumber,
-              }
-            : undefined
-        }
-        socialLinks={data?.settings?.socialLinks}
+        loginButton={settings?.loginButton}
+        cta={settings?.headerCta}
       />
       <main>{children}</main>
-      <Footer settings={data?.settings} navigation={data?.navigation} />
-      {contact?.whatsappNumber && (
-        <WhatsAppButton number={contact.whatsappNumber} />
-      )}
+      <Footer settings={settings} navigation={data?.navigation} />
+      {settings?.contactInfo?.whatsappNumber && <WhatsAppButton number={settings.contactInfo.whatsappNumber} />}
     </>
   );
 }
