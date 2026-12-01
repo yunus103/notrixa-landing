@@ -10,7 +10,7 @@ const legendDots = {
 } as const;
 
 // Fills the scenario column on desktop: where the selected order ends up, plus a key for the timeline colours.
-export function ScenarioOutcome({ scenario }: { scenario: Scenario }) {
+export function ScenarioOutcome({ scenario, finished }: { scenario: Scenario; finished: boolean }) {
   return (
     <div className="rounded-xl border border-line bg-surface-1 p-4">
       {scenario.result && (
@@ -18,9 +18,15 @@ export function ScenarioOutcome({ scenario }: { scenario: Scenario }) {
           <p className="text-sm text-fg-muted">
             {mockLabels.result} <span className="font-mono text-fg-faint">{scenario.orderNo}</span>
           </p>
-          <StatusTag tone={scenario.resultTone ?? "neutral"} dot className="text-xs">
-            {scenario.result}
-          </StatusTag>
+          {finished ? (
+            <StatusTag tone={scenario.resultTone ?? "neutral"} dot className="text-xs">
+              {scenario.result}
+            </StatusTag>
+          ) : (
+            <StatusTag tone="neutral" className="text-xs">
+              {mockLabels.resultPending}
+            </StatusTag>
+          )}
         </div>
       )}
       <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5 pt-4">

@@ -157,7 +157,7 @@ export function PanelTour({ items, label, host, workspace, sampleNote }: PanelTo
                     tabIndex={selected ? 0 : -1}
                     inert={!selected}
                     className={cn(
-                      "col-start-1 row-start-1 p-3 outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset @xl:p-4 @3xl:p-5",
+                      "col-start-1 row-start-1 p-3 outline-none focus-visible:outline-2! focus-visible:outline-offset-[-2px]! focus-visible:outline-accent! @xl:p-4 @3xl:p-5",
                       "transition-[opacity,translate,visibility] duration-300 ease-out motion-reduce:transition-none",
                       selected ? "visible translate-y-0 opacity-100" : "invisible translate-y-1 opacity-0"
                     )}

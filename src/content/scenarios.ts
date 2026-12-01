@@ -101,6 +101,7 @@ export const mockLabels = {
   note: "Sipariş notu",
   sample: "Örnek verilerle gösterilmektedir",
   result: "Sonuç",
+  resultPending: "Sonuç bekleniyor",
   legend: [
     { tone: "ok", label: "Olumlu sonuç" },
     { tone: "warn", label: "Takipte" },

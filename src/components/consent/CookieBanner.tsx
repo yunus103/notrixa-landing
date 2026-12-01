@@ -13,7 +13,7 @@ const getServerSnapshot = () => "pending" as const;
 const getServerOpen = () => false;
 
 /** Small non-modal card shown until the visitor accepts or rejects analytics cookies. */
-export function CookieBanner({ banner }: { banner?: CookieBannerType }) {
+export function CookieBanner({ banner, avoidFloatingButton }: { banner?: CookieBannerType; avoidFloatingButton?: boolean }) {
   const consent = useSyncExternalStore(subscribeConsent, getConsent, getServerSnapshot);
   const reopened = useSyncExternalStore(subscribeConsent, isPreferencesOpen, getServerOpen);
   // Hides the card even when storage is blocked and the choice cannot be persisted.
@@ -39,8 +39,9 @@ export function CookieBanner({ banner }: { banner?: CookieBannerType }) {
       aria-labelledby="cookie-banner-title"
       aria-describedby="cookie-banner-text"
       className={cn(
-        // Mobile: sits above the bottom-right WhatsApp button (52px + its 16px offset) so both stay usable.
-        "fixed right-[max(12px,env(safe-area-inset-right))] bottom-[calc(max(16px,env(safe-area-inset-bottom))+64px)] left-[max(12px,env(safe-area-inset-left))] z-[60] flex flex-col gap-4 rounded-2xl border border-line-strong bg-surface-2 p-5 shadow-float outline-none",
+        "fixed right-[max(12px,env(safe-area-inset-right))] left-[max(12px,env(safe-area-inset-left))] z-[60] flex flex-col gap-4 rounded-2xl border border-line-strong bg-surface-2 p-5 shadow-float outline-none",
+        // Mobile: when the WhatsApp button is shown, sit above it (52px + its 16px offset) so both stay usable.
+        avoidFloatingButton ? "bottom-[calc(max(16px,env(safe-area-inset-bottom))+64px)]" : "bottom-[max(12px,env(safe-area-inset-bottom))]",
         // sm+: bottom-left card, clear of the right corner.
         "sm:right-auto sm:bottom-[max(24px,env(safe-area-inset-bottom))] sm:left-[max(24px,env(safe-area-inset-left))] sm:w-[380px]",
         "transition-[opacity,translate] duration-300 ease-out starting:translate-y-3 starting:opacity-0 motion-reduce:transition-none"

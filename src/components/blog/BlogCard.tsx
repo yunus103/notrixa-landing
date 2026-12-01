@@ -14,12 +14,12 @@ interface BlogCardProps {
   priority?: boolean;
 }
 
-// Shown when a post has no cover: the brand mark on a faint grid, with the category as a caption.
-function CoverFallback({ category, large }: { category?: string; large?: boolean }) {
+// Shown when a post has no cover: the brand mark on a faint grid.
+function CoverFallback({ large }: { large?: boolean }) {
   return (
     <div aria-hidden className="absolute inset-0 grid place-items-center bg-spot">
       <div className="absolute inset-0 bg-[linear-gradient(var(--line)_1px,transparent_1px),linear-gradient(90deg,var(--line)_1px,transparent_1px)] bg-size-[32px_32px] bg-position-[center] [mask-image:radial-gradient(65%_75%_at_50%_45%,#000_15%,transparent_80%)]" />
-      <div className="relative flex flex-col items-center gap-3">
+      <div className="relative">
         <span
           className={cn(
             "grid place-items-center bg-[linear-gradient(145deg,#2a2f38,#0c0e12)] shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_0_0_1px_rgba(255,255,255,0.08),0_18px_40px_-16px_rgba(61,109,255,0.45)]",
@@ -28,7 +28,6 @@ function CoverFallback({ category, large }: { category?: string; large?: boolean
         >
           <span className={cn("text-chrome font-bold", large ? "text-3xl" : "text-2xl")}>N</span>
         </span>
-        {category && <span className="font-mono text-xs text-fg-faint">{category}</span>}
       </div>
     </div>
   );
@@ -45,7 +44,7 @@ export function BlogCard({ post, featured, readingTimeSuffix, headingLevel: Head
         featured && "md:grid md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]"
       )}
     >
-      <div className={cn("relative overflow-hidden border-b border-line bg-surface-2", featured ? "aspect-[16/10] md:aspect-auto md:min-h-[360px] md:border-r md:border-b-0" : "aspect-[16/10]")}>
+      <div className={cn("relative overflow-hidden border-b border-line bg-surface-2", featured ? "aspect-[16/8] sm:aspect-[16/10] md:aspect-auto md:min-h-[360px] md:border-r md:border-b-0" : "aspect-[16/8] sm:aspect-[16/10]")}>
         {post.mainImage?.asset ? (
           <SanityImage
             image={post.mainImage}
@@ -55,7 +54,7 @@ export function BlogCard({ post, featured, readingTimeSuffix, headingLevel: Head
             className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
         ) : (
-          <CoverFallback category={post.category?.title} large={featured} />
+          <CoverFallback large={featured} />
         )}
       </div>
 

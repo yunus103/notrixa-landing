@@ -32,16 +32,18 @@ export default async function NotFound() {
         />
         <Container className="py-[clamp(64px,10vw,140px)]">
           <div className="mx-auto flex max-w-[640px] flex-col items-center text-center">
-            {/* Decorative numeral; the heading carries the meaning. */}
-            <span
-              aria-hidden
-              className="bg-[linear-gradient(180deg,rgba(255,255,255,0.14),rgba(255,255,255,0.02))] bg-clip-text font-mono text-[clamp(96px,18vw,200px)] leading-none font-semibold tracking-[-0.06em] text-transparent select-none"
-            >
-              404
-            </span>
-            <h1 className="text-chrome -mt-[clamp(12px,2vw,24px)] pb-[0.08em] text-[clamp(34px,5vw,60px)] leading-[1.05] font-semibold tracking-[-0.04em] text-balance">
+            <div className="relative grid w-full place-items-center py-[clamp(24px,5vw,56px)]">
+              {/* Decorative numeral behind the heading; the heading carries the meaning. */}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-0 grid place-items-center bg-[linear-gradient(180deg,rgba(255,255,255,0.09),rgba(255,255,255,0.01))] bg-clip-text font-mono text-[clamp(120px,24vw,240px)] leading-none font-semibold tracking-[-0.06em] text-transparent select-none"
+              >
+                404
+              </span>
+              <h1 className="text-chrome relative pb-[0.08em] text-[clamp(34px,5vw,60px)] leading-[1.05] font-semibold tracking-[-0.04em] text-balance">
               Aradığınız sayfayı bulamadık
             </h1>
+            </div>
             <p className="mt-5 max-w-[48ch] text-base leading-relaxed text-fg-muted sm:text-[17px]">
               Adres değişmiş ya da sayfa kaldırılmış olabilir. Ana sayfadan devam edebilir veya aşağıdaki bağlantılardan birini kullanabilirsiniz.
             </p>

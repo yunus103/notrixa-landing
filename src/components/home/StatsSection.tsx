@@ -41,7 +41,8 @@ export function StatsSection({ stats, carriers, carriersTitle }: StatsSectionPro
               <div
                 key={item._key}
                 className={cn(
-                  "flex flex-col-reverse gap-2.5 border-line pr-4",
+                  // column-reverse packs to the bottom by default; justify-end keeps values top-aligned across cells.
+                  "flex flex-col-reverse justify-end gap-2.5 border-line pr-4",
                   i % 2 === 1 && "border-l pl-5 sm:pl-8",
                   i > 0 && "md:border-l md:pl-8 lg:pl-10"
                 )}

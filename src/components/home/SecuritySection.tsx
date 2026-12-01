@@ -31,13 +31,13 @@ export function SecuritySection({ data }: { data: SecuritySectionData }) {
           </div>
         </div>
 
-        {/* Flex-wrap with growing items: any count fills its last row instead of leaving a lone item in a grid cell. */}
+        {/* Fixed-width columns in a centred flex-wrap: a short last row is centred instead of leaving an empty grid cell. */}
         {items.length > 0 && (
-          <ul className="flex flex-wrap gap-x-8 gap-y-6">
+          <ul className="flex flex-wrap justify-center gap-x-8 gap-y-6">
             {items.map((item) => {
               const Icon = iconFor(item.title);
               return (
-                <li key={item._key} className="flex min-w-0 grow basis-[15rem] gap-3.5">
+                <li key={item._key} className="flex min-w-0 basis-full gap-3.5 md:basis-[calc(50%-1rem)] xl:basis-[calc((100%-4rem)/3)]">
                   <Icon aria-hidden className="mt-0.5 size-[18px] shrink-0 text-fg-muted" strokeWidth={1.75} />
                   <div className="min-w-0">
                     <h3 className="text-[15px] font-medium">{item.title}</h3>

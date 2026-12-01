@@ -62,7 +62,7 @@ export function JourneyPlayer({ stageNames, scenarios, scenariosIntro, storeTitl
     const panel = panelRef.current;
     if (source !== "click" || !panel || !window.matchMedia("(max-width: 1023px)").matches) return;
     const { top } = panel.getBoundingClientRect();
-    if (top < 0 || top > window.innerHeight - 120) panel.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    if (top < 0 || top > window.innerHeight * 0.5) panel.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
   };
   const goTo = (next: number) => {
     setInteracted(true);
@@ -114,7 +114,7 @@ export function JourneyPlayer({ stageNames, scenarios, scenariosIntro, storeTitl
           {scenariosIntro && <p className="max-w-[44ch] text-[15px] leading-relaxed text-fg-muted sm:text-base">{scenariosIntro}</p>}
           <ScenarioTabs scenarios={scenarios} active={active} progress={step / events.length} idBase={idBase} onSelect={selectScenario} />
           <div className="hidden lg:block">
-            <ScenarioOutcome scenario={scenario} />
+            <ScenarioOutcome scenario={scenario} finished={finished} />
           </div>
         </div>
 

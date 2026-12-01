@@ -20,7 +20,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <main className="flex-1">{children}</main>
       <Footer settings={settings} navigation={data?.navigation} />
       {settings?.contactInfo?.whatsappNumber && <WhatsAppButton number={settings.contactInfo.whatsappNumber} />}
-      <CookieBanner banner={settings?.cookieBanner} />
+      <CookieBanner banner={settings?.cookieBanner} avoidFloatingButton={Boolean(settings?.contactInfo?.whatsappNumber)} />
     </div>
   );
 }
