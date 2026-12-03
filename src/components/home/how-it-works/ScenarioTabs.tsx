@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import type { Scenario } from "@/types";
 
@@ -10,6 +10,7 @@ interface ScenarioTabsProps {
   /** Share of the active scenario already played (0–1). */
   progress: number;
   idBase: string;
+  reduceMotion: boolean;
   /** source tells apart pointer clicks from keyboard navigation. */
   onSelect: (index: number, source: "click" | "key") => void;
 }
@@ -23,8 +24,18 @@ const KEY_STEPS: Record<string, (i: number, n: number) => number> = {
   End: (_, n) => n - 1,
 };
 
-export function ScenarioTabs({ scenarios, active, progress, idBase, onSelect }: ScenarioTabsProps) {
+// Horizontal chips below lg, a vertical list with summaries beside the player on desktop.
+export function ScenarioTabs({ scenarios, active, progress, idBase, reduceMotion, onSelect }: ScenarioTabsProps) {
+  const list = useRef<HTMLDivElement>(null);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  // Keep the active chip visible when autoplay moves on; scrolls the chip row only, never the page.
+  useEffect(() => {
+    const row = list.current;
+    const tab = tabs.current[active];
+    if (!row || !tab || row.scrollWidth <= row.clientWidth) return;
+    row.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior: reduceMotion ? "auto" : "smooth" });
+  }, [active, reduceMotion]);
 
   const onKeyDown = (event: React.KeyboardEvent) => {
     const step = KEY_STEPS[event.key];
@@ -35,44 +46,57 @@ export function ScenarioTabs({ scenarios, active, progress, idBase, onSelect }: 
     tabs.current[next]?.focus();
   };
 
+  const summary = scenarios[active].summary;
+
   return (
-    <div role="tablist" aria-label="Sipariş senaryosu" onKeyDown={onKeyDown} className="grid gap-2 md:grid-cols-3 lg:grid-cols-1">
-      {scenarios.map((scenario, i) => {
-        const selected = i === active;
-        return (
-          <button
-            key={scenario._key}
-            ref={(node) => {
-              tabs.current[i] = node;
-            }}
-            type="button"
-            role="tab"
-            id={`${idBase}-tab-${i}`}
-            aria-selected={selected}
-            aria-controls={`${idBase}-panel`}
-            tabIndex={selected ? 0 : -1}
-            onClick={() => onSelect(i, "click")}
-            className={cn(
-              "flex flex-col rounded-xl border px-4 py-3.5 text-left transition-colors duration-200",
-              selected ? "border-line-strong bg-surface-2" : "border-line bg-transparent hover:border-line-strong hover:bg-surface-1"
-            )}
-          >
-            <span className="flex items-center justify-between gap-3">
-              <span className={cn("text-[15px] leading-snug font-medium", selected ? "text-fg" : "text-fg-muted")}>{scenario.title}</span>
-              <span className="flex-none font-mono text-xs text-fg-faint">{scenario.orderNo}</span>
-            </span>
-            {scenario.summary && (
-              <span className={cn("mt-1.5 text-sm leading-snug text-fg-muted", selected ? "block md:hidden lg:block" : "hidden lg:block")}>
-                {scenario.summary}
+    <div>
+      <div
+        ref={list}
+        role="tablist"
+        aria-label="Sipariş senaryosu"
+        onKeyDown={onKeyDown}
+        className="scrollbar-none relative flex gap-2 overflow-x-auto lg:grid lg:overflow-visible"
+      >
+        {scenarios.map((scenario, i) => {
+          const selected = i === active;
+          return (
+            <button
+              key={scenario._key}
+              ref={(node) => {
+                tabs.current[i] = node;
+              }}
+              type="button"
+              role="tab"
+              id={`${idBase}-tab-${i}`}
+              aria-selected={selected}
+              aria-controls={`${idBase}-panel`}
+              tabIndex={selected ? 0 : -1}
+              onClick={() => onSelect(i, "click")}
+              className={cn(
+                "flex flex-none flex-col rounded-full border px-3.5 py-2 text-left transition-colors duration-200 lg:rounded-xl lg:px-4 lg:py-3",
+                selected ? "border-line-strong bg-surface-2" : "border-line bg-transparent hover:border-line-strong hover:bg-surface-1"
+              )}
+            >
+              <span className="flex items-center justify-between gap-3">
+                <span
+                  className={cn(
+                    "text-sm leading-snug font-medium whitespace-nowrap lg:text-[15px] lg:whitespace-normal",
+                    selected ? "text-fg" : "text-fg-muted"
+                  )}
+                >
+                  {scenario.title}
+                </span>
+                <span className="hidden flex-none font-mono text-xs text-fg-faint lg:inline">{scenario.orderNo}</span>
               </span>
-            )}
-            <span aria-hidden className="flex-1" />
-            <span aria-hidden className={cn("mt-3 h-0.5 overflow-hidden rounded-full bg-surface-4", !selected && "invisible")}>
-              <span className="block h-full rounded-full bg-accent transition-[width] duration-500 ease-out" style={{ width: `${selected ? progress * 100 : 0}%` }} />
-            </span>
-          </button>
-        );
-      })}
+              {selected && scenario.summary && <span className="mt-1 hidden text-sm leading-snug text-fg-muted lg:block">{scenario.summary}</span>}
+              <span aria-hidden className={cn("mt-2.5 hidden h-0.5 overflow-hidden rounded-full bg-surface-4", selected && "lg:block")}>
+                <span className="block h-full rounded-full bg-accent transition-[width] duration-500 ease-out" style={{ width: `${selected ? progress * 100 : 0}%` }} />
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {summary && <p className="mt-2.5 text-sm leading-snug text-fg-muted lg:hidden">{summary}</p>}
     </div>
   );
 }

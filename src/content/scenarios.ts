@@ -62,29 +62,6 @@ export const scenarios: Scenario[] = [
   },
 ];
 
-// Demo content for the three stage cards' mini UIs (product imitation, not copy).
-export const stageDemos = {
-  call: {
-    order: "#10482 Ayşe K.",
-    duration: "00:42",
-    rows: [
-      { label: "Adres düzeltildi", tag: "Onaylandı", tone: "ok" },
-      { label: "Mükerrer kontrol", tag: "Temiz", tone: "neutral" },
-    ],
-  },
-  messages: [
-    { text: "Merhaba Ayşe Hanım, siparişiniz kargoya verildi. Takip no: 7341 0092 1188", time: "09:40" },
-    { text: "Kargonuz bugün dağıtımda.", time: "08:12" },
-  ],
-  branch: {
-    days: "2",
-    label: "gün şubede kaldı",
-    note: "Müşteriye ulaşıldı",
-    // Share of the ring that is filled (0–1).
-    progress: 0.66,
-  },
-} as const;
-
 // Field labels of the mocked Notrixa order view and store admin row.
 export const mockLabels = {
   order: "Sipariş",
@@ -93,11 +70,13 @@ export const mockLabels = {
   stage: "Aşama",
   inProgress: "İşlemde",
   history: "İşlem geçmişi",
+  upNext: "Sırada",
   store: "Mağaza paneli",
   payment: "Ödeme",
   cod: "Kapıda ödeme",
   tag: "Etiket",
   tags: "Notrixa etiketleri",
+  writtenByNotrixa: "Notrixa yazdı",
   note: "Sipariş notu",
   sample: "Örnek verilerle gösterilmektedir",
   result: "Sonuç",

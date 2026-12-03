@@ -9,10 +9,10 @@ import { ScenarioOutcome } from "./how-it-works/ScenarioOutcome";
 import { ScenarioTabs } from "./how-it-works/ScenarioTabs";
 import { StoreWriteBack } from "./how-it-works/StoreWriteBack";
 import { useJourney } from "./useJourney";
-import type { Scenario } from "@/types";
+import type { Scenario, TitleDescription } from "@/types";
 
 interface JourneyPlayerProps {
-  stageNames: string[];
+  stages: TitleDescription[];
   scenarios: Scenario[];
   scenariosIntro?: string;
   storeTitle?: string;
@@ -25,9 +25,9 @@ const STEP_MS = 1600;
 const NEXT_SCENARIO_MS = 4200;
 
 const controlClass =
-  "grid size-11 flex-none place-items-center rounded-[10px] border border-line bg-surface-2 text-fg-muted transition-colors hover:border-line-strong hover:bg-surface-3 hover:text-fg disabled:pointer-events-none disabled:opacity-35";
+  "grid size-10 flex-none place-items-center rounded-[10px] border border-line bg-surface-2 text-fg-muted transition-colors hover:border-line-strong hover:bg-surface-3 hover:text-fg disabled:pointer-events-none disabled:opacity-35 lg:size-9";
 
-export function JourneyPlayer({ stageNames, scenarios, scenariosIntro, storeTitle, storeText, storeTags = [] }: JourneyPlayerProps) {
+export function JourneyPlayer({ stages, scenarios, scenariosIntro, storeTitle, storeText, storeTags = [] }: JourneyPlayerProps) {
   const idBase = useId();
   const ref = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -58,11 +58,11 @@ export function JourneyPlayer({ stageNames, scenarios, scenariosIntro, storeTitl
     setActive(index);
     setStep(1);
     setPaused(false);
-    // On stacked layouts the panel sits below the tabs; bring it into view after a tap.
+    // On stacked layouts keep the whole panel on screen after a tap.
     const panel = panelRef.current;
     if (source !== "click" || !panel || !window.matchMedia("(max-width: 1023px)").matches) return;
-    const { top } = panel.getBoundingClientRect();
-    if (top < 0 || top > window.innerHeight * 0.5) panel.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    const { top, bottom } = panel.getBoundingClientRect();
+    if (top < 0 || bottom > window.innerHeight) panel.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
   };
   const goTo = (next: number) => {
     setInteracted(true);
@@ -108,30 +108,48 @@ export function JourneyPlayer({ stageNames, scenarios, scenariosIntro, storeTitl
         ref={ref}
         onPointerEnter={(event) => event.pointerType === "mouse" && setHovered(true)}
         onPointerLeave={() => setHovered(false)}
-        className="mt-[clamp(48px,6vw,80px)] grid gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-12"
+        className="grid gap-4 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-10"
       >
-        <div className="flex flex-col gap-5 lg:sticky lg:top-[calc(var(--header-h)+32px)] lg:self-start">
-          {scenariosIntro && <p className="max-w-[44ch] text-[15px] leading-relaxed text-fg-muted sm:text-base">{scenariosIntro}</p>}
-          <ScenarioTabs scenarios={scenarios} active={active} progress={step / events.length} idBase={idBase} onSelect={selectScenario} />
+        <div className="flex flex-col gap-3 lg:gap-4">
+          {scenariosIntro && <h3 className="text-base leading-snug font-semibold tracking-[-0.01em] text-fg">{scenariosIntro}</h3>}
+          <ScenarioTabs
+            scenarios={scenarios}
+            active={active}
+            progress={step / events.length}
+            idBase={idBase}
+            reduceMotion={!!reduceMotion}
+            onSelect={selectScenario}
+          />
           <div className="hidden lg:block">
             <ScenarioOutcome scenario={scenario} finished={finished} />
           </div>
         </div>
 
-        <div ref={panelRef}>
+        <div ref={panelRef} className="scroll-mt-[calc(var(--header-h)+12px)]">
           <OrderPanel
             scenario={scenario}
-            stageNames={stageNames}
+            stages={stages}
             step={step}
+            reduceMotion={!!reduceMotion}
             id={`${idBase}-panel`}
             labelledBy={`${idBase}-tab-${active}`}
             controls={controls}
           />
-          <p className="mt-3 font-mono text-xs text-fg-faint">{mockLabels.sample}</p>
+          <p className="mt-2 font-mono text-xs text-fg-faint">{mockLabels.sample}</p>
         </div>
       </div>
 
-      {storeTitle && <StoreWriteBack title={storeTitle} text={storeText} storeTags={storeTags} scenarios={scenarios} active={active} step={step} />}
+      {storeTitle && (
+        <StoreWriteBack
+          title={storeTitle}
+          text={storeText}
+          storeTags={storeTags}
+          scenarios={scenarios}
+          active={active}
+          step={step}
+          reduceMotion={!!reduceMotion}
+        />
+      )}
     </MotionConfig>
   );
 }

@@ -1,134 +1,63 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { StatusTag, type StatusTone } from "@/components/site/StatusTag";
+import { StatusTag } from "@/components/site/StatusTag";
 import { mockLabels } from "@/content/scenarios";
-import { cn } from "@/lib/utils";
-import type { Scenario, ScenarioEvent } from "@/types";
-
-const dotTones: Record<StatusTone, string> = {
-  ok: "bg-ok",
-  warn: "bg-warn",
-  bad: "bg-bad",
-  accent: "bg-accent",
-  neutral: "bg-fg-faint",
-};
-
-// Tags written back to the store get the accent tone so the sync step stands out.
-function eventTone(event: ScenarioEvent): StatusTone {
-  return event.tag?.startsWith("Notrixa:") ? "accent" : (event.tone ?? "neutral");
-}
+import { StageExplainer } from "./StageExplainer";
+import { Timeline } from "./Timeline";
+import type { Scenario, TitleDescription } from "@/types";
 
 interface OrderPanelProps {
   scenario: Scenario;
-  stageNames: string[];
+  stages: TitleDescription[];
   /** Number of events revealed so far. */
   step: number;
+  reduceMotion: boolean;
   id: string;
   labelledBy: string;
   /** Player controls rendered in the panel footer. */
   controls?: React.ReactNode;
 }
 
-export function OrderPanel({ scenario, stageNames, step, id, labelledBy, controls }: OrderPanelProps) {
+export function OrderPanel({ scenario, stages, step, reduceMotion, id, labelledBy, controls }: OrderPanelProps) {
   const events = scenario.events ?? [];
   const finished = step >= events.length;
   const currentStage = events[step - 1]?.stage ?? 1;
 
   return (
     <div role="tabpanel" id={id} aria-labelledby={labelledBy} className="overflow-hidden rounded-2xl border border-line bg-surface-1 shadow-window">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line px-4 py-3.5 sm:px-5">
-        <p className="font-mono text-sm">
+      {/* Mobile: order and status on the first line, facts below. Wider: one line. */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b border-line px-4 py-3 sm:px-5">
+        <p className="order-1 font-mono text-sm">
           <span className="text-fg-faint">{mockLabels.order}</span> <span className="font-medium text-fg">{scenario.orderNo}</span>
         </p>
-        {finished && scenario.result ? (
-          <StatusTag tone={scenario.resultTone ?? "neutral"} dot className="text-xs">
-            {scenario.result}
-          </StatusTag>
-        ) : (
-          <StatusTag tone="accent" dot className="text-xs">
-            {mockLabels.inProgress}
-          </StatusTag>
-        )}
+        <dl className="order-3 flex w-full min-w-0 flex-wrap gap-x-4 gap-y-1 font-mono text-xs sm:order-2 sm:w-auto">
+          <div className="flex gap-1.5">
+            <dt className="text-fg-faint">{mockLabels.total}</dt>
+            <dd className="text-fg-muted">{scenario.orderTotal}</dd>
+          </div>
+          <div className="flex min-w-0 gap-1.5">
+            <dt className="text-fg-faint">{mockLabels.carrier}</dt>
+            <dd className="truncate text-fg-muted">{scenario.carrier}</dd>
+          </div>
+        </dl>
+        <span className="order-2 ml-auto sm:order-3">
+          {finished && scenario.result ? (
+            <StatusTag tone={scenario.resultTone ?? "neutral"} dot className="text-xs">
+              {scenario.result}
+            </StatusTag>
+          ) : (
+            <StatusTag tone="accent" dot className="text-xs">
+              {mockLabels.inProgress}
+            </StatusTag>
+          )}
+        </span>
       </div>
 
-      <dl className="grid grid-cols-2 border-b border-line sm:grid-cols-3">
-        <div className="px-4 py-3 sm:px-5">
-          <dt className="text-xs text-fg-faint">{mockLabels.total}</dt>
-          <dd className="mt-1 font-mono text-[13px] text-fg">{scenario.orderTotal}</dd>
-        </div>
-        <div className="border-l border-line px-4 py-3 sm:px-5">
-          <dt className="text-xs text-fg-faint">{mockLabels.carrier}</dt>
-          <dd className="mt-1 font-mono text-[13px] break-words text-fg">{scenario.carrier}</dd>
-        </div>
-        <div className="col-span-2 border-t border-line px-4 py-3 sm:col-span-1 sm:border-t-0 sm:border-l sm:px-5">
-          <dt className="text-xs text-fg-faint">{mockLabels.stage}</dt>
-          <dd className="mt-1 text-[13px] text-fg">
-            <span className="font-mono text-fg-faint">{currentStage}</span> {stageNames[currentStage - 1]}
-          </dd>
-        </div>
-      </dl>
+      <StageExplainer key={scenario._key} stages={stages} current={currentStage} />
 
-      <ol className="grid grid-cols-3 gap-2 border-b border-line px-4 py-4 sm:gap-3 sm:px-5">
-        {stageNames.map((name, i) => {
-          const stage = i + 1;
-          const reached = stage <= currentStage;
-          return (
-            <li key={name} aria-current={stage === currentStage ? "step" : undefined}>
-              <span className="block h-1 overflow-hidden rounded-full bg-surface-4">
-                <span className={cn("block h-full rounded-full bg-accent transition-[width] duration-500", reached ? "w-full" : "w-0")} />
-              </span>
-              <span className={cn("mt-2 block text-xs leading-snug", stage === currentStage ? "text-fg" : reached ? "text-fg-muted" : "text-fg-faint")}>{name}</span>
-            </li>
-          );
-        })}
-      </ol>
+      <Timeline key={scenario._key} events={events} step={step} reduceMotion={reduceMotion} />
 
-      <div className="px-4 py-5 sm:px-5">
-        <p className="mb-4 text-xs text-fg-faint">{mockLabels.history}</p>
-        <ol key={scenario._key}>
-          {events.map((event, i) => {
-            const shown = i < step;
-            const tone = eventTone(event);
-            return (
-              <li key={event._key} className="relative grid grid-cols-[20px_minmax(0,1fr)] gap-x-3 pb-5 last:pb-0">
-                {i < events.length - 1 && <span aria-hidden className="absolute top-5 bottom-0 left-[9.5px] w-px bg-line-strong" />}
-                <span aria-hidden className="grid h-5 place-items-center">
-                  <span
-                    className={cn(
-                      "size-2.5 rounded-full ring-4 ring-surface-1 transition-colors duration-300",
-                      shown ? dotTones[tone] : "border border-line-strong bg-surface-1"
-                    )}
-                  />
-                </span>
-                {/* Upcoming steps stay in place, dimmed, so the panel height never jumps. */}
-                <motion.div
-                  key={shown ? "shown" : "upcoming"}
-                  initial={shown ? { opacity: 0, y: 6 } : false}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.35, ease: [0.2, 0.7, 0.2, 1] }}
-                  className={cn(
-                    "flex min-w-0 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4",
-                    !shown && "opacity-45"
-                  )}
-                >
-                  <div className="min-w-0">
-                    <p className="font-mono text-xs text-fg-faint">{shown ? event.time : "--:--"}</p>
-                    <p className={cn("mt-1 text-sm leading-snug", shown ? "text-fg" : "text-fg-muted")}>{event.text}</p>
-                  </div>
-                  {event.tag && (
-                    <StatusTag tone={shown ? tone : "neutral"} className="self-start text-xs sm:mt-0.5">
-                      {event.tag}
-                    </StatusTag>
-                  )}
-                </motion.div>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
-
-      {controls && <div className="border-t border-line px-4 py-3 sm:px-5">{controls}</div>}
+      {controls && <div className="border-t border-line px-4 py-2.5 sm:px-5">{controls}</div>}
     </div>
   );
 }
