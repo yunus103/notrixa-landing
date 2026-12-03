@@ -46,7 +46,7 @@ export function PanelSection({ data }: { data: PanelSectionData }) {
     <Section id="panel" className="pb-[clamp(48px,6vw,88px)]">
       <SectionHeader title={data.title} lead={data.intro} />
 
-      {items.length > 0 && <PanelTour items={items} label={data.title} workspace={panelChrome.workspace} />}
+      {items.length > 0 && <PanelTour items={items} label={data.title} workspace={panelChrome.workspace} period={panelChrome.period} />}
 
       {hasStrip && <MetricsStrip title={data.metricsTitle} metrics={metrics} footnote={data.metricsFootnote} sampleNote={data.sampleNote} />}
     </Section>

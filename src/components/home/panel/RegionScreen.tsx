@@ -4,7 +4,7 @@ import { formatNumber, formatPercent } from "./format";
 import { MockCard, ScreenHeader, tdClass, thClass } from "./parts";
 import type { ScreenProps } from "./screens";
 
-// Delivery-rate buckets (upper bounds) and how much accent each one mixes in.
+// Delivery-rate buckets (upper bounds) and how much signal yellow each one mixes in: a printed heatmap on the white sheet.
 const buckets = [
   { max: 88, mix: 14 },
   { max: 90, mix: 30 },
@@ -13,7 +13,7 @@ const buckets = [
   { max: Infinity, mix: 100 },
 ];
 const mixFor = (rate: number) => buckets.find((b) => rate < b.max)!.mix;
-const tileColor = (mix: number) => `color-mix(in oklab, var(--accent) ${mix}%, var(--surface-3))`;
+const tileColor = (mix: number) => `color-mix(in oklab, var(--signal) ${mix}%, var(--surface-3))`;
 
 // Table rows hidden below the two-column layout so the mobile mock stays short.
 const NARROW_ROWS = 4;
@@ -53,7 +53,7 @@ export function RegionScreen({ title, description }: ScreenProps) {
                   title={`${p.name} ${formatPercent(p.rate)}`}
                   className={cn(
                     "grid aspect-square place-items-center rounded-[2px] text-[9px] tabular-nums leading-none @2xl:rounded-sm @4xl:text-[10px]",
-                    mix >= 72 ? "text-on-accent" : "text-fg-muted"
+                    mix >= 72 ? "font-semibold text-ink" : "text-fg-muted"
                   )}
                   style={{ gridColumn: p.col, gridRow: p.row, background: tileColor(mix) }}
                 >
@@ -66,7 +66,7 @@ export function RegionScreen({ title, description }: ScreenProps) {
 
         <div className="min-w-0">
           <table className="w-full text-[12.5px]">
-            <thead className="border-b border-line">
+            <thead className="border-b-[1.5px] border-fg">
               <tr>
                 <th scope="col" className={thClass}>{m.columns.province}</th>
                 <th scope="col" className={cn(thClass, "text-right")}>{m.columns.orders}</th>
@@ -81,13 +81,13 @@ export function RegionScreen({ title, description }: ScreenProps) {
                   <tr key={row.plate} className={cn(i >= NARROW_ROWS && "hidden @3xl:table-row")}>
                     <td className={tdClass}>
                       <span className="flex items-center gap-2">
-                        <span aria-hidden className="size-2 rounded-[2px]" style={{ background: tileColor(mixFor(province.rate)) }} />
+                        <span aria-hidden className="size-2.5 rounded-[2px] ring-1 ring-line-strong ring-inset" style={{ background: tileColor(mixFor(province.rate)) }} />
                         <span className="text-fg">{province.name}</span>
                         <span className="text-[11px] text-fg-faint tabular-nums">{province.plate}</span>
                       </span>
                     </td>
-                    <td className={cn(tdClass, "text-right text-fg-muted tabular-nums")}>{formatNumber(row.orders)}</td>
-                    <td className={cn(tdClass, "text-right text-fg tabular-nums")}>{formatPercent(province.rate)}</td>
+                    <td className={cn(tdClass, "text-right font-mono text-fg-muted tabular-nums")}>{formatNumber(row.orders)}</td>
+                    <td className={cn(tdClass, "text-right font-mono font-semibold text-fg tabular-nums")}>{formatPercent(province.rate)}</td>
                   </tr>
                 );
               })}

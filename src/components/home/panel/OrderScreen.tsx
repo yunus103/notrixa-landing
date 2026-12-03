@@ -16,8 +16,8 @@ export function OrderScreen({ title, description }: ScreenProps) {
       <ScreenHeader title={title} description={description} />
       <div className="grid gap-x-8 gap-y-6 @2xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.3fr)]">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2 border-b border-line pb-2.5">
-            <span className="mr-auto font-mono text-[15px] font-medium text-fg">{m.orderNo}</span>
+          <div className="flex flex-wrap items-center gap-2 border-b-[1.5px] border-fg pb-2">
+            <span className="mr-auto font-mono text-[16px] font-semibold text-fg">{m.orderNo}</span>
             <StatusTag tone={m.status.tone} dot>
               {m.status.label}
             </StatusTag>
@@ -52,7 +52,7 @@ export function OrderScreen({ title, description }: ScreenProps) {
           </div>
           <div className="flex items-center justify-between gap-3 border-t border-line py-3">
             <span className="text-[12px] text-fg-muted">{m.totalLabel}</span>
-            <span className="font-mono text-[15px] font-medium text-fg tabular-nums">{m.total}</span>
+            <span className="font-mono text-[16px] font-semibold text-fg tabular-nums">{m.total}</span>
           </div>
           <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
             <StatusTag tone={m.risk.tone}>{m.risk.label}</StatusTag>
@@ -84,8 +84,8 @@ export function OrderScreen({ title, description }: ScreenProps) {
                   <span
                     aria-hidden
                     className={cn(
-                      "relative grid size-[26px] place-items-center rounded-full border",
-                      last ? "border-fg-muted bg-surface-3 text-fg" : "border-line-strong bg-surface-2 text-fg-muted"
+                      "relative grid size-[26px] place-items-center rounded-[4px] border-[1.5px]",
+                      last ? "border-ink bg-ink text-signal" : "border-line-strong bg-surface-2 text-fg-muted"
                     )}
                   >
                     <Icon className="size-3" strokeWidth={2} />
