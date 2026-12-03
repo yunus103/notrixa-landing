@@ -9,9 +9,7 @@ export function ScreenHeader({ title, description }: { title: string; descriptio
         <p className="text-[15px] font-semibold tracking-[-0.01em] text-fg @3xl:text-[17px]">{title}</p>
         {description && <p className="mt-1 max-w-[62ch] text-[12.5px] leading-normal text-fg-muted @3xl:text-[13px]">{description}</p>}
       </div>
-      <span className="hidden shrink-0 rounded-[7px] border border-line bg-surface-2 px-2.5 py-1 font-mono text-[11px] text-fg-muted @xl:inline-block">
-        {panelChrome.period}
-      </span>
+      <span className="hidden shrink-0 rounded-sm border border-line px-2 py-1 text-[11.5px] text-fg-muted @xl:inline-block">{panelChrome.period}</span>
     </div>
   );
 }
@@ -24,14 +22,18 @@ interface MockCardProps {
   bodyClassName?: string;
 }
 
+/**
+ * A titled block inside the panel window. Flat on purpose: the window is the only box,
+ * blocks are separated by a hairline under their title instead of nested cards.
+ */
 export function MockCard({ title, meta, children, className, bodyClassName }: MockCardProps) {
   return (
-    <div className={cn("min-w-0 overflow-hidden rounded-xl border border-line bg-surface-2", className)}>
-      <div className="flex items-center justify-between gap-3 border-b border-line px-3.5 py-2.5 text-[12.5px] @3xl:px-4">
+    <div className={cn("min-w-0", className)}>
+      <div className="flex items-center justify-between gap-3 border-b border-line pb-2.5 text-[12.5px]">
         <span className="truncate font-medium text-fg">{title}</span>
-        {meta && <span className="shrink-0 font-mono text-[11px] text-fg-faint">{meta}</span>}
+        {meta && <span className="shrink-0 text-[11px] text-fg-faint">{meta}</span>}
       </div>
-      <div className={cn("p-3.5 @3xl:p-4", bodyClassName)}>{children}</div>
+      <div className={cn("pt-3.5", bodyClassName)}>{children}</div>
     </div>
   );
 }
@@ -53,7 +55,8 @@ export function Meter({ value, tone = "accent", className }: { value: number; to
   );
 }
 
-export const thClass = "px-3 py-2 text-left text-[11px] font-medium whitespace-nowrap text-fg-faint";
-export const tdClass = "px-3 py-2.5 align-middle whitespace-nowrap";
+// Flat tables: first/last cells sit flush with the block edges.
+export const thClass = "px-3 py-2 text-left text-[11px] font-medium whitespace-nowrap text-fg-faint first:pl-0 last:pr-0";
+export const tdClass = "px-3 py-2.5 align-middle whitespace-nowrap first:pl-0 last:pr-0";
 
 export const toneDot = { ok: "bg-ok", warn: "bg-warn", bad: "bg-bad", accent: "bg-accent", neutral: "bg-fg-faint" };

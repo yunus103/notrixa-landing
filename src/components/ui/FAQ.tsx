@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Plus } from "lucide-react";
 import { JsonLd, faqPageJsonLd } from "@/components/seo/JsonLd";
+import { buttonStyles } from "@/components/site/ButtonLink";
 import { cn } from "@/lib/utils";
 
 type FAQItem = {
@@ -72,12 +73,12 @@ export function FAQ({ items, className, showAllLabel, initialCount = 6 }: FAQPro
             aria-expanded={open}
             aria-controls={panelId}
             onClick={() => setActiveIndex(open ? null : index)}
-            className="group flex min-h-16 w-full cursor-pointer items-center justify-between gap-6 rounded-lg py-5 text-left focus-visible:outline-offset-2"
+            className="group flex min-h-16 w-full cursor-pointer items-center justify-between gap-6 rounded-md py-5 text-left focus-visible:outline-offset-2"
           >
             <span
               className={cn(
-                "text-[16px] leading-snug font-medium tracking-[-0.01em] transition-colors sm:text-[18px]",
-                open ? "text-fg" : "text-fg/85 group-hover:text-fg"
+                "text-[16px] leading-snug font-medium tracking-[-0.01em] transition-colors sm:text-[17px]",
+                open ? "text-fg" : "text-fg-muted group-hover:text-fg"
               )}
             >
               {item.question}
@@ -85,13 +86,11 @@ export function FAQ({ items, className, showAllLabel, initialCount = 6 }: FAQPro
             <span
               aria-hidden
               className={cn(
-                "grid size-8 shrink-0 place-items-center rounded-full border transition-[background-color,border-color,color,transform] duration-300",
-                open
-                  ? "rotate-45 border-accent/50 bg-accent-soft text-[#9db6ff]"
-                  : "border-line-strong text-fg-muted group-hover:border-white/25 group-hover:bg-white/[0.04] group-hover:text-fg"
+                "grid size-7 shrink-0 place-items-center rounded-sm border border-line-strong transition-[background-color,color,transform] duration-300",
+                open ? "rotate-45 bg-surface-3 text-fg" : "text-fg-muted group-hover:bg-surface-3 group-hover:text-fg"
               )}
             >
-              <Plus className="size-4" strokeWidth={2} />
+              <Plus className="size-3.5" strokeWidth={2} />
             </span>
           </button>
         </h3>
@@ -136,10 +135,10 @@ export function FAQ({ items, className, showAllLabel, initialCount = 6 }: FAQPro
             aria-expanded={false}
             aria-controls={`${baseId}-more`}
             onClick={() => setExpanded(true)}
-            className="mt-5 inline-flex h-11 cursor-pointer items-center gap-2.5 rounded-full border border-line-strong px-5 text-[15px] font-medium text-fg transition-colors hover:border-white/25 hover:bg-white/[0.04]"
+            className={cn(buttonStyles({ variant: "secondary" }), "mt-5 cursor-pointer")}
           >
             {showAllLabel}
-            <span className="font-mono text-[12px] text-fg-faint">+{folded.length}</span>
+            <span className="text-[13px] text-fg-faint tabular-nums">+{folded.length}</span>
           </button>
         )}
       </div>

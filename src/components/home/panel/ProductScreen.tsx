@@ -13,8 +13,8 @@ export function ProductScreen({ title, description }: ScreenProps) {
   return (
     <div className="flex flex-col gap-4">
       <ScreenHeader title={title} description={description} />
-      <div className="grid gap-3 @4xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <div className="min-w-0 overflow-hidden rounded-xl border border-line bg-surface-2">
+      <div className="grid gap-x-8 gap-y-6 @4xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className="min-w-0">
           <table className="w-full text-[12.5px]">
             <thead className="border-b border-line">
               <tr>
@@ -33,7 +33,7 @@ export function ProductScreen({ title, description }: ScreenProps) {
                       <span className="block truncate font-medium text-fg">{p.name}</span>
                       <span className="block truncate text-[11.5px] text-fg-faint">{p.variant}</span>
                     </td>
-                    <td className={cn(tdClass, "hidden text-right font-mono text-fg-muted @xl:table-cell")}>{formatNumber(p.sold)}</td>
+                    <td className={cn(tdClass, "hidden text-right text-fg-muted tabular-nums @xl:table-cell")}>{formatNumber(p.sold)}</td>
                     <td className={cn(tdClass, "w-full min-w-[110px]")}>
                       <span className="flex items-center gap-2.5">
                         <span aria-hidden className="relative block h-1.5 flex-1 rounded-full bg-surface-4">
@@ -43,10 +43,10 @@ export function ProductScreen({ title, description }: ScreenProps) {
                           />
                           <span className="absolute -top-1 -bottom-1 w-px bg-fg-muted" style={{ left: avgLeft }} />
                         </span>
-                        <span className={cn("w-[46px] text-right font-mono", highReturns ? "text-warn" : "text-fg")}>{formatPercent(p.returns)}</span>
+                        <span className={cn("w-[46px] text-right tabular-nums", highReturns ? "text-warn" : "text-fg")}>{formatPercent(p.returns)}</span>
                       </span>
                     </td>
-                    <td className={cn(tdClass, "hidden text-right font-mono @md:table-cell", p.fake >= m.fakeWarn ? "text-bad" : "text-fg-muted")}>
+                    <td className={cn(tdClass, "hidden text-right tabular-nums @md:table-cell", p.fake >= m.fakeWarn ? "text-bad" : "text-fg-muted")}>
                       {formatPercent(p.fake)}
                     </td>
                   </tr>
@@ -54,16 +54,16 @@ export function ProductScreen({ title, description }: ScreenProps) {
               })}
             </tbody>
           </table>
-          <p className="flex items-center gap-2 border-t border-line px-3 py-2 text-[11px] text-fg-faint">
+          <p className="flex items-center gap-2 border-t border-line py-2 text-[11px] text-fg-faint">
             <span aria-hidden className="h-3 w-px bg-fg-muted" />
-            {m.averageLabel} <span className="font-mono text-fg-muted">{formatPercent(m.averageReturns)}</span>
+            {m.averageLabel} <span className="text-fg-muted tabular-nums">{formatPercent(m.averageReturns)}</span>
           </p>
         </div>
 
-        <MockCard title={m.watchTitle} className="hidden @4xl:block" bodyClassName="p-0 @3xl:p-0">
+        <MockCard title={m.watchTitle} className="hidden @4xl:block" bodyClassName="pt-0">
           <ul className="divide-y divide-line">
             {m.watch.map((w) => (
-              <li key={w.title} className="flex gap-2.5 px-4 py-3.5">
+              <li key={w.title} className="flex gap-2.5 py-3.5">
                 <span aria-hidden className={cn("mt-[5px] size-1.5 shrink-0 rounded-full", toneDot[w.tone])} />
                 <span className="min-w-0">
                   <span className="block text-[12.5px] font-medium text-fg">{w.title}</span>

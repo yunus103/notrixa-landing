@@ -24,7 +24,7 @@ export function BlogSection({ title, subtitle, allPostsButton, posts = [] }: Blo
   return (
     <Section id="blog" background="raised">
       <SectionHeader title={keepHyphenatedWords(title)} lead={subtitle}>
-        {allPostsButton && <ButtonLink button={allPostsButton} variant="secondary" size="sm" arrow className="self-start" />}
+        {allPostsButton && <ButtonLink button={allPostsButton} variant="secondary" size="sm" className="self-start" />}
       </SectionHeader>
 
       {/* Tablet shows two cards side by side; a lone third card would leave an empty half row. */}

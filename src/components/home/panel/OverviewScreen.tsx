@@ -12,7 +12,7 @@ export function OverviewScreen({ title, description }: ScreenProps) {
   return (
     <div className="flex flex-col gap-4">
       <ScreenHeader title={title} description={description} />
-      <div className="grid gap-3 @2xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+      <div className="grid gap-x-8 gap-y-6 @2xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
         <MockCard title={m.funnelTitle} className="flex flex-col" bodyClassName="flex flex-1 flex-col">
           <ol className="flex flex-col gap-4 @3xl:gap-5">
             {m.funnel.map((step, i) => {
@@ -22,14 +22,14 @@ export function OverviewScreen({ title, description }: ScreenProps) {
                 <li key={step.label}>
                   <div className="flex items-baseline justify-between gap-3 text-[12.5px]">
                     <span className="text-fg-muted">{step.label}</span>
-                    <span className="font-mono text-fg">
+                    <span className="text-fg tabular-nums">
                       {formatNumber(step.value)}
                       {i > 0 && <span className="ml-2 text-[11px] text-fg-faint">{formatPercent(share)}</span>}
                     </span>
                   </div>
-                  <span aria-hidden className="mt-1.5 block h-2.5 rounded-[4px] bg-surface-4 @3xl:h-3">
+                  <span aria-hidden className="mt-1.5 block h-2.5 rounded-sm bg-surface-4 @3xl:h-3">
                     <span
-                      className={cn("block h-full rounded-[4px]", last ? "bg-ok" : "bg-accent")}
+                      className={cn("block h-full rounded-sm", last ? "bg-ok" : "bg-accent")}
                       style={{ width: `${share}%`, opacity: last ? 1 : 1 - i * 0.16 }}
                     />
                   </span>
@@ -39,9 +39,9 @@ export function OverviewScreen({ title, description }: ScreenProps) {
           </ol>
         </MockCard>
 
-        <div className="grid min-w-0 content-start gap-3">
+        <div className="grid min-w-0 content-start gap-6">
           <MockCard title={m.filteredTitle}>
-            <p className="font-mono text-[26px] leading-none font-medium tracking-[-0.03em] text-fg @3xl:text-[30px]">{formatNumber(filteredTotal)}</p>
+            <p className="text-[26px] leading-none font-medium tracking-[-0.022em] text-fg tabular-nums @3xl:text-[30px]">{formatNumber(filteredTotal)}</p>
             <span aria-hidden className="mt-3 flex h-2 gap-0.5 overflow-hidden rounded-full">
               {m.filtered.map((f) => (
                 <span key={f.label} className={toneDot[f.tone]} style={{ flexGrow: f.value }} />
@@ -50,19 +50,19 @@ export function OverviewScreen({ title, description }: ScreenProps) {
             <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[12px]">
               {m.filtered.map((f) => (
                 <li key={f.label} className="flex items-center gap-1.5 text-fg-muted">
-                  <span aria-hidden className={cn("size-2 rounded-[3px]", toneDot[f.tone])} />
+                  <span aria-hidden className={cn("size-2 rounded-[2px]", toneDot[f.tone])} />
                   {f.label}
-                  <span className="font-mono text-fg">{formatNumber(f.value)}</span>
+                  <span className="text-fg tabular-nums">{formatNumber(f.value)}</span>
                 </li>
               ))}
             </ul>
             <p className="mt-3 text-[11.5px] leading-normal text-fg-faint">{m.filteredNote}</p>
           </MockCard>
 
-          <MockCard title={m.suggestionsTitle} className="hidden @xl:block" bodyClassName="p-0 @3xl:p-0">
+          <MockCard title={m.suggestionsTitle} className="hidden @xl:block" bodyClassName="pt-0">
             <ul className="divide-y divide-line">
               {m.suggestions.map((s) => (
-                <li key={s.text} className="flex gap-2.5 px-3.5 py-2.5 text-[12px] leading-normal text-fg-muted @3xl:px-4">
+                <li key={s.text} className="flex gap-2.5 py-2.5 text-[12px] leading-normal text-fg-muted">
                   <span aria-hidden className={cn("mt-[5px] size-1.5 shrink-0 rounded-full", toneDot[s.tone])} />
                   {s.text}
                 </li>

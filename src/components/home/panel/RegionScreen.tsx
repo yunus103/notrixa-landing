@@ -24,7 +24,7 @@ export function RegionScreen({ title, description }: ScreenProps) {
   return (
     <div className="flex flex-col gap-4">
       <ScreenHeader title={title} description={description} />
-      <div className="grid gap-3 @3xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+      <div className="grid gap-x-8 gap-y-6 @3xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <MockCard
           title={m.metricLabel}
           meta={
@@ -52,8 +52,8 @@ export function RegionScreen({ title, description }: ScreenProps) {
                   key={p.plate}
                   title={`${p.name} ${formatPercent(p.rate)}`}
                   className={cn(
-                    "grid aspect-square place-items-center rounded-[3px] font-mono text-[9px] leading-none @2xl:rounded-[5px] @4xl:text-[10px]",
-                    mix >= 72 ? "text-white" : "text-fg-muted"
+                    "grid aspect-square place-items-center rounded-[2px] text-[9px] tabular-nums leading-none @2xl:rounded-sm @4xl:text-[10px]",
+                    mix >= 72 ? "text-on-accent" : "text-fg-muted"
                   )}
                   style={{ gridColumn: p.col, gridRow: p.row, background: tileColor(mix) }}
                 >
@@ -64,7 +64,7 @@ export function RegionScreen({ title, description }: ScreenProps) {
           </div>
         </MockCard>
 
-        <div className="min-w-0 overflow-hidden rounded-xl border border-line bg-surface-2">
+        <div className="min-w-0">
           <table className="w-full text-[12.5px]">
             <thead className="border-b border-line">
               <tr>
@@ -83,11 +83,11 @@ export function RegionScreen({ title, description }: ScreenProps) {
                       <span className="flex items-center gap-2">
                         <span aria-hidden className="size-2 rounded-[2px]" style={{ background: tileColor(mixFor(province.rate)) }} />
                         <span className="text-fg">{province.name}</span>
-                        <span className="font-mono text-[11px] text-fg-faint">{province.plate}</span>
+                        <span className="text-[11px] text-fg-faint tabular-nums">{province.plate}</span>
                       </span>
                     </td>
-                    <td className={cn(tdClass, "text-right font-mono text-fg-muted")}>{formatNumber(row.orders)}</td>
-                    <td className={cn(tdClass, "text-right font-mono text-fg")}>{formatPercent(province.rate)}</td>
+                    <td className={cn(tdClass, "text-right text-fg-muted tabular-nums")}>{formatNumber(row.orders)}</td>
+                    <td className={cn(tdClass, "text-right text-fg tabular-nums")}>{formatPercent(province.rate)}</td>
                   </tr>
                 );
               })}

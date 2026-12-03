@@ -14,16 +14,16 @@ export function OrderScreen({ title, description }: ScreenProps) {
   return (
     <div className="flex flex-col gap-4">
       <ScreenHeader title={title} description={description} />
-      <div className="grid gap-3 @2xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.3fr)]">
-        <div className="min-w-0 overflow-hidden rounded-xl border border-line bg-surface-2">
-          <div className="flex flex-wrap items-center gap-2 border-b border-line px-3.5 py-3 @3xl:px-4">
+      <div className="grid gap-x-8 gap-y-6 @2xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.3fr)]">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2 border-b border-line pb-2.5">
             <span className="mr-auto font-mono text-[15px] font-medium text-fg">{m.orderNo}</span>
             <StatusTag tone={m.status.tone} dot>
               {m.status.label}
             </StatusTag>
             <StatusTag>{m.stage}</StatusTag>
           </div>
-          <dl className="grid gap-2.5 px-3.5 py-3 text-[12.5px] @3xl:px-4">
+          <dl className="grid gap-2.5 py-3 text-[12.5px]">
             {m.customer.map((row, i) => (
               <div key={row.label} className={cn("flex justify-between gap-3", i === 1 && "hidden @xl:flex")}>
                 <dt className="text-fg-faint">{row.label}</dt>
@@ -37,7 +37,7 @@ export function OrderScreen({ title, description }: ScreenProps) {
               </dd>
             </div>
           </dl>
-          <div className="hidden border-t border-line px-3.5 py-3 @xl:block @3xl:px-4">
+          <div className="hidden border-t border-line py-3 @xl:block">
             <p className="text-[11px] text-fg-faint">{m.itemsTitle}</p>
             <ul className="mt-2 grid gap-1.5 text-[12.5px]">
               {m.items.map((item) => (
@@ -45,18 +45,20 @@ export function OrderScreen({ title, description }: ScreenProps) {
                   <span className="truncate text-fg">
                     {item.name} <span className="text-fg-faint">{item.variant}</span>
                   </span>
-                  <span className="font-mono text-fg-muted">{item.price}</span>
+                  <span className="font-mono text-fg-muted tabular-nums">{item.price}</span>
                 </li>
               ))}
             </ul>
           </div>
-          <div className="flex items-center justify-between gap-3 border-t border-line bg-surface-3/50 px-3.5 py-3 @3xl:px-4">
+          <div className="flex items-center justify-between gap-3 border-t border-line py-3">
             <span className="text-[12px] text-fg-muted">{m.totalLabel}</span>
-            <span className="font-mono text-[15px] font-medium text-fg">{m.total}</span>
+            <span className="font-mono text-[15px] font-medium text-fg tabular-nums">{m.total}</span>
           </div>
-          <div className="flex flex-wrap items-center gap-2 border-t border-line px-3.5 py-3 @3xl:px-4">
+          <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
             <StatusTag tone={m.risk.tone}>{m.risk.label}</StatusTag>
-            <StatusTag tone="accent">{m.storeTag}</StatusTag>
+            <StatusTag tone="ok" stamp>
+              {m.storeTag}
+            </StatusTag>
           </div>
         </div>
 
@@ -65,7 +67,7 @@ export function OrderScreen({ title, description }: ScreenProps) {
           meta={
             <span className="hidden gap-1 @xl:flex">
               {m.filters.map((f, i) => (
-                <span key={f} className={cn("rounded-[6px] px-2 py-0.5", i === 0 ? "bg-surface-4 text-fg" : "text-fg-faint")}>
+                <span key={f} className={cn("rounded-sm px-2 py-0.5", i === 0 ? "bg-surface-4 text-fg" : "text-fg-faint")}>
                   {f}
                 </span>
               ))}
@@ -83,7 +85,7 @@ export function OrderScreen({ title, description }: ScreenProps) {
                     aria-hidden
                     className={cn(
                       "relative grid size-[26px] place-items-center rounded-full border",
-                      last ? "border-accent/50 bg-accent-soft text-[#7fa2ff]" : "border-line-strong bg-surface-3 text-fg-muted"
+                      last ? "border-fg-muted bg-surface-3 text-fg" : "border-line-strong bg-surface-2 text-fg-muted"
                     )}
                   >
                     <Icon className="size-3" strokeWidth={2} />
@@ -91,7 +93,7 @@ export function OrderScreen({ title, description }: ScreenProps) {
                   <div className="min-w-0 pt-0.5">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span className="text-[12.5px] leading-snug text-fg">{event.text}</span>
-                      <StatusTag tone={event.tone} className="hidden @md:inline-flex">
+                      <StatusTag tone={event.tone} stamp={"stamp" in event} className="hidden @md:inline-flex">
                         {event.tag}
                       </StatusTag>
                     </div>

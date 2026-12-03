@@ -4,7 +4,7 @@ import { formatDecimal, formatNumber, formatPercent } from "./format";
 import { Meter, MockCard, ScreenHeader, tdClass, thClass } from "./parts";
 import type { ScreenProps } from "./screens";
 
-const lineColors = ["var(--accent)", "var(--ok)", "var(--warn)"];
+const lineColors = ["var(--accent)", "var(--ok)", "var(--fg-muted)"];
 const Y_MIN = 84;
 const Y_MAX = 96;
 const yTicks = [86, 90, 94];
@@ -17,8 +17,8 @@ export function CarrierScreen({ title, description }: ScreenProps) {
     <div className="flex flex-col gap-4">
       <ScreenHeader title={title} description={description} />
       {/* flex-1 + h-full table: the screen stretches to the tour's shared height instead of leaving a blank band. */}
-      <div className="grid flex-1 gap-3 @4xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <div className="min-w-0 overflow-hidden rounded-xl border border-line bg-surface-2">
+      <div className="grid flex-1 gap-x-8 gap-y-6 @4xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <div className="min-w-0">
           <table className="h-full w-full text-[12.5px]">
             <thead className="border-b border-line">
               <tr>
@@ -36,19 +36,19 @@ export function CarrierScreen({ title, description }: ScreenProps) {
                 return (
                   <tr key={c.name}>
                     <td className={cn(tdClass, "font-medium text-fg")}>{c.name}</td>
-                    <td className={cn(tdClass, "hidden text-right font-mono text-fg-muted @xl:table-cell")}>{formatNumber(c.shipped)}</td>
+                    <td className={cn(tdClass, "hidden text-right text-fg-muted tabular-nums @xl:table-cell")}>{formatNumber(c.shipped)}</td>
                     <td className={cn(tdClass, "w-full min-w-[110px]")}>
                       <span className="flex items-center gap-2.5">
                         {/* Scale from 80% so the differences between carriers are visible. */}
                         <Meter value={((c.delivery - 80) / 20) * 100} tone={c.delivery === best ? "ok" : "accent"} className="flex-1" />
-                        <span className="w-[46px] text-right font-mono text-fg">{formatPercent(c.delivery)}</span>
+                        <span className="w-[46px] text-right text-fg tabular-nums">{formatPercent(c.delivery)}</span>
                       </span>
                     </td>
-                    <td className={cn(tdClass, "text-right font-mono", returns >= 10 ? "text-warn" : "text-fg-muted")}>{formatPercent(returns)}</td>
-                    <td className={cn(tdClass, "hidden text-right font-mono text-fg-muted @2xl:table-cell")}>
+                    <td className={cn(tdClass, "text-right tabular-nums", returns >= 10 ? "text-warn" : "text-fg-muted")}>{formatPercent(returns)}</td>
+                    <td className={cn(tdClass, "hidden text-right text-fg-muted tabular-nums @2xl:table-cell")}>
                       {formatDecimal(c.days)} <span className="text-fg-faint">{m.daysSuffix}</span>
                     </td>
-                    <td className={cn(tdClass, "hidden text-right font-mono @3xl:table-cell", c.branch >= 10 ? "text-warn" : "text-fg-muted")}>{c.branch}</td>
+                    <td className={cn(tdClass, "hidden text-right tabular-nums @3xl:table-cell", c.branch >= 10 ? "text-warn" : "text-fg-muted")}>{c.branch}</td>
                   </tr>
                 );
               })}
@@ -60,7 +60,7 @@ export function CarrierScreen({ title, description }: ScreenProps) {
           <div className="relative ml-8 min-h-[150px] flex-1">
             {yTicks.map((t) => (
               <span key={t} aria-hidden className="absolute inset-x-0 border-t border-dashed border-line" style={{ top: `${toY(t)}%` }}>
-                <span className="absolute -top-2 -left-8 font-mono text-[10px] text-fg-faint">%{t}</span>
+                <span className="absolute -top-2 -left-8 text-[10px] text-fg-faint tabular-nums">%{t}</span>
               </span>
             ))}
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" aria-hidden>
@@ -81,12 +81,12 @@ export function CarrierScreen({ title, description }: ScreenProps) {
               <span
                 key={line.carrier}
                 aria-hidden
-                className="absolute size-2 -translate-1/2 rounded-full ring-2 ring-surface-2"
+                className="absolute size-2 -translate-1/2 rounded-full ring-2 ring-surface-1"
                 style={{ left: "100%", top: `${toY(line.values[line.values.length - 1])}%`, background: lineColors[i] }}
               />
             ))}
           </div>
-          <div className="mt-2 ml-8 flex justify-between font-mono text-[10px] text-fg-faint">
+          <div className="mt-2 ml-8 flex justify-between text-[10px] text-fg-faint">
             <span>{m.trendWeeks[0]}</span>
             <span>{m.trendWeeks[m.trendWeeks.length - 1]}</span>
           </div>

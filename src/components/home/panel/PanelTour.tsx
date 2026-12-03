@@ -6,7 +6,6 @@ import { cn } from "@/lib/utils";
 export interface TourItem {
   key: string;
   title: string;
-  path: string;
   icon: ReactNode;
   content: ReactNode;
 }
@@ -14,7 +13,6 @@ export interface TourItem {
 interface PanelTourProps {
   items: TourItem[];
   label: string;
-  host: string;
   workspace: string;
 }
 
@@ -30,7 +28,7 @@ const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-accent f
  * the tallest screen and switching never shifts the layout. Screens fill that
  * height (h-full) so shorter ones stretch instead of leaving empty space.
  */
-export function PanelTour({ items, label, host, workspace }: PanelTourProps) {
+export function PanelTour({ items, label, workspace }: PanelTourProps) {
   const baseId = useId();
   const [active, setActive] = useState(0);
   const tabRefs = useRef<Record<TabSet, (HTMLButtonElement | null)[]>>({ chips: [], side: [] });
@@ -84,15 +82,14 @@ export function PanelTour({ items, label, host, workspace }: PanelTourProps) {
             "flex shrink-0 items-center whitespace-nowrap transition-colors duration-200",
             focusRing,
             set === "chips"
-              ? "h-11 snap-start gap-2 rounded-full border px-4 text-sm"
-              : "relative h-10 w-full gap-2.5 rounded-lg px-3 text-left text-[13.5px]",
+              ? "h-10 snap-start gap-2 rounded-md border px-3.5 text-sm"
+              : "h-9 w-full gap-2.5 rounded-md px-2.5 text-left text-[13.5px]",
             set === "chips" &&
-              (selected ? "border-line-strong bg-surface-3 text-fg" : "border-line bg-surface-1 text-fg-muted hover:border-line-strong hover:text-fg"),
-            set === "side" && (selected ? "bg-surface-3 text-fg" : "text-fg-muted hover:bg-white/[0.04] hover:text-fg")
+              (selected ? "border-line-strong bg-surface-3 text-fg" : "border-line text-fg-muted hover:border-line-strong hover:text-fg"),
+            set === "side" && (selected ? "bg-surface-3 text-fg" : "text-fg-muted hover:bg-surface-2 hover:text-fg")
           )}
         >
-          {set === "side" && selected && <span aria-hidden className="absolute top-2 bottom-2 -left-3 w-0.5 rounded-full bg-accent" />}
-          <span aria-hidden className={cn("[&>svg]:size-4", selected ? "text-[#7fa2ff]" : "text-fg-faint")}>
+          <span aria-hidden className={cn("[&>svg]:size-4", selected ? "text-fg" : "text-fg-faint")}>
             {item.icon}
           </span>
           {item.title}
@@ -116,29 +113,16 @@ export function PanelTour({ items, label, host, workspace }: PanelTourProps) {
         <span aria-hidden className="pointer-events-none absolute inset-y-0 -right-5 w-12 bg-linear-to-l from-bg to-transparent sm:-right-8" />
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-line bg-surface-1 shadow-window">
-        <div className="flex h-10 items-center gap-2 border-b border-line bg-surface-2 px-3.5">
-          <span aria-hidden className="flex gap-2">
-            <i className="size-2.5 rounded-full bg-surface-4" />
-            <i className="size-2.5 rounded-full bg-surface-4" />
-            <i className="size-2.5 rounded-full bg-surface-4" />
-          </span>
-          <span className="mx-auto max-w-[70%] truncate rounded-[7px] bg-surface-3 px-3.5 py-1 font-mono text-[11.5px] text-fg-faint sm:text-xs">
-            {host}
-            <span className="text-fg-muted">{items[active]?.path}</span>
-          </span>
-          <span aria-hidden className="w-[46px]" />
-        </div>
-
-        <div className="lg:grid lg:grid-cols-[216px_minmax(0,1fr)]">
-          <aside className="hidden flex-col gap-1 border-r border-line p-3 lg:flex">
-            <div className="mb-3 flex items-center gap-2.5 rounded-lg border border-line bg-surface-2 px-2.5 py-2">
-              <span aria-hidden className="grid size-6 place-items-center rounded-md bg-accent-soft font-mono text-[11px] font-medium text-[#7fa2ff]">
+      <div className="overflow-hidden rounded-lg border border-line bg-surface-1 shadow-window">
+        <div className="lg:grid lg:grid-cols-[208px_minmax(0,1fr)]">
+          <aside className="hidden flex-col border-r border-line lg:flex">
+            <div className="flex items-center gap-2.5 border-b border-line px-4 py-3">
+              <span aria-hidden className="grid size-6 place-items-center rounded-sm bg-surface-3 text-[11px] font-medium text-fg">
                 {workspace.charAt(0)}
               </span>
               <span className="truncate text-[13px] text-fg">{workspace}</span>
             </div>
-            <div role="tablist" aria-label={label} aria-orientation="vertical" onKeyDown={onKeyDown("side")} className="flex flex-col gap-0.5 pl-3">
+            <div role="tablist" aria-label={label} aria-orientation="vertical" onKeyDown={onKeyDown("side")} className="flex flex-col gap-0.5 p-2">
               {renderTabs("side")}
             </div>
           </aside>
@@ -156,7 +140,7 @@ export function PanelTour({ items, label, host, workspace }: PanelTourProps) {
                     tabIndex={selected ? 0 : -1}
                     inert={!selected}
                     className={cn(
-                      "col-start-1 row-start-1 p-3 outline-none [&>*]:h-full focus-visible:outline-2! focus-visible:outline-offset-[-2px]! focus-visible:outline-accent! @xl:p-4 @3xl:p-5",
+                      "col-start-1 row-start-1 p-4 outline-none [&>*]:h-full focus-visible:outline-2! focus-visible:outline-offset-[-2px]! focus-visible:outline-accent! @xl:p-5 @3xl:p-6",
                       "transition-[opacity,translate,visibility] duration-300 ease-out motion-reduce:transition-none",
                       selected ? "visible translate-y-0 opacity-100" : "invisible translate-y-1 opacity-0"
                     )}

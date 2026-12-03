@@ -20,7 +20,7 @@ export function PanelSection({ data }: { data: PanelSectionData }) {
       hasImage && screen.image ? (
         <div className="flex flex-col gap-4">
           <ScreenHeader title={screen.title} description={screen.description} />
-          <div className="relative aspect-[16/10] overflow-hidden rounded-xl border border-line bg-surface-2">
+          <div className="relative aspect-[16/10] overflow-hidden rounded-md border border-line bg-surface-2">
             <SanityImage
               image={screen.image}
               alt={screen.title}
@@ -36,7 +36,7 @@ export function PanelSection({ data }: { data: PanelSectionData }) {
         <Screen title={screen.title} description={screen.description} />
       );
 
-    return [{ key: screen._key, title: screen.title, path: kind ? panelChrome.paths[kind] : "", icon: <Icon />, content }];
+    return [{ key: screen._key, title: screen.title, icon: <Icon />, content }];
   });
 
   const metrics = data.metrics ?? [];
@@ -46,7 +46,7 @@ export function PanelSection({ data }: { data: PanelSectionData }) {
     <Section id="panel" className="pb-[clamp(48px,6vw,88px)]">
       <SectionHeader title={data.title} lead={data.intro} />
 
-      {items.length > 0 && <PanelTour items={items} label={data.title} host={panelChrome.host} workspace={panelChrome.workspace} />}
+      {items.length > 0 && <PanelTour items={items} label={data.title} workspace={panelChrome.workspace} />}
 
       {hasStrip && <MetricsStrip title={data.metricsTitle} metrics={metrics} footnote={data.metricsFootnote} sampleNote={data.sampleNote} />}
     </Section>

@@ -6,7 +6,6 @@
 export type Tone = "ok" | "warn" | "bad" | "accent" | "neutral";
 
 export const panelChrome = {
-  host: "call.notrixa.com",
   workspace: "Örnek Mağaza",
   period: "Son 30 gün",
   paths: {
@@ -37,13 +36,13 @@ export const overviewMock = {
   suggestions: [
     { tone: "warn" as Tone, text: "Sürat Kargo şubelerinde 14 gönderi bekliyor; 5'inin son günü yarın." },
     { tone: "bad" as Tone, text: "Keten gömlek Bej / L için iade oranı ortalamanın üç katı." },
-    { tone: "accent" as Tone, text: "38 sipariş onaylandı ama 2 gündür kargo hareketi yok." },
+    { tone: "neutral" as Tone, text: "38 sipariş onaylandı ama 2 gündür kargo hareketi yok." },
   ],
 };
 
 export const orderMock = {
   orderNo: "#10611",
-  status: { label: "Dağıtımda", tone: "accent" as Tone },
+  status: { label: "Dağıtımda", tone: "neutral" as Tone },
   stage: "2. aşama",
   risk: { label: "Düşük risk", tone: "ok" as Tone },
   storeTag: "Notrixa: Onaylandı",
@@ -69,9 +68,9 @@ export const orderMock = {
     { kind: "call", time: "11:12", text: "Müşteri arandı, ulaşılamadı", tag: "Ulaşılamadı", tone: "warn" as Tone },
     { kind: "message", time: "11:13", text: "WhatsApp şablon mesajı gönderildi", tag: "WP Bekliyor", tone: "warn" as Tone },
     { kind: "call", time: "13:40", text: "Müşteri onayladı, bina numarası düzeltildi", tag: "Onaylandı", tone: "ok" as Tone },
-    { kind: "store", time: "13:41", text: "Mağazadaki siparişe etiket ve not yazıldı", tag: "Notrixa: Onaylandı", tone: "neutral" as Tone },
+    { kind: "store", time: "13:41", text: "Mağazadaki siparişe etiket ve not yazıldı", tag: "Notrixa: Onaylandı", tone: "ok" as Tone, stamp: true },
     { kind: "cargo", time: "Ertesi gün 10:20", text: "Kargo yola çıktı, müşteri bilgilendirildi", tag: "Yola çıktı", tone: "neutral" as Tone },
-    { kind: "cargo", time: "2. gün 08:55", text: "Gönderi dağıtıma çıktı", tag: "Dağıtımda", tone: "accent" as Tone },
+    { kind: "cargo", time: "2. gün 08:55", text: "Gönderi dağıtıma çıktı", tag: "Dağıtımda", tone: "neutral" as Tone },
   ],
 } as const;
 
