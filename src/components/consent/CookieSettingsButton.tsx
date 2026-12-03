@@ -8,7 +8,7 @@ export function CookieSettingsButton({ label }: { label: string }) {
     <button
       type="button"
       onClick={openConsentPreferences}
-      className="-my-2 rounded-md py-2 text-xs text-fg-faint transition-colors hover:text-fg"
+      className="-my-3 rounded-md py-3 text-xs text-fg-faint transition-colors hover:text-fg"
     >
       {label}
     </button>

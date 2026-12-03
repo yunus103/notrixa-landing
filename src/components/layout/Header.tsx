@@ -133,7 +133,7 @@ export function Header({ siteName, logo, links = [], loginButton, cta, skipLinkL
         )}
       >
         <Container className="flex h-[var(--header-h)] items-center justify-between gap-6">
-          <Link href="/" onClick={onLogoClick} aria-label={`${siteName} ana sayfa`} className="shrink-0 rounded-md">
+          <Link href="/" onClick={onLogoClick} aria-label={`${siteName} ana sayfa`} className="-my-1.5 shrink-0 rounded-md py-1.5">
             <Wordmark siteName={siteName} logo={logo} priority />
           </Link>
 
@@ -159,7 +159,7 @@ export function Header({ siteName, logo, links = [], loginButton, cta, skipLinkL
 
           <div className="flex items-center gap-2.5">
             {loginButton && <ButtonLink button={loginButton} variant="secondary" size="sm" className="hidden lg:inline-flex" current={pathname === loginButton.href} />}
-            {cta && <ButtonLink button={cta} variant="primary" size="sm" current={pathname === cta.href} />}
+            {cta && <ButtonLink button={cta} variant="primary" size="sm" className="max-lg:h-10" current={pathname === cta.href} />}
             <button
               ref={toggleRef}
               type="button"
@@ -167,7 +167,7 @@ export function Header({ siteName, logo, links = [], loginButton, cta, skipLinkL
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
               aria-label={menuOpen ? "Menüyü kapat" : "Menüyü aç"}
-              className="grid size-9 place-items-center rounded-md border-2 border-line-strong text-fg transition-colors hover:border-fg lg:hidden"
+              className="grid size-10 place-items-center rounded-md border-2 border-line-strong text-fg transition-colors hover:border-fg lg:hidden"
             >
               {menuOpen ? <X size={18} /> : <Menu size={18} />}
             </button>

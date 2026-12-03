@@ -65,7 +65,16 @@ function InfoCard({ item }: { item: InfoItem }) {
         {item.label}
       </span>
       <span className="text-[clamp(18px,1.6vw,22px)] leading-snug font-bold tracking-[-0.012em] break-words whitespace-pre-line text-fg decoration-2 underline-offset-4 [font-stretch:104%] group-hover:underline">
-        {item.value}
+        {/* Long addresses in a narrow column break after "@" rather than mid-word. */}
+        {item.key === "email" && item.value.includes("@") ? (
+          <>
+            {item.value.slice(0, item.value.indexOf("@"))}
+            <wbr />
+            {item.value.slice(item.value.indexOf("@"))}
+          </>
+        ) : (
+          item.value
+        )}
       </span>
     </>
   );

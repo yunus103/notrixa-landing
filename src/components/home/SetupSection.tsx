@@ -1,6 +1,7 @@
 import { Section } from "@/components/site/Section";
 import { SectionHeader } from "@/components/site/SectionHeader";
 import { MonoLabel } from "@/components/site/MonoLabel";
+import { MarqueeTrack } from "@/components/site/MarqueeTrack";
 import { SanityImage } from "@/components/ui/SanityImage";
 import { cn } from "@/lib/utils";
 import type { Carrier, Integration, SanityImage as SanityImageData, SetupSection as SetupSectionData } from "@/types";
@@ -112,7 +113,7 @@ function CarrierMarquee({ carriers, title, note }: { carriers: Carrier[]; title?
         </div>
       )}
       <div className="marquee min-w-0 flex-1" style={{ "--marquee-duration": `${Math.max(carriers.length * 4, 28)}s` } as React.CSSProperties}>
-        <ul className="marquee-track items-center gap-10 pr-10">
+        <MarqueeTrack className="items-center gap-10 pr-10">
           {[...carriers, ...carriers].map((carrier, i) => (
             <li key={`${carrier._key}-${i}`} aria-hidden={i >= carriers.length || undefined} className="flex h-10 flex-none items-center">
               {carrier.logo?.asset ? (
@@ -124,7 +125,7 @@ function CarrierMarquee({ carriers, title, note }: { carriers: Carrier[]; title?
               )}
             </li>
           ))}
-        </ul>
+        </MarqueeTrack>
       </div>
     </div>
   );

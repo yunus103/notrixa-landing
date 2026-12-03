@@ -11,7 +11,7 @@ function PanelThumb() {
       <div className="grid grid-cols-[18px_minmax(0,1fr)] gap-2 p-2">
         <div className="flex flex-col gap-1.5 pt-0.5">
           {[0, 1, 2, 3, 4].map((i) => (
-            <span key={i} className={i === 0 ? "h-1.5 rounded-full bg-accent/70" : "h-1.5 rounded-full bg-surface-4"} />
+            <span key={i} className={i === 0 ? "h-1.5 rounded-[1px] bg-accent/70" : "h-1.5 rounded-[1px] bg-surface-4"} />
           ))}
         </div>
         <div className="flex min-w-0 flex-col gap-2">
@@ -25,7 +25,7 @@ function PanelThumb() {
           </div>
           <div className="flex flex-col gap-1 rounded-sm border border-line bg-surface-2 p-1.5">
             {previewMock.funnel.map((value, i) => (
-              <span key={i} className="h-1.5 rounded-full bg-accent" style={{ width: `${value}%`, opacity: 1 - i * 0.18 }} />
+              <span key={i} className="h-1.5 rounded-[1px] bg-accent" style={{ width: `${value}%`, opacity: 1 - i * 0.18 }} />
             ))}
           </div>
         </div>

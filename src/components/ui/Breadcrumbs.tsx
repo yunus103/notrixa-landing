@@ -58,7 +58,7 @@ export function Breadcrumbs({ items, className }: { items?: BreadcrumbItem[]; cl
       <nav aria-label="Sayfa konumu" className={cn("text-sm text-fg-faint", className)}>
         <ol className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
           <li className="flex items-center">
-            <Link href="/" prefetch={false} className={cn(linkClass, "flex items-center")}>
+            <Link href="/" prefetch={false} className={cn(linkClass, "-m-3 flex items-center p-3")}>
               <House aria-hidden className="size-4" />
               <span className="sr-only">Ana sayfa</span>
             </Link>

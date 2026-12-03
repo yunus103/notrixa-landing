@@ -64,7 +64,8 @@ function BrandMark({ item, size }: { item: Reference; size: "sm" | "lg" }) {
       <SanityImage
         image={item.logo}
         alt={item.brand}
-        width={240}
+        // Own aspect ratio: a fixed box makes the CDN crop wide wordmarks.
+        width={Math.round(80 * (item.logo.asset.metadata?.dimensions?.aspectRatio ?? 3))}
         height={80}
         fit="max"
         className={cn("w-auto max-w-full object-contain opacity-80 brightness-0 invert", size === "lg" ? "h-8" : "h-6")}

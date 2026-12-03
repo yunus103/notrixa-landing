@@ -17,12 +17,13 @@ function IntegrationLogo({ item }: { item: Integration }) {
     <SanityImage
       image={item.logo}
       alt={item.name}
-      width={240}
-      height={64}
+      // Request the logo at its own aspect ratio: a fixed box makes the CDN crop wide wordmarks.
+      width={Math.round(48 * (item.logo.asset.metadata?.dimensions?.aspectRatio ?? 3))}
+      height={48}
       fit="max"
-      sizes="120px"
+      sizes="140px"
       noBlur
-      className="h-6 w-auto max-w-[120px] object-contain brightness-0"
+      className="h-6 w-auto max-w-[140px] object-contain brightness-0"
     />
   ) : (
     <span className="flex h-6 items-center text-[16px] font-extrabold tracking-[-0.01em]">{item.name}</span>

@@ -46,13 +46,14 @@ export function OrderFlow({ title }: { title?: string }) {
 
       {/* The sample order as a white label slip. When the customer confirms, the stamp lands on it like real ink
           (multiply keeps the text underneath legible). It stays inside the slip: multiply would vanish on the ink panel. */}
-      <div className="band-label relative mt-5 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 rounded-[4px] bg-bg px-4 py-4 text-fg">
+      <div className="band-label relative mt-5 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 sm:grid-cols-[auto_minmax(0,1fr)_auto] rounded-[4px] bg-bg px-4 py-4 text-fg">
         <Store aria-hidden className="size-5 text-fg-muted" />
         <span className="flex min-w-0 flex-col gap-1">
           <span className="font-mono text-[14px] font-semibold">{demoFlow.orderNo}</span>
           <span className="truncate text-[14px] text-fg-muted">{demoFlow.customer}</span>
         </span>
-        <span className="font-mono text-[15px] font-semibold tabular-nums">{demoFlow.total}</span>
+        {/* Below sm the total drops under the customer, leaving the right half of the slip free for the stamp. */}
+        <span className="col-start-2 mt-1 font-mono text-[15px] font-semibold tabular-nums sm:col-start-auto sm:mt-0">{demoFlow.total}</span>
         {confirmed && confirmedStep && (
           <span aria-hidden className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 mix-blend-multiply sm:right-[18%]">
             <RubberStamp size="md" rotate={-8} note={confirmedStep.time} slam={!reduceMotion}>

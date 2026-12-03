@@ -2,13 +2,13 @@ import { cn } from "@/lib/utils";
 import { Container } from "@/components/site/Container";
 import type { StatsSection as StatsData } from "@/types";
 
-// Ink band right under the hero ticker: four heavy signal-yellow figures, ruled apart like columns on a manifest.
+// Ink strip between the return-cost calculator and HowItWorks: four heavy signal-yellow figures, ruled apart like columns on a manifest.
 export function StatsSection({ stats }: { stats: StatsData }) {
   const items = stats.items ?? [];
   if (items.length === 0) return null;
 
   return (
-    <section className="relative border-t border-line">
+    <section className="relative">
       <Container className="py-[clamp(36px,4.5vw,64px)]">
         <dl className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4 lg:gap-x-0">
           {items.map((item) => (

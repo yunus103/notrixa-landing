@@ -64,7 +64,7 @@ export function FAQ({ items, className, showAllLabel, initialCount = 6 }: FAQPro
     const panelId = `${baseId}-a${index}`;
 
     return (
-      <div key={item._key ?? index} className="border-b border-line">
+      <div key={item._key ?? index} className="border-b-[1.5px] border-line-strong">
         <h3>
           <button
             type="button"
@@ -73,24 +73,18 @@ export function FAQ({ items, className, showAllLabel, initialCount = 6 }: FAQPro
             aria-expanded={open}
             aria-controls={panelId}
             onClick={() => setActiveIndex(open ? null : index)}
-            className="group flex min-h-16 w-full cursor-pointer items-center justify-between gap-6 rounded-md py-5 text-left focus-visible:outline-offset-2"
+            className="group flex min-h-16 w-full cursor-pointer items-center justify-between gap-6 py-5 text-left focus-visible:outline-offset-2 sm:py-6"
           >
-            <span
-              className={cn(
-                "text-[16px] leading-snug font-medium tracking-[-0.01em] transition-colors sm:text-[17px]",
-                open ? "text-fg" : "text-fg-muted group-hover:text-fg"
-              )}
-            >
-              {item.question}
-            </span>
+            <span className="type-h3 text-fg">{item.question}</span>
+            {/* Toggle tile: outlined while folded, filled with the band accent when open. */}
             <span
               aria-hidden
               className={cn(
-                "grid size-7 shrink-0 place-items-center rounded-sm border border-line-strong transition-[background-color,color,transform] duration-300",
-                open ? "rotate-45 bg-surface-3 text-fg" : "text-fg-muted group-hover:bg-surface-3 group-hover:text-fg"
+                "grid size-9 shrink-0 place-items-center rounded-md border-2 transition-colors duration-200",
+                open ? "border-accent bg-accent text-on-accent" : "border-fg text-fg group-hover:bg-fg group-hover:text-bg"
               )}
             >
-              <Plus className="size-3.5" strokeWidth={2} />
+              <Plus className={cn("size-4 transition-transform duration-300", open && "rotate-45")} strokeWidth={2.5} />
             </span>
           </button>
         </h3>
@@ -106,7 +100,7 @@ export function FAQ({ items, className, showAllLabel, initialCount = 6 }: FAQPro
           transition={{ duration, ease }}
           className="overflow-hidden"
         >
-          <p className="max-w-[64ch] pr-12 pb-6 text-[15px] leading-relaxed whitespace-pre-line text-fg-muted sm:text-base">{item.answer}</p>
+          <p className="max-w-[64ch] pr-4 pb-7 text-[15px] leading-relaxed whitespace-pre-line text-fg-muted sm:pr-15 sm:text-base">{item.answer}</p>
         </motion.div>
       </div>
     );
@@ -118,7 +112,7 @@ export function FAQ({ items, className, showAllLabel, initialCount = 6 }: FAQPro
       <JsonLd data={faqPageJsonLd(items)} />
 
       <div className={className}>
-        <div className="border-t border-line" onKeyDown={handleTriggerKeys}>
+        <div className="border-t-2 border-fg" onKeyDown={handleTriggerKeys}>
           {visible.map((item, i) => renderItem(item, i))}
 
           {folded.length > 0 && (

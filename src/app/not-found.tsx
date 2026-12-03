@@ -72,7 +72,7 @@ export default async function NotFound() {
               <p className="text-[12px] text-fg-faint">Adres</p>
               <p className="mt-1 font-mono text-[clamp(56px,9vw,104px)] leading-none font-semibold tracking-[-0.04em] text-fg-faint tabular-nums">404</p>
             </div>
-            <RubberStamp tone="ink" size="lg" rotate={-9} className="absolute right-[6%] bottom-[18%] text-[24px] mix-blend-multiply sm:text-[clamp(26px,3vw,36px)]">
+            <RubberStamp tone="ink" size="lg" rotate={-9} className="absolute -right-2.5 bottom-[22%] border-[5px] px-3 py-1.5 text-[18px] mix-blend-multiply sm:right-[6%] sm:bottom-[18%] sm:border-[7px] sm:px-4 sm:py-2 sm:text-[clamp(26px,3vw,36px)]">
               Bulunamadı
             </RubberStamp>
           </div>

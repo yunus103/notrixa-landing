@@ -43,8 +43,9 @@ export default async function HomePage() {
   return (
     <>
       <HeroSection hero={data?.hero} integrations={setup?.integrations} soonLabel={setup?.soonLabel} />
-      {visibleStats && <StatsSection stats={visibleStats} />}
       {problem?.enabled && <ReturnCostSection data={problem} />}
+      {/* Ink stats strip sits between the label-white calculator and the signal story: never two light bands in a row. */}
+      {visibleStats && <StatsSection stats={visibleStats} />}
       {howItWorks?.enabled && <HowItWorks data={howItWorks} scenarios={scenarios} />}
       {panel?.enabled && <PanelSection data={panel} />}
       {setup?.enabled && <SetupSection data={setup} />}

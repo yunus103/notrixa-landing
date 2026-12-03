@@ -28,7 +28,7 @@ export function StageExplainer({ stages, current }: StageExplainerProps) {
                 type="button"
                 aria-pressed={n === shown}
                 onClick={() => setPinned({ stage: n, at: current })}
-                className="group block w-full rounded-sm text-left"
+                className="group -my-[5px] block w-full rounded-sm py-[5px] text-left"
               >
                 <span className="block h-1.5 overflow-hidden rounded-[2px] bg-surface-4">
                   <span className={cn("block h-full bg-fg transition-[width] duration-500", reached ? "w-full" : "w-0")} />

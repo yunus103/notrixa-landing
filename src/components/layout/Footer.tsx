@@ -49,7 +49,7 @@ export function Footer({ settings, navigation }: { settings?: SiteSettings; navi
     <footer className="border-t border-line bg-surface-1">
       <Container className="grid gap-12 py-14 md:py-20 lg:grid-cols-12 lg:gap-8">
         <div className="flex flex-col gap-5 lg:col-span-4">
-          <Link href="/" aria-label={`${settings?.siteName} ana sayfa`} className="self-start rounded-md">
+          <Link href="/" aria-label={`${settings?.siteName} ana sayfa`} className="-my-1.5 self-start rounded-md py-1.5">
             <Wordmark siteName={settings?.siteName} logo={settings?.logo} />
           </Link>
           {settings?.footerText && <p className="max-w-[40ch] text-[15px] leading-relaxed text-fg-muted">{settings.footerText}</p>}

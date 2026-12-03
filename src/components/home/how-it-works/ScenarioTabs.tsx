@@ -73,7 +73,7 @@ export function ScenarioTabs({ scenarios, active, progress, idBase, reduceMotion
               tabIndex={selected ? 0 : -1}
               onClick={() => onSelect(i, "click")}
               className={cn(
-                "flex flex-none flex-col rounded-[4px] border-[1.5px] px-3.5 py-2 text-left transition-colors duration-150 lg:px-4 lg:py-3",
+                "flex min-h-10 flex-none flex-col justify-center rounded-[4px] border-[1.5px] px-3.5 py-2 text-left transition-colors duration-150 lg:px-4 lg:py-3",
                 selected ? "border-ink bg-surface-2 lg:shadow-[4px_4px_0_0_var(--ink)]" : "border-ink/25 bg-transparent hover:border-ink hover:bg-surface-1"
               )}
             >
