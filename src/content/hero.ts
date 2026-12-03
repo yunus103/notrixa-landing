@@ -3,36 +3,84 @@
 
 export const heroWindow = {
   url: "call.notrixa.com",
-  mapTitle: "Harita Analizi",
+  mapTitle: "Harita",
   mapLabel: "Türkiye haritası üzerinde örnek sipariş hareketleri",
   liveLabel: "Canlı",
   feedTitle: "Son işlemler",
   feedPeriod: "bugün",
 };
 
-export const heroSidebar = {
-  main: ["Genel Bakış", "Tüm Siparişler", "Çağrı Merkezi", "Talepler"],
-  groupLabel: "Analiz",
-  analysis: ["Harita Analizi", "Kargo Analizi", "Ürün Analizi", "Finans", "Raporlar"],
+// ─── Focal story: one order moving through Notrixa ─────────────────────────
+
+/** 0 arrives, 1 team calls, 2 confirmed and written to the store, 3 WhatsApp sent, 4 shipped. */
+export type FlowPhase = 0 | 1 | 2 | 3 | 4;
+
+/** How long each phase stays on screen before the next one (ms). One loop is about 8 s. */
+export const flowDurations: Record<FlowPhase, number> = { 0: 1100, 1: 2000, 2: 1500, 3: 1300, 4: 2600 };
+
+export const heroOrder = {
+  id: 10482,
+  customer: "Ayşe K.",
+  initials: "AK",
+  city: "Bursa",
+  amount: "1.249 ₺",
 };
 
-export interface HeroKpi {
-  label: string;
-  value: string;
-  delta: string;
+export const heroStore = {
+  title: "Mağaza siparişleri",
+  caption: "Kapıda ödeme",
+  columns: { order: "Sipariş", customer: "Müşteri", amount: "Tutar", tag: "Etiket" },
+  brandTag: "Notrixa",
+  /** Tag on the focal order for each phase. From phase 2 on it is the Notrixa write-back. */
+  tags: { new: "Yeni", calling: "Aranıyor", confirmed: "Onaylandı" },
+};
+
+export interface StoreRow {
+  id: number;
+  customer: string;
+  city: string;
+  amount: string;
+  tag: string;
+  tone: "ok" | "warn" | "bad" | "accent";
 }
 
-// The fourth KPI ("Bugün onaylanan") is rendered live from the feed counter.
-export const heroKpis: HeroKpi[] = [
-  { label: "Toplam Katkı", value: "412.380 ₺", delta: "+%18 önceki 30 gün" },
-  { label: "ROI", value: "6,8x", delta: "+0,9" },
-  { label: "Teslimat oranı", value: "%91,4", delta: "+%7,2" },
+// Older orders under the focal row, already processed and tagged by Notrixa.
+export const storeRows: StoreRow[] = [
+  { id: 10481, customer: "Mehmet D.", city: "Trabzon", amount: "849 ₺", tag: "Şubede takipte", tone: "warn" },
+  { id: 10480, customer: "Zeynep A.", city: "İzmir", amount: "1.120 ₺", tag: "Onaylandı", tone: "accent" },
+  { id: 10479, customer: "Burak Y.", city: "Ankara", amount: "2.390 ₺", tag: "Teslim edildi", tone: "ok" },
+  { id: 10478, customer: "Can T.", city: "Konya", amount: "640 ₺", tag: "Fake sipariş", tone: "bad" },
+  { id: 10477, customer: "Elif S.", city: "Antalya", amount: "1.475 ₺", tag: "Teslim edildi", tone: "ok" },
+  { id: 10476, customer: "Hakan B.", city: "Kayseri", amount: "910 ₺", tag: "İade önlendi", tone: "ok" },
+  { id: 10475, customer: "Selin K.", city: "İstanbul", amount: "1.860 ₺", tag: "Teslim edildi", tone: "ok" },
 ];
 
-export const heroToday = {
-  label: "Bugün onaylanan",
-  start: 1284,
-  caption: "canlı",
+export const heroCall = {
+  title: "Onay araması",
+  caller: "Notrixa ekibi",
+  queued: "Sırada",
+  calling: "Ekibimiz arıyor",
+  confirmed: "Onaylandı",
+  outcome: "Görüşme 0:42, adres düzeltildi",
+};
+
+export interface FlowStep {
+  label: string;
+  time: string;
+  /** Phase from which the step counts as done. */
+  doneAt: FlowPhase;
+}
+
+export const heroTimeline = {
+  title: "Siparişin yolculuğu",
+  steps: [
+    { label: "Sipariş alındı", time: "14:06", doneAt: 0 },
+    { label: "Ekibimiz aradı", time: "14:09", doneAt: 2 },
+    { label: "Onaylandı, mağazanıza yazıldı", time: "14:10", doneAt: 2 },
+    { label: "WhatsApp gönderildi", time: "14:10", doneAt: 3 },
+    { label: "Kargoya verildi, takipte", time: "16:32", doneAt: 4 },
+  ] satisfies FlowStep[],
+  whatsappMessage: "“Siparişiniz onaylandı, yarın kargoda.”",
 };
 
 export interface HeroNotice {
@@ -43,13 +91,15 @@ export interface HeroNotice {
 export const heroNotices: { confirmed: HeroNotice; whatsapp: HeroNotice } = {
   confirmed: {
     title: "Sipariş #10482 onaylandı",
-    text: "Müşteri arandı, adres düzeltildi. Mağazanızdaki siparişe etiket yazıldı.",
+    text: "Etiket mağazanızdaki siparişe yazıldı.",
   },
   whatsapp: {
     title: "WhatsApp gönderildi",
-    text: "“Kargonuz dağıtıma çıktı, bugün teslim edilecek.”",
+    text: heroTimeline.whatsappMessage,
   },
 };
+
+// ─── Supporting context: map and live feed ─────────────────────────────────
 
 export type FeedTone = "ok" | "warn" | "bad" | "neutral";
 
@@ -60,10 +110,8 @@ export interface FeedEvent {
   weight: number;
 }
 
-export const CONFIRMED_LABEL = "Onaylandı";
-
 export const feedEvents: FeedEvent[] = [
-  { label: CONFIRMED_LABEL, tone: "ok", weight: 4 },
+  { label: "Onaylandı", tone: "ok", weight: 4 },
   { label: "Teslim edildi", tone: "ok", weight: 3 },
   { label: "İade önlendi", tone: "ok", weight: 2 },
   { label: "WP Bekliyor", tone: "warn", weight: 1 },
@@ -107,12 +155,12 @@ export interface FeedEntry {
 
 // Fixed first rows (newest first) so server and client render the same markup.
 export const initialFeed: FeedEntry[] = [
-  { id: 10487, time: "14:11", city: "İstanbul", label: CONFIRMED_LABEL, tone: "ok" },
+  { id: 10487, time: "14:11", city: "İstanbul", label: "Onaylandı", tone: "ok" },
   { id: 10486, time: "14:10", city: "Gaziantep", label: "Teslim edildi", tone: "ok" },
   { id: 10485, time: "14:09", city: "İzmir", label: "WP Bekliyor", tone: "warn" },
   { id: 10484, time: "14:08", city: "Ankara", label: "İade önlendi", tone: "ok" },
   { id: 10483, time: "14:07", city: "Konya", label: "Bilgilendirildi", tone: "neutral" },
-  { id: 10482, time: "14:06", city: "Bursa", label: CONFIRMED_LABEL, tone: "ok" },
+  { id: 10482, time: "14:06", city: "Bursa", label: "Onaylandı", tone: "ok" },
   { id: 10481, time: "14:05", city: "Trabzon", label: "Şubede", tone: "warn" },
 ];
 

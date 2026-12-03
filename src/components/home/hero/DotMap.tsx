@@ -12,6 +12,9 @@ const LAT0 = 35.6;
 const LAT1 = 42.3;
 const PING_MS = 2600;
 
+// Marks keep a readable on-screen size when the map is drawn small (hero side rail).
+const boostFor = (width: number) => Math.max(1, 360 / width);
+
 const x = (lon: number) => ((lon - LON0) / (LON1 - LON0)) * W;
 const y = (lat: number) => ((LAT1 - lat) / (LAT1 - LAT0)) * H;
 
@@ -52,12 +55,13 @@ function drawDotLayer(layer: HTMLCanvasElement, width: number, height: number, d
   const ctx = layer.getContext("2d");
   if (!ctx) return;
   const k = (width / W) * dpr;
+  const r = Math.min(3 * boostFor(width), 5);
   ctx.setTransform(k, 0, 0, k, 0, 0);
   ctx.fillStyle = color;
   ctx.beginPath();
   for (const [dx, dy] of gridDots) {
-    ctx.moveTo(dx + 3, dy);
-    ctx.arc(dx, dy, 3, 0, Math.PI * 2);
+    ctx.moveTo(dx + r, dy);
+    ctx.arc(dx, dy, r, 0, Math.PI * 2);
   }
   ctx.fill();
 }
@@ -99,6 +103,7 @@ export function DotMap({ entries, animate, label }: DotMapProps) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(layer, 0, 0);
       const k = (width / W) * dpr;
+      const b = boostFor(width);
       ctx.setTransform(k, 0, 0, k, 0, 0);
 
       // Recent orders stay marked; new ones get an expanding ring.
@@ -108,7 +113,7 @@ export function DotMap({ entries, animate, label }: DotMapProps) {
         if (!c) continue;
         ctx.fillStyle = palette[entry.tone];
         ctx.beginPath();
-        ctx.arc(x(c[0]), y(c[1]), 4.5, 0, Math.PI * 2);
+        ctx.arc(x(c[0]), y(c[1]), 4.5 * b, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -118,14 +123,14 @@ export function DotMap({ entries, animate, label }: DotMapProps) {
         const t = (now - p.start) / PING_MS;
         ctx.strokeStyle = palette[p.tone];
         ctx.fillStyle = palette[p.tone];
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 2.5 * b;
         ctx.globalAlpha = 1 - t;
         ctx.beginPath();
-        ctx.arc(x(c[0]), y(c[1]), 8 + t * 36, 0, Math.PI * 2);
+        ctx.arc(x(c[0]), y(c[1]), (8 + t * 36) * b, 0, Math.PI * 2);
         ctx.stroke();
         ctx.globalAlpha = 1;
         ctx.beginPath();
-        ctx.arc(x(c[0]), y(c[1]), 6.5, 0, Math.PI * 2);
+        ctx.arc(x(c[0]), y(c[1]), 6.5 * b, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;

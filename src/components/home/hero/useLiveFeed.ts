@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CONFIRMED_LABEL, cities, feedEvents, heroToday, initialFeed, type FeedEntry } from "@/content/hero";
+import { cities, feedEvents, initialFeed, type FeedEntry } from "@/content/hero";
 
 const MAX_ROWS = 9;
-const INTERVAL_MS = 1900;
+// Slow on purpose: the feed is background context next to the single-order story.
+const INTERVAL_MS = 3400;
 
 const cityNames = Object.keys(cities);
 const totalWeight = feedEvents.reduce((sum, e) => sum + e.weight, 0);
@@ -31,7 +32,7 @@ function parseClock(time: string) {
 
 /** Rotating mock order feed. Ticks only while `running`; the clock is mocked so SSR markup stays stable. */
 export function useLiveFeed(running: boolean) {
-  const [state, setState] = useState({ entries: initialFeed, today: heroToday.start });
+  const [entries, setEntries] = useState(initialFeed);
   const cursor = useRef({ id: initialFeed[0].id, minute: parseClock(initialFeed[0].time) });
 
   useEffect(() => {
@@ -47,13 +48,10 @@ export function useLiveFeed(running: boolean) {
         label: event.label,
         tone: event.tone,
       };
-      setState((prev) => ({
-        entries: [entry, ...prev.entries].slice(0, MAX_ROWS),
-        today: event.label === CONFIRMED_LABEL ? prev.today + 1 : prev.today,
-      }));
+      setEntries((prev) => [entry, ...prev].slice(0, MAX_ROWS));
     }, INTERVAL_MS);
     return () => window.clearInterval(timer);
   }, [running]);
 
-  return state;
+  return entries;
 }
