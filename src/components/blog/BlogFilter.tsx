@@ -34,7 +34,7 @@ function selectCategory(slug: string | null) {
 }
 
 const chipClass =
-  "inline-flex h-10 items-center rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors duration-200";
+  "inline-flex h-10 items-center rounded-md border px-4 text-sm font-medium whitespace-nowrap transition-colors duration-150";
 
 export function BlogFilter({ posts, categories, allLabel, filterLabel, readingTimeSuffix }: BlogFilterProps) {
   const current = useSyncExternalStore(subscribe, readCategory, () => null);
@@ -59,7 +59,7 @@ export function BlogFilter({ posts, categories, allLabel, filterLabel, readingTi
         onClick={() => selectCategory(slug)}
         className={cn(
           chipClass,
-          pressed ? "border-transparent bg-fg text-bg" : "border-line-strong text-fg-muted hover:border-white/25 hover:text-fg"
+          pressed ? "border-line-strong bg-surface-4 text-fg" : "border-line text-fg-muted hover:bg-surface-3 hover:text-fg"
         )}
       >
         {label}

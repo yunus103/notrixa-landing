@@ -39,9 +39,9 @@ export default async function AboutPage() {
         <section className={sectionY}>
           <Container className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)] md:gap-12">
             {data.missionTitle && (
-              <h2 className="text-[clamp(26px,3vw,40px)] leading-[1.08] font-semibold tracking-[-0.03em] text-balance">{data.missionTitle}</h2>
+              <h2 className="text-[clamp(26px,3vw,40px)] leading-[1.08] font-semibold tracking-[-0.022em] text-balance">{data.missionTitle}</h2>
             )}
-            <p className="max-w-[40ch] text-[clamp(20px,2.2vw,30px)] leading-[1.4] tracking-[-0.015em] text-pretty text-fg md:col-start-2 md:pt-1">
+            <p className="max-w-[40ch] text-[clamp(20px,2.2vw,30px)] leading-[1.4] tracking-[-0.011em] text-pretty text-fg md:col-start-2 md:pt-1">
               {data.missionText}
             </p>
           </Container>
@@ -53,10 +53,10 @@ export default async function AboutPage() {
           <Container className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:gap-16">
             <div className="flex flex-col gap-8 lg:sticky lg:top-[calc(var(--header-offset)+32px)] lg:transition-[top] lg:duration-300 lg:ease-out motion-reduce:transition-none lg:self-start">
               {data?.storyTitle && (
-                <h2 className="max-w-[16ch] text-[clamp(28px,3.6vw,48px)] leading-[1.06] font-semibold tracking-[-0.035em] text-balance">{data.storyTitle}</h2>
+                <h2 className="max-w-[18ch] text-[clamp(28px,3.2vw,44px)] leading-[1.08] font-semibold tracking-[-0.022em] text-balance">{data.storyTitle}</h2>
               )}
               {data?.mainImage?.asset && (
-                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-line bg-surface-2">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-line bg-surface-2">
                   <SanityImage image={data.mainImage} fill sizes="(max-width: 1024px) 100vw, 40vw" className="object-cover" />
                 </div>
               )}
@@ -70,11 +70,10 @@ export default async function AboutPage() {
         <section className={sectionY}>
           <Container>
             {data?.valuesTitle && <SectionHeader title={data.valuesTitle} align="left" />}
-            <ul className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 xl:grid-cols-4">
+            <ul className="grid gap-x-8 gap-y-10 sm:grid-cols-2 xl:grid-cols-4">
               {values.map((value) => (
-                <li key={value._key} className="flex flex-col gap-3 bg-bg p-6 sm:p-8">
-                  <span aria-hidden className="mb-3 h-0.5 w-8 rounded-full bg-accent" />
-                  <h3 className="text-lg leading-snug font-semibold tracking-[-0.015em] text-balance">{value.title}</h3>
+                <li key={value._key} className="flex flex-col gap-3 border-t border-line pt-6">
+                  <h3 className="text-lg leading-snug font-semibold tracking-[-0.011em] text-balance">{value.title}</h3>
                   {value.description && <p className="text-[15px] leading-relaxed text-fg-muted">{value.description}</p>}
                 </li>
               ))}
@@ -90,11 +89,11 @@ export default async function AboutPage() {
             <ul className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
               {team.map((member) => (
                 <li key={member._key} className="flex flex-col gap-3">
-                  <div className="relative grid aspect-[4/5] place-items-center overflow-hidden rounded-2xl border border-line bg-surface-2 bg-spot">
+                  <div className="relative grid aspect-[4/5] place-items-center overflow-hidden rounded-lg border border-line bg-surface-2">
                     {member.photo?.asset ? (
                       <SanityImage image={member.photo} alt={member.name} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover" />
                     ) : (
-                      <span aria-hidden className="text-chrome text-4xl font-semibold">
+                      <span aria-hidden className="text-4xl font-semibold text-fg-faint">
                         {member.name.charAt(0).toLocaleUpperCase("tr-TR")}
                       </span>
                     )}

@@ -23,13 +23,13 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
         </Container>
       </header>
 
-      <main className="flex flex-1 items-center bg-spot">
+      <main className="flex flex-1 items-center">
         <Container className="py-[clamp(64px,10vw,140px)]">
           <div className="mx-auto flex max-w-[600px] flex-col items-center text-center">
-            <span className="grid size-12 place-items-center rounded-xl bg-[color-mix(in_oklab,var(--bad)_14%,transparent)] text-bad">
+            <span className="grid size-12 place-items-center rounded-lg bg-bad-soft text-bad">
               <TriangleAlert aria-hidden className="size-6" />
             </span>
-            <h1 className="mt-6 text-[clamp(30px,4.4vw,52px)] leading-[1.06] font-semibold tracking-[-0.035em] text-balance">Bu sayfa şu anda yüklenemedi</h1>
+            <h1 className="mt-6 text-[clamp(34px,4vw,52px)] leading-[1.06] font-semibold tracking-[-0.022em] text-balance">Bu sayfa şu anda yüklenemedi</h1>
             <p className="mt-5 max-w-[46ch] text-base leading-relaxed text-fg-muted sm:text-[17px]">
               Beklenmedik bir hata oluştu. Sayfayı yeniden yüklemeyi deneyin; sorun sürerse ana sayfadan devam edebilirsiniz.
             </p>

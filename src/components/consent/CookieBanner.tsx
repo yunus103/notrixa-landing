@@ -39,7 +39,7 @@ export function CookieBanner({ banner, avoidFloatingButton }: { banner?: CookieB
       aria-labelledby="cookie-banner-title"
       aria-describedby="cookie-banner-text"
       className={cn(
-        "fixed right-[max(12px,env(safe-area-inset-right))] left-[max(12px,env(safe-area-inset-left))] z-[60] flex flex-col gap-4 rounded-2xl border border-line-strong bg-surface-2 p-5 shadow-float outline-none",
+        "fixed right-[max(12px,env(safe-area-inset-right))] left-[max(12px,env(safe-area-inset-left))] z-[60] flex flex-col gap-4 rounded-lg border border-line-strong bg-surface-2 p-5 outline-none",
         // Mobile: when the WhatsApp button is shown, sit above it (52px + its 16px offset) so both stay usable.
         avoidFloatingButton ? "bottom-[calc(max(16px,env(safe-area-inset-bottom))+64px)]" : "bottom-[max(12px,env(safe-area-inset-bottom))]",
         // sm+: bottom-left card, clear of the right corner.

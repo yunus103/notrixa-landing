@@ -23,7 +23,7 @@ export const demoFlow = {
     { kind: "missed", actor: "team", time: "11:12", text: "Müşteriye ulaşılamadı", tag: "Ulaşılamadı", tone: "warn" },
     { kind: "whatsapp", actor: "team", time: "11:13", text: "WhatsApp mesajı gitti", detail: "Notrixa numarasından şablon mesaj gider, 24 saat dönüş beklenir.", tag: "WP Bekliyor", tone: "warn" },
     { kind: "confirmed", actor: "customer", time: "13:40", text: "Müşteri siparişi onayladı", detail: "Mesaja dönüş yaptı, bina numarası düzeltildi.", tag: "Onaylandı", tone: "ok" },
-    { kind: "tag", actor: "store", time: "13:41", text: "Mağazanıza etiket yazıldı", detail: "Sonuç ve zaman çizelgesi sipariş notuna da eklenir.", tag: "Notrixa: Onaylandı", tone: "accent" },
+    { kind: "tag", actor: "store", time: "13:41", text: "Mağazanıza etiket yazıldı", detail: "Sonuç ve zaman çizelgesi sipariş notuna da eklenir.", tag: "Notrixa: Onaylandı", tone: "ok" },
     { kind: "cargo", actor: "cargo", time: "Ertesi gün 10:20", text: "Kargoya verildi", tag: "Yola çıktı", tone: "ok" },
   ] satisfies { kind: FlowKind; actor: FlowActor; time: string; text: string; detail?: string; tag: string; tone: StatusTone }[],
 };

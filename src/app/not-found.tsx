@@ -25,25 +25,11 @@ export default async function NotFound() {
         loginButton={settings?.loginButton}
         cta={settings?.headerCta}
       />
-      <main className="relative isolate flex flex-1 items-center overflow-hidden bg-spot">
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-10 bg-[linear-gradient(var(--line)_1px,transparent_1px),linear-gradient(90deg,var(--line)_1px,transparent_1px)] bg-size-[64px_64px] bg-position-[center_top] [mask-image:radial-gradient(60%_70%_at_50%_30%,#000_10%,transparent_75%)]"
-        />
+      <main className="flex flex-1 items-center">
         <Container className="py-[clamp(64px,10vw,140px)]">
           <div className="mx-auto flex max-w-[640px] flex-col items-center text-center">
-            <div className="relative grid w-full place-items-center py-[clamp(24px,5vw,56px)]">
-              {/* Decorative numeral behind the heading; the heading carries the meaning. */}
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-0 grid place-items-center bg-[linear-gradient(180deg,rgba(255,255,255,0.09),rgba(255,255,255,0.01))] bg-clip-text font-mono text-[clamp(120px,24vw,240px)] leading-none font-semibold tracking-[-0.06em] text-transparent select-none"
-              >
-                404
-              </span>
-              <h1 className="text-chrome relative pb-[0.08em] text-[clamp(34px,5vw,60px)] leading-[1.05] font-semibold tracking-[-0.04em] text-balance">
-              Aradığınız sayfayı bulamadık
-            </h1>
-            </div>
+            <p aria-hidden className="text-sm font-medium text-fg-faint">404</p>
+            <h1 className="mt-4 text-[clamp(34px,4vw,52px)] leading-[1.06] font-semibold tracking-[-0.022em] text-balance">Aradığınız sayfayı bulamadık</h1>
             <p className="mt-5 max-w-[48ch] text-base leading-relaxed text-fg-muted sm:text-[17px]">
               Adres değişmiş ya da sayfa kaldırılmış olabilir. Ana sayfadan devam edebilir veya aşağıdaki bağlantılardan birini kullanabilirsiniz.
             </p>
@@ -51,7 +37,7 @@ export default async function NotFound() {
               <Link href="/" className={buttonStyles({ size: "lg" })}>
                 Ana sayfaya dönün
               </Link>
-              {settings?.headerCta?.href && <ButtonLink button={settings.headerCta} variant="secondary" size="lg" arrow />}
+              {settings?.headerCta?.href && <ButtonLink button={settings.headerCta} variant="secondary" size="lg" />}
             </div>
 
             {navLinks.length > 0 && (
@@ -61,7 +47,7 @@ export default async function NotFound() {
                     <li key={link.href}>
                       <Link
                         href={link.href}
-                        className="inline-flex h-10 items-center rounded-full border border-line-strong px-4 text-sm text-fg-muted transition-colors hover:border-white/25 hover:text-fg"
+                        className="inline-flex h-10 items-center rounded-md border border-line px-4 text-sm text-fg-muted transition-colors hover:bg-surface-3 hover:text-fg"
                       >
                         {link.label}
                       </Link>

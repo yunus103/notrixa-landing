@@ -10,20 +10,20 @@ interface BlogMetaProps {
   className?: string;
 }
 
-/** Category chip, then date and reading time as separate mono items; spacing only, no separator glyphs. */
+/** Category chip, then date and reading time as separate items; spacing only, no separator glyphs. */
 export function BlogMeta({ post, readingTimeSuffix, categorySlot, className }: BlogMetaProps) {
   const items: React.ReactNode[] = [];
   if (categorySlot) items.push(categorySlot);
   else if (post.category?.title) items.push(<StatusTag tone="accent">{post.category.title}</StatusTag>);
   if (post.publishedAt) {
     items.push(
-      <time dateTime={post.publishedAt} className="font-mono">
+      <time dateTime={post.publishedAt}>
         {formatDate(post.publishedAt)}
       </time>
     );
   }
   if (post.readingMinutes !== undefined && readingTimeSuffix) {
-    items.push(<span className="font-mono">{`${Math.max(1, post.readingMinutes)} ${readingTimeSuffix}`}</span>);
+    items.push(<span>{`${Math.max(1, post.readingMinutes)} ${readingTimeSuffix}`}</span>);
   }
   if (items.length === 0) return null;
 

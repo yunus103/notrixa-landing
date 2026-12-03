@@ -96,7 +96,7 @@ export default async function BlogPostPage({ params }: Props) {
                 <Link
                   href={`/blog?category=${encodeURIComponent(categorySlug)}`}
                   prefetch={false}
-                  className="rounded-full bg-accent-soft px-3 py-1.5 font-medium text-[#7fa2ff] transition-colors hover:bg-accent hover:text-on-accent"
+                  className="inline-flex h-6 items-center rounded-sm bg-accent-soft px-2 text-[12.5px] leading-none font-medium text-link transition-colors hover:bg-accent hover:text-on-accent"
                 >
                   {post.category.title}
                 </Link>
@@ -107,7 +107,7 @@ export default async function BlogPostPage({ params }: Props) {
 
         <Container className="pt-[clamp(32px,5vw,64px)]">
           {post.mainImage?.asset && (
-            <div className="relative mx-auto mb-[clamp(36px,5vw,64px)] aspect-[16/9] max-w-[1120px] overflow-hidden rounded-2xl border border-line bg-surface-2 sm:rounded-3xl">
+            <div className="relative mx-auto mb-[clamp(36px,5vw,64px)] aspect-[16/9] max-w-[1120px] overflow-hidden rounded-lg border border-line bg-surface-2">
               <SanityImage image={post.mainImage} fill sizes="(max-width: 1200px) 100vw, 1120px" className="object-cover" priority />
             </div>
           )}
@@ -120,7 +120,7 @@ export default async function BlogPostPage({ params }: Props) {
                 {pageData?.tagsLabel && <h2 className="text-sm font-medium text-fg-faint">{pageData.tagsLabel}</h2>}
                 <ul className="flex flex-wrap gap-2">
                   {post.seoTags?.map((tag) => (
-                    <li key={tag} className="rounded-full border border-line-strong px-3 py-1 text-sm text-fg-muted">
+                    <li key={tag} className="rounded-sm bg-surface-3 px-2 py-1 text-sm text-fg-muted">
                       {tag}
                     </li>
                   ))}
@@ -143,10 +143,10 @@ export default async function BlogPostPage({ params }: Props) {
       </article>
 
       {relatedPosts?.length > 0 && (
-        <section aria-label={pageData?.relatedTitle} className="mt-[clamp(56px,8vw,112px)] border-t border-line bg-surface-1/50 py-[clamp(48px,7vw,96px)]">
+        <section aria-label={pageData?.relatedTitle} className="mt-[clamp(56px,8vw,112px)] border-t border-line py-[clamp(48px,7vw,96px)]">
           <Container>
             {pageData?.relatedTitle && (
-              <h2 className="mb-8 text-[clamp(24px,2.6vw,34px)] font-semibold tracking-[-0.03em] text-balance">{pageData.relatedTitle}</h2>
+              <h2 className="mb-8 text-[clamp(24px,2.6vw,34px)] font-semibold tracking-[-0.022em] text-balance">{pageData.relatedTitle}</h2>
             )}
             {relatedPosts.length === 1 ? (
               <BlogCard post={relatedPosts[0]} featured headingLevel="h3" readingTimeSuffix={pageData?.readingTimeSuffix} />

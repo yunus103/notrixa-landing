@@ -43,13 +43,13 @@ export default async function BlogListPage() {
             readingTimeSuffix={pageData?.readingTimeSuffix}
           />
         ) : (
-          <div className="flex flex-col items-start gap-5 rounded-3xl border border-line bg-surface-1 bg-accent-glow p-[clamp(28px,5vw,64px)] sm:items-center sm:text-center">
+          <div className="flex flex-col items-start gap-5 border-t border-line pt-[clamp(28px,4vw,48px)]">
             {pageData?.emptyTitle && (
-              <h2 className="text-[clamp(22px,2.4vw,30px)] leading-tight font-semibold tracking-[-0.02em] text-balance">{pageData.emptyTitle}</h2>
+              <h2 className="text-[clamp(22px,2.4vw,30px)] leading-tight font-semibold tracking-[-0.022em] text-balance">{pageData.emptyTitle}</h2>
             )}
             {pageData?.emptyText && <p className="max-w-[52ch] leading-relaxed text-fg-muted">{pageData.emptyText}</p>}
             {pageData?.ctaLabel && pageData.ctaLink && (
-              <ButtonLink button={{ label: pageData.ctaLabel, href: pageData.ctaLink }} arrow className="mt-2" />
+              <ButtonLink button={{ label: pageData.ctaLabel, href: pageData.ctaLink }} className="mt-2" />
             )}
           </div>
         )}

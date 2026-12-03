@@ -71,8 +71,8 @@ export function SelectField({ id, label, hint, error, className, value, placehol
           onChange={(event) => onChange(event.target.value)}
           className={cn(
             controlClass,
-            "w-full appearance-none rounded-[10px] border border-line-strong bg-surface-1 pr-10 pl-3.5 transition-colors outline-none",
-            "hover:border-white/20 focus-visible:border-accent focus-visible:ring-3 focus-visible:ring-accent/25 focus-visible:outline-none",
+            "w-full appearance-none rounded-md border border-line-strong bg-surface-1 pr-10 pl-3.5 transition-colors outline-none",
+            "hover:border-fg-faint focus-visible:border-accent focus-visible:ring-3 focus-visible:ring-accent/25 focus-visible:outline-none",
             "aria-invalid:border-bad aria-invalid:ring-3 aria-invalid:ring-bad/20 [&>option]:bg-surface-2 [&>option]:text-fg",
             value ? "text-fg" : "text-fg-faint"
           )}
@@ -116,8 +116,8 @@ export function ChipGroup({ id, label, hint, error, options, value, onChange, cl
           <label
             key={option}
             className={cn(
-              "relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[10px] border bg-surface-1 px-3.5 text-[15px] text-fg-muted transition-colors select-none",
-              "hover:border-white/20 hover:text-fg",
+              "relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border bg-surface-1 px-3.5 text-[15px] text-fg-muted transition-colors select-none",
+              "hover:border-fg-faint hover:text-fg",
               "has-checked:border-accent has-checked:bg-accent-soft has-checked:text-fg",
               "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent",
               error ? "border-bad/70" : "border-line-strong"
@@ -130,7 +130,7 @@ export function ChipGroup({ id, label, hint, error, options, value, onChange, cl
               checked={value.includes(option)}
               onChange={(event) => toggle(option, event.target.checked)}
             />
-            <Check aria-hidden className="hidden size-3.5 text-[#7fa2ff] peer-checked:block" />
+            <Check aria-hidden className="hidden size-3.5 text-link peer-checked:block" />
             {option}
           </label>
         ))}
@@ -190,9 +190,9 @@ export function ConsentField({ id, text, link, checked, error, onChange }: Conse
             checked={checked}
             onChange={(event) => onChange(event.target.checked)}
             className={cn(
-              "peer size-5 cursor-pointer appearance-none rounded-[6px] border bg-surface-1 transition-colors",
+              "peer size-5 cursor-pointer appearance-none rounded-sm border bg-surface-1 transition-colors",
               "checked:border-accent checked:bg-accent",
-              error ? "border-bad" : "border-line-strong hover:border-white/30"
+              error ? "border-bad" : "border-line-strong hover:border-fg-faint"
             )}
           />
           <Check aria-hidden strokeWidth={3} className="pointer-events-none absolute hidden size-3.5 text-on-accent peer-checked:block" />
@@ -259,7 +259,7 @@ export function FormAlert({ message, retryLabel, onRetry }: FormAlertProps) {
   return (
     <div
       role="alert"
-      className="flex flex-col gap-3 rounded-xl border border-bad/30 bg-[color-mix(in_oklab,var(--bad)_10%,transparent)] p-4 text-sm leading-relaxed text-fg sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-3 rounded-lg border border-bad/30 bg-bad-soft p-4 text-sm leading-relaxed text-fg sm:flex-row sm:items-center sm:justify-between"
     >
       <p className="flex items-start gap-2">
         <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-bad" />
@@ -277,12 +277,12 @@ export function FormAlert({ message, retryLabel, onRetry }: FormAlertProps) {
 export function FormSuccess({ title, message }: { title: string; message?: string }) {
   return (
     <div role="status" className="flex flex-col items-start gap-5 py-6 sm:py-10">
-      <span className="grid size-14 place-items-center rounded-2xl bg-[color-mix(in_oklab,var(--ok)_14%,transparent)] text-ok">
+      <span className="grid size-12 place-items-center rounded-lg bg-ok-soft text-ok">
         <CircleCheck aria-hidden className="size-7" />
       </span>
       <div className="flex flex-col gap-2">
         {/* Focused on mount so keyboard and screen-reader users land on the result. */}
-        <h2 ref={(el) => el?.focus()} tabIndex={-1} className="text-2xl font-semibold tracking-[-0.02em] outline-none sm:text-[28px]">
+        <h2 ref={(el) => el?.focus()} tabIndex={-1} className="text-2xl font-semibold tracking-[-0.022em] outline-none sm:text-[28px]">
           {title}
         </h2>
         {message && <p className="max-w-[46ch] text-base leading-relaxed text-fg-muted">{message}</p>}

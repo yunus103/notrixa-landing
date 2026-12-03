@@ -59,7 +59,7 @@ interface InfoItem {
 function InfoCard({ item }: { item: InfoItem }) {
   const content = (
     <>
-      <span className="grid size-10 shrink-0 place-items-center rounded-[10px] border border-line bg-surface-3 text-fg-muted transition-colors group-hover:text-fg">
+      <span className="grid size-10 shrink-0 place-items-center rounded-md border border-line bg-surface-3 text-fg-muted transition-colors group-hover:text-fg">
         {item.icon}
       </span>
       <span className="flex min-w-0 flex-col gap-0.5">
@@ -68,7 +68,7 @@ function InfoCard({ item }: { item: InfoItem }) {
       </span>
     </>
   );
-  const classes = "group flex min-h-[72px] items-center gap-4 rounded-2xl border border-line bg-surface-2 p-4";
+  const classes = "group flex min-h-[72px] items-center gap-4 rounded-lg border border-line bg-surface-2 p-4";
 
   if (!item.href) return <div className={classes}>{content}</div>;
   return (
@@ -110,7 +110,7 @@ export default async function ContactPage() {
   if (contact?.address) items.push({ key: "address", label: labels?.addressLabel, value: contact.address, icon: <MapPin aria-hidden className="size-[18px]" /> });
 
   return (
-    <div className="relative bg-spot">
+    <div className="relative">
       <Container
         className={cn(
           "grid gap-12 pt-[clamp(40px,7vw,96px)] pb-[clamp(72px,10vw,140px)]",
@@ -120,7 +120,7 @@ export default async function ContactPage() {
         <div className={cn("flex flex-col gap-10", showForm && "lg:sticky lg:top-[calc(var(--header-offset)+40px)] lg:transition-[top] lg:duration-300 lg:ease-out motion-reduce:transition-none lg:self-start")}>
           <div className="flex flex-col gap-5">
             <Breadcrumbs className="mb-1" />
-            <h1 className="text-chrome max-w-[14ch] pb-1 text-[clamp(36px,5vw,60px)] leading-[1.04] font-semibold tracking-[-0.035em]">{title}</h1>
+            <h1 className="max-w-[16ch] text-[clamp(34px,4vw,52px)] leading-[1.06] font-semibold tracking-[-0.022em] text-balance">{title}</h1>
             {subtitle && <p className="max-w-[46ch] text-base leading-relaxed text-fg-muted sm:text-[17px]">{subtitle}</p>}
           </div>
 
@@ -137,15 +137,15 @@ export default async function ContactPage() {
           {(data.demoText || data.demoButton?.href) && (
             <div className="flex flex-col items-start gap-4 border-t border-line pt-8">
               {data.demoText && <p className="max-w-[44ch] text-sm leading-relaxed text-fg-muted">{data.demoText}</p>}
-              {data.demoButton?.href && <ButtonLink button={data.demoButton} variant="secondary" arrow />}
+              {data.demoButton?.href && <ButtonLink button={data.demoButton} variant="secondary" />}
             </div>
           )}
         </div>
 
         {showForm && data.form && (
-          <Card className="p-5 shadow-window sm:p-8 lg:p-10">
+          <Card className="p-5 sm:p-8 lg:p-10">
             {data.formTitle && (
-              <h2 id="contact-form-title" className="mb-6 text-xl font-semibold tracking-[-0.02em] sm:mb-8 sm:text-2xl">
+              <h2 id="contact-form-title" className="mb-6 text-xl font-semibold tracking-[-0.022em] sm:mb-8 sm:text-2xl">
                 {data.formTitle}
               </h2>
             )}
@@ -154,7 +154,7 @@ export default async function ContactPage() {
         )}
 
         {mapSrc && (
-          <div className={cn("overflow-hidden rounded-2xl border border-line", showForm && "lg:col-span-2")}>
+          <div className={cn("overflow-hidden rounded-lg border border-line", showForm && "lg:col-span-2")}>
             <iframe
               src={mapSrc}
               title={labels?.addressLabel}

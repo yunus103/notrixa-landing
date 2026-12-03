@@ -16,10 +16,10 @@ export function CalcCard({ labels }: { labels: CalcCardLabels }) {
   if (!result) {
     if (!labels.promptText && !labels.promptLabel) return null;
     return (
-      <div className="flex flex-col items-start gap-2 rounded-2xl border border-line bg-surface-2 px-5 py-4">
+      <div className="flex flex-col items-start gap-2 rounded-lg border border-line bg-surface-2 px-5 py-4">
         {labels.promptText && <p className="text-[13px] leading-relaxed text-fg-muted">{labels.promptText}</p>}
         {labels.promptLabel && (
-          <Link href="/#iade-maliyeti" className="cursor-pointer text-[13px] font-medium text-fg underline underline-offset-4 hover:text-accent">
+          <Link href="/#iade-maliyeti" className="cursor-pointer text-[13px] font-medium text-fg underline decoration-line-strong underline-offset-4 hover:text-link hover:decoration-current">
             {labels.promptLabel} →
           </Link>
         )}
@@ -33,7 +33,7 @@ export function CalcCard({ labels }: { labels: CalcCardLabels }) {
       initial={reduceMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: "easeOut" }}
-      className="rounded-2xl border border-[color-mix(in_oklab,var(--warn)_22%,var(--line))] bg-surface-2 bg-[radial-gradient(120%_90%_at_100%_0%,color-mix(in_oklab,var(--warn)_9%,transparent),transparent_65%)] p-5 sm:p-6"
+      className="rounded-lg border border-line bg-surface-2 p-5 sm:p-6"
     >
       <h2 id="demo-calc-title" className="text-[15px] font-semibold text-fg">
         {labels.title}
@@ -42,7 +42,7 @@ export function CalcCard({ labels }: { labels: CalcCardLabels }) {
       <div className="mt-4 flex flex-wrap items-end gap-x-8 gap-y-4">
         <div className="flex min-w-0 flex-col gap-1">
           <span className="text-[13px] text-fg-muted">{labels.yearlyLabel}</span>
-          <span className="font-mono text-[clamp(30px,3.4vw,40px)] leading-none font-semibold tracking-[-0.03em] text-warn tabular-nums">
+          <span className="font-mono text-[clamp(30px,3.4vw,40px)] leading-none font-semibold tracking-[-0.022em] text-warn tabular-nums">
             {formatNumber(result.yearlyLoss)} ₺
           </span>
         </div>
@@ -53,10 +53,10 @@ export function CalcCard({ labels }: { labels: CalcCardLabels }) {
       </div>
 
       <ul className="mt-5 flex flex-wrap gap-2 text-[13px]">
-        <li className="rounded-lg bg-surface-3 px-2.5 py-1.5 text-fg-faint">
+        <li className="rounded-sm bg-surface-3 px-2.5 py-1.5 text-fg-muted">
           <span className="font-mono text-fg tabular-nums">{formatNumber(result.monthlyOrders)}</span> {labels.ordersLabel}
         </li>
-        <li className="rounded-lg bg-surface-3 px-2.5 py-1.5 text-fg-faint">
+        <li className="rounded-sm bg-surface-3 px-2.5 py-1.5 text-fg-muted">
           <span className="font-mono text-fg tabular-nums">%{result.returnRate.toLocaleString("tr-TR")}</span> {labels.returnRateLabel}
         </li>
       </ul>

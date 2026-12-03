@@ -31,14 +31,14 @@ export function OrderFlow({ title }: { title?: string }) {
   const { step, reduceMotion } = useJourney(steps.length, { playing: inView, loop: true, stepMs: STEP_MS, holdMs: HOLD_MS });
 
   return (
-    <section ref={ref} aria-labelledby={title ? "demo-flow-title" : undefined} className="rounded-2xl border border-line bg-surface-1 p-5 sm:p-6">
+    <section ref={ref} aria-labelledby={title ? "demo-flow-title" : undefined} className="rounded-lg border border-line bg-surface-2 p-5 sm:p-6">
       {title && (
         <h2 id="demo-flow-title" className="text-[15px] font-semibold text-fg">
           {title}
         </h2>
       )}
 
-      <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[10px] border border-line bg-surface-2 px-3 py-2 text-[13px]">
+      <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-line bg-surface-3 px-3 py-2 text-[13px]">
         <Store aria-hidden className="size-3.5 text-fg-faint" />
         <span className="font-mono text-fg">{demoFlow.orderNo}</span>
         <span className="text-fg-muted">{demoFlow.customer}</span>
@@ -64,8 +64,8 @@ export function OrderFlow({ title }: { title?: string }) {
               <span
                 aria-hidden
                 className={cn(
-                  "grid size-7 place-items-center rounded-full border transition-colors duration-500 motion-reduce:transition-none",
-                  current ? "border-accent bg-accent-soft text-[#7fa2ff]" : reached ? "border-line-strong bg-surface-3 text-fg-muted" : "border-line bg-surface-2 text-fg-faint"
+                  "grid size-7 place-items-center rounded-md border transition-colors duration-500 motion-reduce:transition-none",
+                  current ? "border-accent bg-accent-soft text-link" : reached ? "border-line-strong bg-surface-3 text-fg-muted" : "border-line bg-surface-2 text-fg-faint"
                 )}
               >
                 <Icon className="size-3.5" />
@@ -73,7 +73,9 @@ export function OrderFlow({ title }: { title?: string }) {
               <div className={cn("flex min-w-0 flex-col gap-1 pt-0.5", !last && "pb-4")}>
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
                   <span className="text-[14px] font-medium text-fg">{item.text}</span>
-                  <StatusTag tone={item.tone}>{item.tag}</StatusTag>
+                  <StatusTag tone={item.tone} stamp={item.kind === "tag"}>
+                    {item.tag}
+                  </StatusTag>
                 </div>
                 <p className="text-[12px] text-fg-faint">
                   <span className="font-mono tabular-nums">{item.time}</span>
@@ -86,7 +88,7 @@ export function OrderFlow({ title }: { title?: string }) {
         })}
       </ol>
 
-      <p className="mt-4 font-mono text-[11px] text-fg-faint">{mockLabels.sample}</p>
+      <p className="mt-4 text-xs text-fg-faint">{mockLabels.sample}</p>
     </section>
   );
 }

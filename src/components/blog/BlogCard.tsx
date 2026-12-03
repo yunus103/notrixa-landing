@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SanityImage } from "@/components/ui/SanityImage";
 import { BlogMeta } from "@/components/blog/BlogMeta";
+import { NotrixaStamp } from "@/components/site/NotrixaStamp";
 import { cn } from "@/lib/utils";
 import type { BlogPost } from "@/types";
 
@@ -14,20 +15,13 @@ interface BlogCardProps {
   priority?: boolean;
 }
 
-// Shown when a post has no cover: the brand mark on a faint grid.
-function CoverFallback({ large }: { large?: boolean }) {
+// Shown when a post has no cover: the logo stamp and the category on a plain surface.
+function CoverFallback({ category, large }: { category?: string; large?: boolean }) {
   return (
-    <div aria-hidden className="absolute inset-0 grid place-items-center bg-spot">
-      <div className="absolute inset-0 bg-[linear-gradient(var(--line)_1px,transparent_1px),linear-gradient(90deg,var(--line)_1px,transparent_1px)] bg-size-[32px_32px] bg-position-[center] [mask-image:radial-gradient(65%_75%_at_50%_45%,#000_15%,transparent_80%)]" />
-      <div className="relative">
-        <span
-          className={cn(
-            "grid place-items-center bg-[linear-gradient(145deg,#2a2f38,#0c0e12)] shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_0_0_1px_rgba(255,255,255,0.08),0_18px_40px_-16px_rgba(61,109,255,0.45)]",
-            large ? "size-16 rounded-2xl" : "size-12 rounded-xl"
-          )}
-        >
-          <span className={cn("text-chrome font-bold", large ? "text-3xl" : "text-2xl")}>N</span>
-        </span>
+    <div aria-hidden className="absolute inset-0 flex items-end bg-surface-2 p-5 sm:p-6">
+      <div className="flex items-center gap-2.5">
+        <NotrixaStamp size={large ? 32 : 24} />
+        {category && <span className={cn("font-medium text-fg-muted", large ? "text-base" : "text-sm")}>{category}</span>}
       </div>
     </div>
   );
@@ -39,22 +33,22 @@ export function BlogCard({ post, featured, readingTimeSuffix, headingLevel: Head
   return (
     <article
       className={cn(
-        "group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface-1 transition-colors duration-200",
-        "hover:border-line-strong hover:bg-surface-2 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-3 has-[a:focus-visible]:outline-accent",
+        "relative flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface-2 transition-colors duration-150",
+        "hover:border-line-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-3 has-[a:focus-visible]:outline-accent",
         featured && "md:grid md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]"
       )}
     >
-      <div className={cn("relative overflow-hidden border-b border-line bg-surface-2", featured ? "aspect-[16/8] sm:aspect-[16/10] md:aspect-auto md:min-h-[360px] md:border-r md:border-b-0" : "aspect-[16/8] sm:aspect-[16/10]")}>
+      <div className={cn("relative overflow-hidden border-b border-line bg-surface-3", featured ? "aspect-[16/8] sm:aspect-[16/10] md:aspect-auto md:min-h-[360px] md:border-r md:border-b-0" : "aspect-[16/8] sm:aspect-[16/10]")}>
         {post.mainImage?.asset ? (
           <SanityImage
             image={post.mainImage}
             fill
             priority={priority}
             sizes={featured ? "(max-width: 768px) 100vw, 60vw" : "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 420px"}
-            className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            className="object-cover"
           />
         ) : (
-          <CoverFallback large={featured} />
+          <CoverFallback category={post.category?.title} large={featured} />
         )}
       </div>
 
@@ -62,8 +56,8 @@ export function BlogCard({ post, featured, readingTimeSuffix, headingLevel: Head
         <BlogMeta post={post} readingTimeSuffix={readingTimeSuffix} />
         <Heading
           className={cn(
-            "font-semibold tracking-[-0.02em] text-balance text-fg",
-            featured ? "text-[clamp(22px,2.4vw,34px)] leading-[1.12] tracking-[-0.03em]" : "text-lg leading-snug sm:text-[19px]"
+            "font-semibold tracking-[-0.022em] text-balance text-fg",
+            featured ? "text-[clamp(22px,2.4vw,32px)] leading-[1.12]" : "text-lg leading-snug sm:text-[19px]"
           )}
         >
           {/* Stretched link: the whole card is clickable, the accessible name stays the title. */}
