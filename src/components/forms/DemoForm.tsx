@@ -1,6 +1,7 @@
 "use client";
 
 import { Clock } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { demoSchema, type DemoInput } from "@/lib/forms/validation";
@@ -11,6 +12,7 @@ import {
   ChipGroup,
   ConsentField,
   controlClass,
+  controlSurface,
   Field,
   fieldAria,
   FormAlert,
@@ -147,7 +149,7 @@ export function DemoForm({ labels, labelledBy, responseNote }: DemoFormProps) {
       <Field id={fieldId("message")} label={labels.messageLabel} error={error("message")} className="sm:col-span-2">
         <Textarea
           {...fieldAria(fieldId("message"), undefined, error("message"))}
-          className="min-h-28 text-base md:text-base"
+          className={cn("min-h-28 text-base md:text-base", controlSurface)}
           rows={4}
           placeholder={labels.messagePlaceholder}
           value={values.message}

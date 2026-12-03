@@ -25,15 +25,15 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
 
       <main className="flex flex-1 items-center">
         <Container className="py-[clamp(64px,10vw,140px)]">
-          <div className="mx-auto flex max-w-[600px] flex-col items-center text-center">
-            <span className="grid size-12 place-items-center rounded-lg bg-bad-soft text-bad">
-              <TriangleAlert aria-hidden className="size-6" />
+          <div className="max-w-[720px]">
+            <span className="grid size-12 place-items-center rounded-md border-2 border-bad bg-bad-soft text-bad">
+              <TriangleAlert aria-hidden className="size-6" strokeWidth={2.4} />
             </span>
-            <h1 className="mt-6 text-[clamp(34px,4vw,52px)] leading-[1.06] font-semibold tracking-[-0.022em] text-balance">Bu sayfa şu anda yüklenemedi</h1>
-            <p className="mt-5 max-w-[46ch] text-base leading-relaxed text-fg-muted sm:text-[17px]">
+            <h1 className="type-h1 mt-8 max-w-[14ch] text-fg">Bu sayfa şu anda yüklenemedi</h1>
+            <p className="type-lead mt-6 max-w-[46ch] text-fg-muted">
               Beklenmedik bir hata oluştu. Sayfayı yeniden yüklemeyi deneyin; sorun sürerse ana sayfadan devam edebilirsiniz.
             </p>
-            <div className="mt-9 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
+            <div className="mt-9 flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap">
               <button type="button" onClick={() => reset()} className={buttonStyles({ size: "lg" })}>
                 <RotateCcw aria-hidden className="size-4" />
                 Tekrar deneyin

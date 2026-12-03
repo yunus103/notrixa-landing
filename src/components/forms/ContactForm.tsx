@@ -1,11 +1,12 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { contactSchema, type ContactInput } from "@/lib/forms/validation";
 import type { ContactFormLabels } from "@/types";
 import { errorMessage } from "./errorMessage";
-import { ConsentField, controlClass, Field, fieldAria, FormAlert, FormSuccess, HoneypotField, SubmitButton } from "./FormFields";
+import { ConsentField, controlClass, controlSurface, Field, fieldAria, FormAlert, FormSuccess, HoneypotField, SubmitButton } from "./FormFields";
 import { useValidatedForm } from "./useValidatedForm";
 
 const initialValues: ContactInput = { name: "", email: "", phone: "", subject: "", message: "", consent: false };
@@ -87,7 +88,7 @@ export function ContactForm({ labels, successMessage, labelledBy }: ContactFormP
       <Field id={fieldId("message")} label={labels.messageLabel} error={error("message")} className="sm:col-span-2">
         <Textarea
           {...fieldAria(fieldId("message"), undefined, error("message"))}
-          className="min-h-36 text-base md:text-base"
+          className={cn("min-h-36 text-base md:text-base", controlSurface)}
           rows={5}
           placeholder={labels.messagePlaceholder}
           value={values.message}

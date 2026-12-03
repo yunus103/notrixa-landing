@@ -5,12 +5,12 @@ import { FinalCtaBand } from "./final-cta/FinalCtaBand";
 
 export function FinalCtaSection({ data }: { data: FinalCtaSectionData }) {
   return (
-    <Section id="iletisime-gecin" background="raised">
+    <Section id="iletisime-gecin" background="signal" className="overflow-x-clip">
       <FinalCtaBand calcLine={data.calcLine}>
-        <h2 className="max-w-[20ch] text-[clamp(30px,3.6vw,48px)] leading-[1.08] font-semibold tracking-[-0.022em] text-balance text-fg">{data.title}</h2>
-        {data.text && <p className="mt-5 max-w-[52ch] text-base leading-relaxed text-fg-muted sm:text-[17px]">{data.text}</p>}
+        <h2 className="type-h2 max-w-[18ch] text-balance text-fg">{data.title}</h2>
+        {data.text && <p className="type-lead mt-6 max-w-[52ch] text-fg-muted">{data.text}</p>}
         {(data.primaryButton || data.secondaryButton) && (
-          <div className="mt-8 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+          <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             {data.primaryButton && <ButtonLink button={data.primaryButton} size="lg" arrow className="w-full sm:w-auto" />}
             {data.secondaryButton && <ButtonLink button={data.secondaryButton} variant="secondary" size="lg" className="w-full sm:w-auto" />}
           </div>

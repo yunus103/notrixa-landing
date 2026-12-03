@@ -34,7 +34,7 @@ function selectCategory(slug: string | null) {
 }
 
 const chipClass =
-  "inline-flex h-10 items-center rounded-md border px-4 text-sm font-medium whitespace-nowrap transition-colors duration-150";
+  "inline-flex h-10 items-center rounded-md border-2 px-4 text-[14.5px] font-semibold whitespace-nowrap transition-colors duration-150";
 
 export function BlogFilter({ posts, categories, allLabel, filterLabel, readingTimeSuffix }: BlogFilterProps) {
   const current = useSyncExternalStore(subscribe, readCategory, () => null);
@@ -59,7 +59,8 @@ export function BlogFilter({ posts, categories, allLabel, filterLabel, readingTi
         onClick={() => selectCategory(slug)}
         className={cn(
           chipClass,
-          pressed ? "border-line-strong bg-surface-4 text-fg" : "border-line text-fg-muted hover:bg-surface-3 hover:text-fg"
+          // Pressed = solid accent block, like the primary button; the rest are outlines that firm up on hover.
+          pressed ? "border-accent bg-accent text-on-accent" : "border-line-strong text-fg-muted hover:border-fg hover:text-fg"
         )}
       >
         {label}

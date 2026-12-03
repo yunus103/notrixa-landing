@@ -15,14 +15,17 @@ interface BlogCardProps {
   priority?: boolean;
 }
 
-// Shown when a post has no cover: the logo stamp and the category on a plain surface.
+// Shown when a post has no cover: a solid accent block (signal on ink, ink on light bands) with the logo tile
+// and the category set large, so a cover-less post still reads as a poster rather than an empty box.
 function CoverFallback({ category, large }: { category?: string; large?: boolean }) {
   return (
-    <div aria-hidden className="absolute inset-0 flex items-end bg-surface-2 p-5 sm:p-6">
-      <div className="flex items-center gap-2.5">
-        <NotrixaStamp size={large ? 32 : 24} />
-        {category && <span className={cn("font-medium text-fg-muted", large ? "text-base" : "text-sm")}>{category}</span>}
-      </div>
+    <div aria-hidden className="absolute inset-0 flex flex-col justify-between bg-accent p-5 text-on-accent sm:p-6">
+      <NotrixaStamp size={large ? 36 : 28} />
+      {category && (
+        <span className={cn("font-extrabold leading-none tracking-[-0.025em] [font-stretch:110%]", large ? "text-[clamp(32px,3.6vw,48px)]" : "text-[clamp(26px,2.4vw,32px)]")}>
+          {category}
+        </span>
+      )}
     </div>
   );
 }
@@ -34,7 +37,7 @@ export function BlogCard({ post, featured, readingTimeSuffix, headingLevel: Head
     <article
       className={cn(
         "relative flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface-2 transition-colors duration-150",
-        "hover:border-line-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-3 has-[a:focus-visible]:outline-accent",
+        "hover:border-fg has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-3 has-[a:focus-visible]:outline-accent",
         featured && "md:grid md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]"
       )}
     >
@@ -56,8 +59,8 @@ export function BlogCard({ post, featured, readingTimeSuffix, headingLevel: Head
         <BlogMeta post={post} readingTimeSuffix={readingTimeSuffix} />
         <Heading
           className={cn(
-            "font-semibold tracking-[-0.022em] text-balance text-fg",
-            featured ? "text-[clamp(22px,2.4vw,32px)] leading-[1.12]" : "text-lg leading-snug sm:text-[19px]"
+            "text-balance text-fg",
+            featured ? "text-[clamp(24px,2.6vw,36px)] leading-[1.06] font-extrabold tracking-[-0.025em] [font-stretch:106%]" : "type-h3"
           )}
         >
           {/* Stretched link: the whole card is clickable, the accessible name stays the title. */}

@@ -6,7 +6,7 @@ import { contactPageQuery } from "@/sanity/lib/queries";
 import { buildMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { Container } from "@/components/site/Container";
-import { Card } from "@/components/site/Card";
+import { Section } from "@/components/site/Section";
 import { ButtonLink } from "@/components/site/ButtonLink";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -56,26 +56,27 @@ interface InfoItem {
   icon: React.ReactNode;
 }
 
+// Contact lines printed on the yellow band: label small, value big, an ink rule above. No card boxes.
 function InfoCard({ item }: { item: InfoItem }) {
   const content = (
     <>
-      <span className="grid size-10 shrink-0 place-items-center rounded-md border border-line bg-surface-3 text-fg-muted transition-colors group-hover:text-fg">
+      <span className="flex items-center gap-2 text-[13.5px] font-medium text-fg-muted">
         {item.icon}
+        {item.label}
       </span>
-      <span className="flex min-w-0 flex-col gap-0.5">
-        {item.label && <span className="text-[13px] text-fg-faint">{item.label}</span>}
-        <span className="text-[15px] font-medium break-words whitespace-pre-line text-fg">{item.value}</span>
+      <span className="text-[clamp(18px,1.6vw,22px)] leading-snug font-bold tracking-[-0.012em] break-words whitespace-pre-line text-fg decoration-2 underline-offset-4 [font-stretch:104%] group-hover:underline">
+        {item.value}
       </span>
     </>
   );
-  const classes = "group flex min-h-[72px] items-center gap-4 rounded-lg border border-line bg-surface-2 p-4";
+  const classes = "flex h-full flex-col gap-2 border-t-2 border-fg pt-4 pb-2";
 
   if (!item.href) return <div className={classes}>{content}</div>;
   return (
     <a
       href={item.href}
       {...(item.external && { target: "_blank", rel: "noopener noreferrer" })}
-      className={cn(classes, "transition-colors hover:border-line-strong hover:bg-surface-3")}
+      className={cn(classes, "group rounded-[2px]")}
     >
       {content}
     </a>
@@ -95,9 +96,9 @@ export default async function ContactPage() {
 
   const items: InfoItem[] = [];
   if (contact?.email)
-    items.push({ key: "email", label: labels?.emailLabel, value: contact.email, href: `mailto:${contact.email}`, icon: <Mail aria-hidden className="size-[18px]" /> });
+    items.push({ key: "email", label: labels?.emailLabel, value: contact.email, href: `mailto:${contact.email}`, icon: <Mail aria-hidden className="size-4" /> });
   if (contact?.phone)
-    items.push({ key: "phone", label: labels?.phoneLabel, value: contact.phone, href: `tel:${contact.phone.replace(/[^\d+]/g, "")}`, icon: <Phone aria-hidden className="size-[18px]" /> });
+    items.push({ key: "phone", label: labels?.phoneLabel, value: contact.phone, href: `tel:${contact.phone.replace(/[^\d+]/g, "")}`, icon: <Phone aria-hidden className="size-4" /> });
   if (contact?.whatsappNumber)
     items.push({
       key: "whatsapp",
@@ -105,27 +106,30 @@ export default async function ContactPage() {
       value: contact.whatsappNumber,
       href: whatsappHref(contact.whatsappNumber),
       external: true,
-      icon: <FaWhatsapp aria-hidden className="size-[18px]" />,
+      icon: <FaWhatsapp aria-hidden className="size-4" />,
     });
-  if (contact?.address) items.push({ key: "address", label: labels?.addressLabel, value: contact.address, icon: <MapPin aria-hidden className="size-[18px]" /> });
+  if (contact?.address) items.push({ key: "address", label: labels?.addressLabel, value: contact.address, icon: <MapPin aria-hidden className="size-4" /> });
 
   return (
-    <div className="relative">
-      <Container
-        className={cn(
-          "grid gap-12 pt-[clamp(40px,7vw,96px)] pb-[clamp(72px,10vw,140px)]",
-          showForm && "lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16 xl:gap-24"
-        )}
-      >
-        <div className={cn("flex flex-col gap-10", showForm && "lg:sticky lg:top-[calc(var(--header-offset)+40px)] lg:transition-[top] lg:duration-300 lg:ease-out motion-reduce:transition-none lg:self-start")}>
-          <div className="flex flex-col gap-5">
-            <Breadcrumbs className="mb-1" />
-            <h1 className="max-w-[16ch] text-[clamp(34px,4vw,52px)] leading-[1.06] font-semibold tracking-[-0.022em] text-balance">{title}</h1>
-            {subtitle && <p className="max-w-[46ch] text-base leading-relaxed text-fg-muted sm:text-[17px]">{subtitle}</p>}
+    <>
+      <section className="band-signal overflow-x-clip bg-bg text-fg">
+        <Container className="pt-[clamp(28px,4.5vw,56px)] pb-[clamp(48px,7vw,104px)]">
+          <Breadcrumbs className="mb-[clamp(28px,4vw,48px)]" />
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)] lg:items-end lg:gap-16">
+            <div>
+              <h1 className="type-h1 max-w-[16ch] text-fg">{title}</h1>
+              {subtitle && <p className="type-lead mt-6 max-w-[52ch] text-fg-muted">{subtitle}</p>}
+            </div>
+            {(data.demoText || data.demoButton?.href) && (
+              <div className="flex flex-col items-start gap-4">
+                {data.demoText && <p className="max-w-[44ch] text-[15px] leading-relaxed text-fg-muted">{data.demoText}</p>}
+                {data.demoButton?.href && <ButtonLink button={data.demoButton} variant="secondary" />}
+              </div>
+            )}
           </div>
 
           {items.length > 0 && (
-            <ul className={cn("grid gap-3", showForm ? "sm:grid-cols-2 lg:grid-cols-1" : "sm:grid-cols-2 lg:grid-cols-4")}>
+            <ul className="mt-[clamp(40px,6vw,72px)] grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
               {items.map((item) => (
                 <li key={item.key} className="min-w-0">
                   <InfoCard item={item} />
@@ -133,38 +137,36 @@ export default async function ContactPage() {
               ))}
             </ul>
           )}
+        </Container>
+      </section>
 
-          {(data.demoText || data.demoButton?.href) && (
-            <div className="flex flex-col items-start gap-4 border-t border-line pt-8">
-              {data.demoText && <p className="max-w-[44ch] text-sm leading-relaxed text-fg-muted">{data.demoText}</p>}
-              {data.demoButton?.href && <ButtonLink button={data.demoButton} variant="secondary" />}
+      {(showForm || mapSrc) && (
+        <Section containerClassName={cn("grid gap-10", showForm && mapSrc && "lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-12")}>
+          {showForm && data.form && (
+            // Forms always sit on label paper, here a white sheet on the ink band.
+            <div className="band-label rounded-[4px] bg-bg p-5 text-fg sm:p-8 lg:p-10">
+              {data.formTitle && (
+                <h2 id="contact-form-title" className="mb-6 text-[clamp(26px,2.6vw,36px)] leading-[1.04] font-extrabold tracking-[-0.024em] sm:mb-8">
+                  {data.formTitle}
+                </h2>
+              )}
+              <ContactForm labels={data.form} successMessage={data.successMessage} labelledBy={data.formTitle ? "contact-form-title" : undefined} />
             </div>
           )}
-        </div>
 
-        {showForm && data.form && (
-          <Card className="p-5 sm:p-8 lg:p-10">
-            {data.formTitle && (
-              <h2 id="contact-form-title" className="mb-6 text-xl font-semibold tracking-[-0.022em] sm:mb-8 sm:text-2xl">
-                {data.formTitle}
-              </h2>
-            )}
-            <ContactForm labels={data.form} successMessage={data.successMessage} labelledBy={data.formTitle ? "contact-form-title" : undefined} />
-          </Card>
-        )}
-
-        {mapSrc && (
-          <div className={cn("overflow-hidden rounded-lg border border-line", showForm && "lg:col-span-2")}>
-            <iframe
-              src={mapSrc}
-              title={labels?.addressLabel}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              className="block h-[320px] w-full border-0 sm:h-[400px]"
-            />
-          </div>
-        )}
-      </Container>
-    </div>
+          {mapSrc && (
+            <div className="min-h-[320px] overflow-hidden rounded-lg border border-line-strong sm:min-h-[400px]">
+              <iframe
+                src={mapSrc}
+                title={labels?.addressLabel}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="block h-full min-h-[320px] w-full border-0 sm:min-h-[400px]"
+              />
+            </div>
+          )}
+        </Section>
+      )}
+    </>
   );
 }

@@ -36,17 +36,17 @@ function PanelThumb() {
 
 export function DemoPreview({ title, items }: { title?: string; items: string[] }) {
   return (
-    <section aria-labelledby={title ? "demo-preview-title" : undefined} className="@container rounded-lg border border-line bg-surface-2 p-5 sm:p-6">
+    <section aria-labelledby={title ? "demo-preview-title" : undefined} className="@container p-5 sm:p-7">
       {title && (
-        <h2 id="demo-preview-title" className="text-[15px] font-semibold text-fg">
+        <h2 id="demo-preview-title" className="type-h3 text-fg">
           {title}
         </h2>
       )}
       <div className="mt-4 grid gap-5 @md:grid-cols-[minmax(0,1fr)_168px] @md:items-start">
         <ul className="flex flex-col gap-2.5">
           {items.map((item) => (
-            <li key={item} className="flex items-start gap-2.5 text-sm leading-relaxed text-fg-muted">
-              <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-ok" />
+            <li key={item} className="flex items-start gap-2.5 text-[15px] leading-relaxed text-fg-muted">
+              <Check aria-hidden strokeWidth={3} className="mt-1 size-4 shrink-0 text-ok" />
               {item}
             </li>
           ))}

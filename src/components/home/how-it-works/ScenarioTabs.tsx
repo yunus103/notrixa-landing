@@ -73,15 +73,15 @@ export function ScenarioTabs({ scenarios, active, progress, idBase, reduceMotion
               tabIndex={selected ? 0 : -1}
               onClick={() => onSelect(i, "click")}
               className={cn(
-                "flex flex-none flex-col rounded-md border px-3.5 py-2 text-left transition-colors duration-150 lg:rounded-lg lg:px-4 lg:py-3",
-                selected ? "border-line-strong bg-surface-2" : "border-line bg-transparent hover:border-line-strong hover:bg-surface-1"
+                "flex flex-none flex-col rounded-[4px] border-[1.5px] px-3.5 py-2 text-left transition-colors duration-150 lg:px-4 lg:py-3",
+                selected ? "border-ink bg-surface-2 lg:shadow-[4px_4px_0_0_var(--ink)]" : "border-ink/25 bg-transparent hover:border-ink hover:bg-surface-1"
               )}
             >
               <span className="flex items-center justify-between gap-3">
                 <span
                   className={cn(
-                    "text-sm leading-snug font-medium whitespace-nowrap lg:text-[15px] lg:whitespace-normal",
-                    selected ? "text-fg" : "text-fg-muted"
+                    "text-sm leading-snug whitespace-nowrap lg:text-[15px] lg:whitespace-normal",
+                    selected ? "font-bold text-fg" : "font-semibold text-fg-muted"
                   )}
                 >
                   {scenario.title}
@@ -89,8 +89,8 @@ export function ScenarioTabs({ scenarios, active, progress, idBase, reduceMotion
                 <span className="hidden flex-none font-mono text-xs text-fg-faint lg:inline">{scenario.orderNo}</span>
               </span>
               {selected && scenario.summary && <span className="mt-1 hidden text-sm leading-snug text-fg-muted lg:block">{scenario.summary}</span>}
-              <span aria-hidden className={cn("mt-2.5 hidden h-0.5 overflow-hidden bg-surface-4", selected && "lg:block")}>
-                <span className="block h-full bg-fg-muted transition-[width] duration-500 ease-out" style={{ width: `${selected ? progress * 100 : 0}%` }} />
+              <span aria-hidden className={cn("mt-2.5 hidden h-1 overflow-hidden rounded-[2px] bg-surface-4", selected && "lg:block")}>
+                <span className="block h-full bg-fg transition-[width] duration-500 ease-out" style={{ width: `${selected ? progress * 100 : 0}%` }} />
               </span>
             </button>
           );

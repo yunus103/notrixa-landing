@@ -33,7 +33,7 @@ export default async function BlogListPage() {
         backgroundImage={pageData?.heroImage}
       />
 
-      <Container className="py-[clamp(40px,6vw,88px)]">
+      <Container className="py-[clamp(48px,7vw,104px)]">
         {posts?.length ? (
           <BlogFilter
             posts={posts}
@@ -45,9 +45,9 @@ export default async function BlogListPage() {
         ) : (
           <div className="flex flex-col items-start gap-5">
             {pageData?.emptyTitle && (
-              <h2 className="text-[clamp(22px,2.4vw,30px)] leading-tight font-semibold tracking-[-0.022em] text-balance">{pageData.emptyTitle}</h2>
+              <h2 className="type-h2 max-w-[20ch] text-fg">{pageData.emptyTitle}</h2>
             )}
-            {pageData?.emptyText && <p className="max-w-[52ch] leading-relaxed text-fg-muted">{pageData.emptyText}</p>}
+            {pageData?.emptyText && <p className="type-lead max-w-[52ch] text-fg-muted">{pageData.emptyText}</p>}
             {pageData?.ctaLabel && pageData.ctaLink && (
               <ButtonLink button={{ label: pageData.ctaLabel, href: pageData.ctaLink }} className="mt-2" />
             )}

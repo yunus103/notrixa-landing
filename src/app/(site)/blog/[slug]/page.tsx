@@ -90,13 +90,13 @@ export default async function BlogPostPage({ params }: Props) {
           <BlogMeta
             post={post}
             readingTimeSuffix={pageData?.readingTimeSuffix}
-            className="text-sm"
+            className="text-sm text-fg-muted"
             categorySlot={
               post.category?.title && categorySlug ? (
                 <Link
                   href={`/blog?category=${encodeURIComponent(categorySlug)}`}
                   prefetch={false}
-                  className="inline-flex h-6 items-center rounded-sm bg-accent-soft px-2 text-[12.5px] leading-none font-medium text-link transition-colors hover:bg-accent hover:text-on-accent"
+                  className="inline-flex h-6 items-center rounded-sm bg-accent px-2 text-[12.5px] leading-none font-semibold text-on-accent transition-colors hover:bg-accent-hover"
                 >
                   {post.category.title}
                 </Link>
@@ -105,9 +105,9 @@ export default async function BlogPostPage({ params }: Props) {
           />
         </PageHero>
 
-        <Container className="pt-[clamp(32px,5vw,64px)]">
+        <Container className="pt-[clamp(32px,5vw,64px)] pb-[clamp(56px,8vw,112px)]">
           {post.mainImage?.asset && (
-            <div className="relative mx-auto mb-[clamp(36px,5vw,64px)] aspect-[16/9] max-w-[1120px] overflow-hidden rounded-lg border border-line bg-surface-2">
+            <div className="relative mx-auto mb-[clamp(36px,5vw,64px)] aspect-[16/9] max-w-[1120px] overflow-hidden rounded-lg bg-surface-2 shadow-window">
               <SanityImage image={post.mainImage} fill sizes="(max-width: 1200px) 100vw, 1120px" className="object-cover" priority />
             </div>
           )}
@@ -116,11 +116,11 @@ export default async function BlogPostPage({ params }: Props) {
             <RichText value={post.body} />
 
             {(post.seoTags?.length ?? 0) > 0 && (
-              <div className="mt-14 flex flex-col gap-3 border-t border-line pt-8">
-                {pageData?.tagsLabel && <h2 className="text-sm font-medium text-fg-faint">{pageData.tagsLabel}</h2>}
+              <div className="mt-14 flex flex-col gap-3 border-t-2 border-line-strong pt-8">
+                {pageData?.tagsLabel && <h2 className="text-[15px] font-bold tracking-normal text-fg">{pageData.tagsLabel}</h2>}
                 <ul className="flex flex-wrap gap-2">
                   {post.seoTags?.map((tag) => (
-                    <li key={tag} className="rounded-sm bg-surface-3 px-2 py-1 text-sm text-fg-muted">
+                    <li key={tag} className="rounded-sm border border-line-strong px-2 py-1 text-sm text-fg-muted">
                       {tag}
                     </li>
                   ))}
@@ -132,7 +132,7 @@ export default async function BlogPostPage({ params }: Props) {
               <Link
                 href="/blog"
                 prefetch={false}
-                className="group mt-10 inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-medium text-fg-muted transition-colors hover:text-fg"
+                className="group mt-10 inline-flex min-h-11 items-center gap-2 rounded-md text-[15px] font-semibold text-fg-muted transition-colors hover:text-fg"
               >
                 <ArrowLeft aria-hidden className="size-4 transition-transform group-hover:-translate-x-0.5 motion-reduce:transition-none" />
                 {pageData.backLabel}
@@ -143,10 +143,10 @@ export default async function BlogPostPage({ params }: Props) {
       </article>
 
       {relatedPosts?.length > 0 && (
-        <section aria-label={pageData?.relatedTitle} className="mt-[clamp(56px,8vw,112px)] border-t border-line py-[clamp(48px,7vw,96px)]">
+        <section aria-label={pageData?.relatedTitle} className="border-y border-line bg-surface-1 py-[clamp(56px,8vw,112px)]">
           <Container>
             {pageData?.relatedTitle && (
-              <h2 className="mb-8 text-[clamp(24px,2.6vw,34px)] font-semibold tracking-[-0.022em] text-balance">{pageData.relatedTitle}</h2>
+              <h2 className="type-h2 mb-[clamp(32px,4vw,56px)] max-w-[20ch] text-fg">{pageData.relatedTitle}</h2>
             )}
             {relatedPosts.length === 1 ? (
               <BlogCard post={relatedPosts[0]} featured headingLevel="h3" readingTimeSuffix={pageData?.readingTimeSuffix} />

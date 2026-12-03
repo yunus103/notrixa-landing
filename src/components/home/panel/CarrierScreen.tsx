@@ -81,7 +81,7 @@ export function CarrierScreen({ title, description }: ScreenProps) {
               <span
                 key={line.carrier}
                 aria-hidden
-                className="absolute size-2 -translate-1/2 rounded-full ring-2 ring-surface-1"
+                className="absolute size-2 -translate-1/2 rounded-full ring-2 ring-surface-2"
                 style={{ left: "100%", top: `${toY(line.values[line.values.length - 1])}%`, background: lineColors[i] }}
               />
             ))}

@@ -6,10 +6,10 @@ export function ScreenHeader({ title, description }: { title: string; descriptio
   return (
     <div className="flex items-start justify-between gap-4">
       <div className="min-w-0">
-        <p className="text-[15px] font-semibold tracking-[-0.01em] text-fg @3xl:text-[17px]">{title}</p>
+        <p className="text-[15px] font-bold tracking-[-0.012em] text-fg [font-stretch:104%] @3xl:text-[17px]">{title}</p>
         {description && <p className="mt-1 max-w-[62ch] text-[12.5px] leading-normal text-fg-muted @3xl:text-[13px]">{description}</p>}
       </div>
-      <span className="hidden shrink-0 rounded-sm border border-line px-2 py-1 text-[11.5px] text-fg-muted @xl:inline-block">{panelChrome.period}</span>
+      <span className="hidden shrink-0 rounded-sm border border-line-strong px-2 py-1 text-[11.5px] font-medium text-fg-muted @xl:inline-block">{panelChrome.period}</span>
     </div>
   );
 }
@@ -30,7 +30,7 @@ export function MockCard({ title, meta, children, className, bodyClassName }: Mo
   return (
     <div className={cn("min-w-0", className)}>
       <div className="flex items-center justify-between gap-3 border-b border-line pb-2.5 text-[12.5px]">
-        <span className="truncate font-medium text-fg">{title}</span>
+        <span className="truncate font-semibold text-fg">{title}</span>
         {meta && <span className="shrink-0 text-[11px] text-fg-faint">{meta}</span>}
       </div>
       <div className={cn("pt-3.5", bodyClassName)}>{children}</div>

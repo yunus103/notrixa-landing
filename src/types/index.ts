@@ -280,6 +280,7 @@ export interface ProblemSection extends Section {
   monthlyOrders?: CalculatorInput;
   returnRate?: CalculatorInput;
   perReturnLabel: string;
+  resultStamp?: string;
   breakdownLabel: string;
   monthlyLabel: string;
   yearlyLabel: string;
@@ -363,6 +364,7 @@ export interface ComparisonRow {
 
 export interface ComparisonSection extends Section {
   columnLabels?: { criterion?: string; inHouse: string; notrixa: string };
+  stamp?: string;
   rows?: ComparisonRow[];
   footnote?: string;
 }

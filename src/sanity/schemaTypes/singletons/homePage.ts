@@ -341,6 +341,13 @@ export const homePageType = defineType({
           initialValue: "Bir iadenin size maliyeti",
         }),
         defineField({
+          name: "resultStamp",
+          title: "Sonuç: maliyet mührü",
+          type: "string",
+          description: "İade maliyetinin üstüne basılan kırmızı mühür. Kısa tek kelime.",
+          initialValue: "İade",
+        }),
+        defineField({
           name: "breakdownLabel",
           title: "Sonuç: maliyet dağılımı yazısı",
           type: "string",
@@ -706,6 +713,13 @@ export const homePageType = defineType({
             defineField({ name: "inHouse", title: "Kendi ekibiniz sütunu", type: "string", validation: (Rule) => Rule.required(), initialValue: "Kendi ekibiniz" }),
             defineField({ name: "notrixa", title: "Notrixa sütunu", type: "string", validation: (Rule) => Rule.required(), initialValue: "Notrixa" }),
           ],
+        }),
+        defineField({
+          name: "stamp",
+          title: "Notrixa sütunu mühür metni",
+          type: "string",
+          description: "Notrixa sütununun üstüne basılan mühür. Kısa bir sonuç kelimesi olmalı.",
+          initialValue: "Onaylandı",
         }),
         defineField({
           name: "rows",

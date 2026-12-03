@@ -5,8 +5,13 @@ import { HONEYPOT_FIELD } from "@/lib/forms/validation";
 import { safeHref } from "@/lib/safe-href";
 import type { LinkButton } from "@/types";
 
+// Forms sit on label paper (band-label): white fields with a visible ink rule, 6px corners, ink focus.
+// Shared by inputs, selects and textareas; merged over the shadcn defaults.
+export const controlSurface =
+  "rounded-md border-[1.5px] border-fg/45 bg-surface-2 text-fg hover:border-fg focus-visible:border-accent aria-invalid:border-bad";
+
 // 16px text on every control: smaller sizes make iOS Safari zoom in on focus.
-export const controlClass = "h-12 text-base md:text-base";
+export const controlClass = cn("h-12 text-base md:text-base", controlSurface);
 
 const describedBy = (id: string, hint?: string, error?: string) =>
   [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
@@ -21,7 +26,7 @@ export const fieldAria = (id: string, hint?: string, error?: string) => ({
 function FieldError({ id, error }: { id: string; error?: string }) {
   if (!error) return null;
   return (
-    <p id={`${id}-error`} className="flex items-start gap-1.5 text-[13px] leading-snug text-bad">
+    <p id={`${id}-error`} className="flex items-start gap-1.5 text-[13.5px] leading-snug font-medium text-bad">
       <CircleAlert aria-hidden className="mt-px size-3.5 shrink-0" />
       {error}
     </p>
@@ -40,7 +45,7 @@ interface FieldProps {
 export function Field({ id, label, hint, error, className, children }: FieldProps) {
   return (
     <div className={cn("flex min-w-0 flex-col gap-2", className)}>
-      <label htmlFor={id} className="text-sm leading-snug font-medium text-fg">
+      <label htmlFor={id} className="text-[14.5px] leading-snug font-semibold text-fg">
         {label}
       </label>
       {children}
@@ -71,9 +76,8 @@ export function SelectField({ id, label, hint, error, className, value, placehol
           onChange={(event) => onChange(event.target.value)}
           className={cn(
             controlClass,
-            "w-full appearance-none rounded-md border border-line-strong bg-surface-1 pr-10 pl-3.5 transition-colors outline-none",
-            "hover:border-fg-faint focus-visible:border-accent focus-visible:ring-3 focus-visible:ring-accent/25 focus-visible:outline-none",
-            "aria-invalid:border-bad aria-invalid:ring-3 aria-invalid:ring-bad/20 [&>option]:bg-surface-2 [&>option]:text-fg",
+            "w-full appearance-none pr-10 pl-3.5 transition-colors outline-none",
+            "aria-invalid:ring-3 aria-invalid:ring-bad/20 [&>option]:bg-surface-2 [&>option]:text-fg",
             value ? "text-fg" : "text-fg-faint"
           )}
         >
@@ -86,7 +90,7 @@ export function SelectField({ id, label, hint, error, className, value, placehol
             </option>
           ))}
         </select>
-        <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-fg-muted" />
+        <ChevronDown aria-hidden strokeWidth={2.5} className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-fg" />
       </div>
     </Field>
   );
@@ -110,17 +114,18 @@ export function ChipGroup({ id, label, hint, error, options, value, onChange, cl
 
   return (
     <fieldset className={cn("flex min-w-0 flex-col gap-2", className)} aria-describedby={describedBy(id, hint, error)}>
-      <legend className="mb-2 text-sm leading-snug font-medium text-fg">{label}</legend>
+      <legend className="mb-2 text-[14.5px] leading-snug font-semibold text-fg">{label}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map((option, i) => (
           <label
             key={option}
             className={cn(
-              "relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border bg-surface-1 px-3.5 text-[15px] text-fg-muted transition-colors select-none",
-              "hover:border-fg-faint hover:text-fg",
-              "has-checked:border-accent has-checked:bg-accent-soft has-checked:text-fg",
-              "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent",
-              error ? "border-bad/70" : "border-line-strong"
+              "relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border-[1.5px] bg-surface-2 px-3.5 text-[15px] font-medium text-fg transition-colors select-none",
+              "hover:border-fg",
+              // Checked chips print solid, like a filled-in tag: accent fill with the accent's text colour.
+              "has-checked:border-accent has-checked:bg-accent has-checked:text-on-accent",
+              "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring",
+              error ? "border-bad" : "border-fg/45"
             )}
           >
             <input
@@ -130,7 +135,7 @@ export function ChipGroup({ id, label, hint, error, options, value, onChange, cl
               checked={value.includes(option)}
               onChange={(event) => toggle(option, event.target.checked)}
             />
-            <Check aria-hidden className="hidden size-3.5 text-link peer-checked:block" />
+            <Check aria-hidden strokeWidth={3} className="hidden size-3.5 peer-checked:block" />
             {option}
           </label>
         ))}
@@ -163,7 +168,7 @@ function ConsentText({ text, link }: { text: string; link?: LinkButton }) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="font-medium text-fg underline decoration-line-strong underline-offset-[3px] hover:decoration-fg"
+      className="font-semibold text-fg underline decoration-fg/45 decoration-[1.5px] underline-offset-[3px] hover:decoration-fg"
     >
       {link.label}
     </a>
@@ -190,9 +195,9 @@ export function ConsentField({ id, text, link, checked, error, onChange }: Conse
             checked={checked}
             onChange={(event) => onChange(event.target.checked)}
             className={cn(
-              "peer size-5 cursor-pointer appearance-none rounded-sm border bg-surface-1 transition-colors",
+              "peer size-5 cursor-pointer appearance-none rounded-sm border-[1.5px] bg-surface-2 transition-colors",
               "checked:border-accent checked:bg-accent",
-              error ? "border-bad" : "border-line-strong hover:border-fg-faint"
+              error ? "border-bad" : "border-fg/45 hover:border-fg"
             )}
           />
           <Check aria-hidden strokeWidth={3} className="pointer-events-none absolute hidden size-3.5 text-on-accent peer-checked:block" />
@@ -259,7 +264,7 @@ export function FormAlert({ message, retryLabel, onRetry }: FormAlertProps) {
   return (
     <div
       role="alert"
-      className="flex flex-col gap-3 rounded-lg border border-bad/30 bg-bad-soft p-4 text-sm leading-relaxed text-fg sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-3 rounded-[4px] border-[1.5px] border-bad bg-bad-soft p-4 text-sm leading-relaxed text-fg sm:flex-row sm:items-center sm:justify-between"
     >
       <p className="flex items-start gap-2">
         <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-bad" />
@@ -277,15 +282,15 @@ export function FormAlert({ message, retryLabel, onRetry }: FormAlertProps) {
 export function FormSuccess({ title, message }: { title: string; message?: string }) {
   return (
     <div role="status" className="flex flex-col items-start gap-5 py-6 sm:py-10">
-      <span className="grid size-12 place-items-center rounded-lg bg-ok-soft text-ok">
+      <span className="grid size-12 place-items-center rounded-md border-[1.5px] border-ok bg-ok-soft text-ok">
         <CircleCheck aria-hidden className="size-7" />
       </span>
       <div className="flex flex-col gap-2">
         {/* Focused on mount so keyboard and screen-reader users land on the result. */}
-        <h2 ref={(el) => el?.focus()} tabIndex={-1} className="text-2xl font-semibold tracking-[-0.022em] outline-none sm:text-[28px]">
+        <h2 ref={(el) => el?.focus()} tabIndex={-1} className="text-[clamp(26px,2.6vw,34px)] leading-[1.04] font-extrabold tracking-[-0.024em] outline-none">
           {title}
         </h2>
-        {message && <p className="max-w-[46ch] text-base leading-relaxed text-fg-muted">{message}</p>}
+        {message && <p className="type-lead max-w-[46ch] text-fg-muted">{message}</p>}
       </div>
     </div>
   );

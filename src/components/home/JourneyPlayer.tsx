@@ -26,7 +26,7 @@ const STEP_MS = 1600;
 const NEXT_SCENARIO_MS = 4200;
 
 const controlClass =
-  "grid size-10 flex-none place-items-center rounded-md border border-line bg-surface-2 text-fg-muted transition-colors hover:border-line-strong hover:bg-surface-3 hover:text-fg disabled:pointer-events-none disabled:opacity-35 lg:size-9";
+  "grid size-10 flex-none place-items-center rounded-md border-[1.5px] border-ink bg-surface-2 text-fg transition-colors hover:bg-ink hover:text-signal active:translate-y-px disabled:pointer-events-none disabled:opacity-35 lg:size-9";
 
 export function JourneyPlayer({ stages, scenarios, scenariosTitle, scenariosIntro, storeTitle, storeText, storeTags = [] }: JourneyPlayerProps) {
   const idBase = useId();
@@ -94,10 +94,10 @@ export function JourneyPlayer({ stages, scenarios, scenariosTitle, scenariosIntr
       <button type="button" onClick={() => goTo(step + 1)} disabled={finished} aria-label="Sonraki adım" className={controlClass}>
         <ChevronRight size={16} />
       </button>
-      <span aria-hidden className="ml-2 hidden h-1 flex-1 overflow-hidden rounded-sm bg-surface-4 sm:block">
-        <span className="block h-full bg-fg-muted transition-[width] duration-500 ease-out" style={{ width: `${(step / events.length) * 100}%` }} />
+      <span aria-hidden className="ml-2 hidden h-1.5 flex-1 overflow-hidden rounded-[2px] bg-surface-4 sm:block">
+        <span className="block h-full bg-fg transition-[width] duration-500 ease-out" style={{ width: `${(step / events.length) * 100}%` }} />
       </span>
-      <p className="ml-auto text-xs text-fg-muted tabular-nums sm:ml-2">
+      <p className="ml-auto font-mono text-xs text-fg-muted tabular-nums sm:ml-2">
         {step} / {events.length}
       </p>
     </div>
@@ -114,8 +114,8 @@ export function JourneyPlayer({ stages, scenarios, scenariosTitle, scenariosIntr
         <div className="flex min-w-0 flex-col gap-3 lg:gap-4">
           {(scenariosTitle || scenariosIntro) && (
             <div className="flex flex-col gap-1">
-              {scenariosTitle && <h3 className="text-lg leading-snug font-semibold tracking-[-0.015em] text-fg">{scenariosTitle}</h3>}
-              {scenariosIntro && <p className="text-sm leading-relaxed text-fg-muted">{scenariosIntro}</p>}
+              {scenariosTitle && <h3 className="type-h3 text-fg">{scenariosTitle}</h3>}
+              {scenariosIntro && <p className="text-[15px] leading-relaxed text-fg-muted">{scenariosIntro}</p>}
             </div>
           )}
           <ScenarioTabs
@@ -141,7 +141,7 @@ export function JourneyPlayer({ stages, scenarios, scenariosTitle, scenariosIntr
             labelledBy={`${idBase}-tab-${active}`}
             controls={controls}
           />
-          <p className="mt-2 text-xs text-fg-faint">{mockLabels.sample}</p>
+          <p className="mt-4 text-xs text-fg-faint">{mockLabels.sample}</p>
         </div>
       </div>
 

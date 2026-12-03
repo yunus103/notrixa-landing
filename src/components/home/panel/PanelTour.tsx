@@ -82,14 +82,18 @@ export function PanelTour({ items, label, workspace }: PanelTourProps) {
             "flex shrink-0 items-center whitespace-nowrap transition-colors duration-200",
             focusRing,
             set === "chips"
-              ? "h-10 snap-start gap-2 rounded-md border px-3.5 text-sm"
-              : "h-9 w-full gap-2.5 rounded-md px-2.5 text-left text-[13.5px]",
+              ? "h-10 snap-start gap-2 rounded-md border-2 px-3.5 text-sm font-semibold"
+              : "h-9 w-full gap-2.5 rounded-md px-2.5 text-left text-[13.5px] font-medium",
+            // Chips: the selected one is a solid signal block, like the primary button on ink.
             set === "chips" &&
-              (selected ? "border-line-strong bg-surface-3 text-fg" : "border-line text-fg-muted hover:border-line-strong hover:text-fg"),
-            set === "side" && (selected ? "bg-surface-3 text-fg" : "text-fg-muted hover:bg-surface-2 hover:text-fg")
+              (selected ? "border-accent bg-accent text-on-accent" : "border-line-strong text-fg-muted hover:border-fg hover:text-fg"),
+            set === "side" && (selected ? "bg-surface-3 font-semibold text-fg" : "text-fg-muted hover:bg-surface-3 hover:text-fg")
           )}
         >
-          <span aria-hidden className={cn("[&>svg]:size-4", selected ? "text-fg" : "text-fg-faint")}>
+          <span
+            aria-hidden
+            className={cn("[&>svg]:size-4", set === "chips" ? (selected ? "text-on-accent" : "text-fg-faint") : selected ? "text-accent" : "text-fg-faint")}
+          >
             {item.icon}
           </span>
           {item.title}
@@ -113,14 +117,14 @@ export function PanelTour({ items, label, workspace }: PanelTourProps) {
         <span aria-hidden className="pointer-events-none absolute inset-y-0 -right-5 w-12 bg-linear-to-l from-bg to-transparent sm:-right-8" />
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-line bg-surface-1 shadow-window">
+      <div className="overflow-hidden rounded-lg bg-surface-2 shadow-window">
         <div className="lg:grid lg:grid-cols-[208px_minmax(0,1fr)]">
           <aside className="hidden flex-col border-r border-line lg:flex">
             <div className="flex items-center gap-2.5 border-b border-line px-4 py-3">
-              <span aria-hidden className="grid size-6 place-items-center rounded-sm bg-surface-3 text-[11px] font-medium text-fg">
+              <span aria-hidden className="grid size-6 place-items-center rounded-sm bg-accent text-[12px] font-extrabold text-on-accent">
                 {workspace.charAt(0).toLocaleUpperCase("tr-TR")}
               </span>
-              <span className="truncate text-[13px] text-fg">{workspace}</span>
+              <span className="truncate text-[13px] font-semibold text-fg">{workspace}</span>
             </div>
             <div role="tablist" aria-label={label} aria-orientation="vertical" onKeyDown={onKeyDown("side")} className="flex flex-col gap-0.5 p-2">
               {renderTabs("side")}

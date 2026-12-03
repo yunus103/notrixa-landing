@@ -1,27 +1,25 @@
 import { ButtonLink } from "@/components/site/ButtonLink";
-import { Container } from "@/components/site/Container";
+import { Section } from "@/components/site/Section";
 import type { FinalCtaSection } from "@/types";
 
-/** Closing demo call-to-action for inner pages; copy comes from the homepage "Son çağrı" group. */
+/** Closing demo call-to-action for inner pages, a yellow band like the home FinalCta; copy comes from the homepage "Son çağrı" group. */
 export function PageCta({ cta }: { cta?: Pick<FinalCtaSection, "title" | "text" | "primaryButton" | "secondaryButton"> | null }) {
   if (!cta?.title) return null;
 
   return (
-    <section className="border-t border-line bg-surface-1 py-[clamp(56px,8vw,112px)]">
-      <Container>
-        <div className="grid gap-8 md:grid-cols-[minmax(0,1.2fr)_auto] md:items-end">
-          <div>
-            <h2 className="max-w-[22ch] text-[clamp(28px,3.2vw,44px)] leading-[1.08] font-semibold tracking-[-0.022em] text-balance">{cta.title}</h2>
-            {cta.text && <p className="mt-4 max-w-[48ch] text-base leading-relaxed text-fg-muted sm:text-[17px]">{cta.text}</p>}
-          </div>
-          {(cta.primaryButton?.href || cta.secondaryButton?.href) && (
-            <div className="flex flex-wrap gap-3">
-              {cta.primaryButton?.href && <ButtonLink button={cta.primaryButton} size="lg" arrow className="w-full sm:w-auto" />}
-              {cta.secondaryButton?.href && <ButtonLink button={cta.secondaryButton} variant="secondary" size="lg" className="w-full sm:w-auto" />}
-            </div>
-          )}
+    <Section background="signal" className="overflow-x-clip">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-16">
+        <div>
+          <h2 className="type-h2 max-w-[18ch] text-fg">{cta.title}</h2>
+          {cta.text && <p className="type-lead mt-6 max-w-[52ch] text-fg-muted">{cta.text}</p>}
         </div>
-      </Container>
-    </section>
+        {(cta.primaryButton?.href || cta.secondaryButton?.href) && (
+          <div className="flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap">
+            {cta.primaryButton?.href && <ButtonLink button={cta.primaryButton} size="lg" arrow className="w-full min-[420px]:w-auto" />}
+            {cta.secondaryButton?.href && <ButtonLink button={cta.secondaryButton} variant="secondary" size="lg" className="w-full min-[420px]:w-auto" />}
+          </div>
+        )}
+      </div>
+    </Section>
   );
 }

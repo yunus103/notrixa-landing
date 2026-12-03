@@ -46,13 +46,13 @@ export function Footer({ settings, navigation }: { settings?: SiteSettings; navi
   const hasContact = contact?.email || contact?.phone || whatsapp || contact?.address;
 
   return (
-    <footer className="border-t border-line bg-bg">
+    <footer className="border-t border-line bg-surface-1">
       <Container className="grid gap-12 py-14 md:py-20 lg:grid-cols-12 lg:gap-8">
         <div className="flex flex-col gap-5 lg:col-span-4">
           <Link href="/" aria-label={`${settings?.siteName} ana sayfa`} className="self-start rounded-md">
             <Wordmark siteName={settings?.siteName} logo={settings?.logo} />
           </Link>
-          {settings?.footerText && <p className="max-w-[40ch] text-[14.5px] leading-relaxed text-fg-muted">{settings.footerText}</p>}
+          {settings?.footerText && <p className="max-w-[40ch] text-[15px] leading-relaxed text-fg-muted">{settings.footerText}</p>}
           {socialLinks.length > 0 && (
             <ul className="flex flex-wrap gap-2">
               {socialLinks.map((social) => {
@@ -64,7 +64,7 @@ export function Footer({ settings, navigation }: { settings?: SiteSettings; navi
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={social.platform}
-                      className="grid size-9 place-items-center rounded-md border border-line-strong text-fg-muted transition-colors hover:bg-surface-3 hover:text-fg"
+                      className="grid size-10 place-items-center rounded-md border-2 border-line-strong text-fg-muted transition-colors hover:border-fg hover:bg-fg hover:text-bg"
                     >
                       <Icon size={15} />
                     </a>
@@ -90,7 +90,7 @@ export function Footer({ settings, navigation }: { settings?: SiteSettings; navi
 
           {groups.map((group) => (
             <nav key={group.label} aria-label={group.label}>
-              <p className="mb-4 text-sm font-medium text-fg">{group.label}</p>
+              <p className="mb-4 text-[15px] font-bold text-fg">{group.label}</p>
               <ul className="flex flex-col lg:gap-3">
                 {group.subLinks?.map((item) => (
                   <li key={item.href}>

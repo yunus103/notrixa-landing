@@ -7,7 +7,7 @@ export function HowItWorks({ data, scenarios }: { data?: HowItWorksSection; scen
   if (!data?.enabled) return null;
 
   return (
-    <Section id="nasil-calisir">
+    <Section id="nasil-calisir" background="signal" className="overflow-x-clip">
       <SectionHeader title={data.title} lead={data.intro} />
       {scenarios.length > 0 && (
         <JourneyPlayer

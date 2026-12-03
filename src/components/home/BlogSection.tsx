@@ -22,7 +22,7 @@ export function BlogSection({ title, subtitle, allPostsButton, posts = [] }: Blo
   if (!title || visible.length === 0) return null;
 
   return (
-    <Section id="blog" background="raised">
+    <Section id="blog">
       <SectionHeader title={keepHyphenatedWords(title)} lead={subtitle}>
         {allPostsButton && <ButtonLink button={allPostsButton} variant="secondary" size="sm" className="self-start" />}
       </SectionHeader>

@@ -10,12 +10,13 @@ const legendDots = {
 } as const;
 
 // Fills the scenario column on desktop: where the selected order ends up, plus a key for the timeline colours.
+// A plain label without offset shadow: the order panel beside it is the focal label and carries the stamp.
 export function ScenarioOutcome({ scenario, finished }: { scenario: Scenario; finished: boolean }) {
   return (
-    <div className="rounded-lg border border-line bg-surface-2 p-4">
+    <div className="rounded-[4px] border-[1.5px] border-ink bg-surface-2 p-4">
       {scenario.result && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3.5">
-          <p className="text-sm text-fg-muted">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b-[1.5px] border-dashed border-line-strong pb-3.5">
+          <p className="text-sm font-semibold text-fg">
             {mockLabels.result} <span className="font-mono text-fg-faint">{scenario.orderNo}</span>
           </p>
           {finished ? (

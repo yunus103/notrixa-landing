@@ -10,16 +10,17 @@ type CalcCardLabels = NonNullable<DemoPage["calcCard"]>;
 
 // Shown only when the visitor used the homepage calculator in this tab. The result
 // lives in sessionStorage, so the card appears after hydration and fades in.
+// Renders as one block of the demo page's ink proof panel (the panel draws the frame and rules).
 export function CalcCard({ labels }: { labels: CalcCardLabels }) {
   const result = useCalcResult();
   const reduceMotion = useReducedMotion();
   if (!result) {
     if (!labels.promptText && !labels.promptLabel) return null;
     return (
-      <div className="flex flex-col items-start gap-2 rounded-lg border border-line bg-surface-2 px-5 py-4">
-        {labels.promptText && <p className="text-[13px] leading-relaxed text-fg-muted">{labels.promptText}</p>}
+      <div className="flex flex-col items-start gap-2 px-5 py-5 sm:px-7">
+        {labels.promptText && <p className="text-[14px] leading-relaxed text-fg-muted">{labels.promptText}</p>}
         {labels.promptLabel && (
-          <Link href="/#iade-maliyeti" className="cursor-pointer text-[13px] font-medium text-fg underline decoration-line-strong underline-offset-4 hover:text-link hover:decoration-current">
+          <Link href="/#iade-maliyeti" className="cursor-pointer text-[14px] font-semibold text-link underline decoration-[1.5px] underline-offset-4 hover:decoration-transparent">
             {labels.promptLabel} →
           </Link>
         )}
@@ -33,16 +34,16 @@ export function CalcCard({ labels }: { labels: CalcCardLabels }) {
       initial={reduceMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: "easeOut" }}
-      className="rounded-lg border border-line bg-surface-2 p-5 sm:p-6"
+      className="p-5 sm:p-7"
     >
-      <h2 id="demo-calc-title" className="text-[15px] font-semibold text-fg">
+      <h2 id="demo-calc-title" className="type-h3 text-fg">
         {labels.title}
       </h2>
 
       <div className="mt-4 flex flex-wrap items-end gap-x-8 gap-y-4">
         <div className="flex min-w-0 flex-col gap-1">
           <span className="text-[13px] text-fg-muted">{labels.yearlyLabel}</span>
-          <span className="font-mono text-[clamp(30px,3.4vw,40px)] leading-none font-semibold tracking-[-0.022em] text-warn tabular-nums">
+          <span className="font-mono text-[clamp(32px,3.6vw,44px)] leading-none font-semibold tracking-[-0.03em] text-bad tabular-nums">
             {formatNumber(result.yearlyLoss)} ₺
           </span>
         </div>
