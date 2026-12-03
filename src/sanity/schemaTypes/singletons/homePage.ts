@@ -13,6 +13,7 @@ import {
   Megaphone,
   Newspaper,
   Search,
+  Columns3,
 } from "lucide-react";
 import { keyed } from "../../lib/keyed";
 
@@ -91,6 +92,40 @@ const calculatorInput = (name: string, title: string, defaults: CalculatorInputD
     ],
   });
 
+// Exported so the dataset patch script appends the same texts the schema defaults to.
+export const NEW_FAQ_ITEMS = [
+  {
+    question: "Kapıda ödeme iadeleri nasıl azaltılır?",
+    answer:
+      "İlk adım, siparişi kargoya çıkmadan müşteriyle teyit etmektir: adres ve telefon düzeltilir, sahte ve iptal siparişler gönderilmez. Kargo yoldayken müşteriyi bilgilendirmek ve şubeye dönen gönderi için müşteriye yeniden ulaşmak teslim şansını artırır. Notrixa bu üç aşamayı sizin yerinize yürütür ve sonuçlarını panelinizde ölçer.",
+  },
+  {
+    question: "Sahte kapıda ödeme siparişleri nasıl ayıklanır?",
+    answer:
+      "Ekibimiz her kapıda ödemeli siparişte müşteriyi arayıp siparişi teyit eder. Siparişi vermediğini söyleyen müşterinin siparişi sahte olarak işaretlenir ve kargoya çıkmadan durdurulması için mağazanızdaki siparişe yazılır. Aynı ad ve telefonla 24 saat içinde gelen siparişler de muhtemel çift giriş olarak ayrıca gösterilir.",
+  },
+  {
+    question: "Şubede bekleyen kargolar neden iade olur, nasıl önlenir?",
+    answer:
+      "Müşteri adreste bulunamadığında ya da teslimat yapılamadığında kargo şubeye döner; gönderi bekleme süresi içinde alınmazsa size iade edilir. Notrixa'da şubeye dönen gönderi otomatik olarak takibe alınır, ekibimiz müşterinize ulaşıp şubeden teslim almayı ya da tekrar dağıtımı ayarlar. Bekleme süresi geri sayımla izlenir ve son günden önce uyarı verilir.",
+  },
+  {
+    question: "Kapıda ödeme iade maliyeti nasıl hesaplanır?",
+    answer:
+      "Bir iadenin maliyeti; gidiş ve dönüş kargo ücreti, kapıda ödeme hizmet bedeli, siparişi getiren reklam harcaması ve paketleme ile operasyon emeğinin toplamıdır. Bu tutarı aylık iade sayınızla çarptığınızda iadeye giden aylık bütçeyi görürsünüz. Bu sayfadaki iade maliyeti hesaplayıcısına kendi değerlerinizi girerek aylık ve yıllık tutarı hesaplayabilirsiniz.",
+  },
+  {
+    question: "Müşterilerim aranmaktan rahatsız olur mu?",
+    answer:
+      "Arama, müşterinizin verdiği siparişi teyit etmek ve teslimatı kolaylaştırmak için yapılır; adres ya da teslim zamanıyla ilgili bir sorun varsa müşteri bunu kargo yola çıkmadan iletebilir. Uygun olmadığını söyleyen müşteri, verdiği saatte yeniden aranır. Ulaşılamayan müşteriye ise WhatsApp ile kısa bir mesaj gönderilir.",
+  },
+  {
+    question: "Aramaları hangi saatlerde yapıyorsunuz?",
+    answer:
+      "Aramalar hafta içi ve cumartesi 09:00–18:00 arasında yapılır. Bu saatler dışında gelen siparişler bir sonraki çalışma saatinde aranır. Müşteriniz başka bir zaman isterse arama o saate ertelenir.",
+  },
+];
+
 export const homePageType = defineType({
   name: "homePage",
   title: "Ana Sayfa",
@@ -103,6 +138,7 @@ export const homePageType = defineType({
     { name: "howItWorks", title: "Nasıl çalışır", icon: Route },
     { name: "panel", title: "Panel", icon: LayoutDashboard },
     { name: "setup", title: "Kurulum ve entegrasyonlar", icon: Plug },
+    { name: "comparison", title: "Karşılaştırma", icon: Columns3 },
     { name: "references", title: "Referanslar", icon: Quote },
     { name: "security", title: "Güvenlik", icon: ShieldCheck },
     { name: "pricing", title: "Fiyatlandırma", icon: Tag },
@@ -127,14 +163,14 @@ export const homePageType = defineType({
           rows: 2,
           description: "Sayfanın en büyük başlığı. Kısa ve net tutun.",
           validation: (Rule) => Rule.required(),
-          initialValue: "Kapıda ödemeli siparişleriniz, teslim edilene kadar bizde.",
+          initialValue: "Kapıda ödemeli siparişlerinizi biz arıyoruz, iadeleriniz azalsın.",
         }),
         defineField({
           name: "titleHighlight",
           title: "Başlıkta vurgulanacak kısım",
           type: "string",
           description: "Ana başlıkta öne çıkarmak istediğiniz kelimeleri başlıkta yazdığınız şekliyle aynen girin. Boş bırakabilirsiniz.",
-          initialValue: "teslim edilene kadar",
+          initialValue: "iadeleriniz azalsın",
         }),
         defineField({
           name: "subtitle",
@@ -143,7 +179,7 @@ export const homePageType = defineType({
           rows: 4,
           description: "Başlığın altındaki paragraf.",
           initialValue:
-            "Sahte ve iptal siparişleri kargoya çıkmadan ayıklıyor, yoldaki müşterinizi bilgilendiriyor, şubeye dönen gönderiler için müşterinize yeniden ulaşıyoruz. Her siparişin sonucunu ve maliyetinize etkisini panelinizden canlı izlersiniz.",
+            "Siparişi kargoya çıkmadan önce müşterinizi arayıp onaylıyor, kargo yoldayken müşterinizi WhatsApp ile bilgilendiriyor, şubede bekleyen kargonuzu teslim alınana kadar takip ediyoruz. Her siparişin sonucu mağazanızdaki siparişin üzerine yazılır.",
         }),
         defineField({
           name: "primaryButton",
@@ -155,7 +191,7 @@ export const homePageType = defineType({
           name: "secondaryButton",
           title: "İkinci buton",
           type: "linkButton",
-          initialValue: { label: "Süreci inceleyin", href: "/#nasil-calisir" },
+          initialValue: { label: "İade maliyetinizi hesaplayın", href: "#iade-maliyeti" },
         }),
         defineField({
           name: "integrationsLabel",
@@ -325,6 +361,20 @@ export const homePageType = defineType({
           type: "string",
           validation: (Rule) => Rule.required(),
           initialValue: "Yılda iadeye giden",
+        }),
+        defineField({
+          name: "detailsLabel",
+          title: "Sonuç: detaylı maliyetler yazısı",
+          type: "string",
+          description: "Mobilde maliyet dağılımını açıp kapatan düğmenin yazısı.",
+          initialValue: "Detaylı maliyetler",
+        }),
+        defineField({
+          name: "resultCta",
+          title: "Sonuç: buton",
+          type: "linkButton",
+          description: "Hesaplama sonucunun altında görünen buton.",
+          initialValue: { label: "Bu tutarı nasıl düşürdüğümüzü demoda gösterelim", href: "/demo" },
         }),
         defineField({
           name: "footnote",
@@ -530,7 +580,7 @@ export const homePageType = defineType({
           initialValue: keyed("setupStep", [
             {
               title: "Kurulum linkini onaylayın",
-              description: "Shopify için mağazanıza özel uygulamayı, ikas için kurulum linkini size iletiriz. Onaylamanız yeterlidir.",
+              description: "Mağazanız için hazırladığımız kurulum linkini size iletiriz. Onaylamanız yeterlidir.",
             },
             {
               title: "Ayarları birlikte yapalım",
@@ -541,6 +591,15 @@ export const homePageType = defineType({
               description: "Ödemesi kapıda alınacak her sipariş saniyeler içinde panele gelir ve ekibimiz aramaya başlar.",
             },
           ]),
+        }),
+        defineField({
+          name: "setupNote",
+          title: "Kurulum süresi notu",
+          type: "text",
+          rows: 3,
+          description: "Kurulumun nasıl ve ne kadar sürede yapıldığını anlatan, tüm altyapılar için ortak açıklama.",
+          initialValue:
+            "Mağazanızın bağlantısını ekibimiz kurar; sizden yalnızca onay vermeniz beklenir ve birkaç dakika içinde kullanıma hazır olursunuz. Kullandığınız altyapı listede yoksa bize yazın, entegrasyonu birlikte değerlendirelim.",
         }),
         defineField({ name: "integrationsTitle", title: "Entegrasyonlar başlığı", type: "string", initialValue: "Mağaza altyapınız" }),
         defineField({
@@ -588,8 +647,28 @@ export const homePageType = defineType({
           name: "carriers",
           title: "Kargo firmaları",
           type: "array",
-          of: [defineArrayMember({ type: "string" })],
-          initialValue: ["Aras", "HepsiJET", "Yurtiçi", "MNG", "DHL eCommerce TR", "Sürat", "PTT", "Sendeo", "Kolay Gelsin", "ASE", "Eli Express"],
+          of: [
+            defineArrayMember({
+              type: "object",
+              name: "carrier",
+              title: "Kargo firması",
+              fields: [
+                defineField({ name: "name", title: "Firma adı", type: "string", validation: (Rule) => Rule.required() }),
+                defineField({
+                  name: "logo",
+                  title: "Logo",
+                  type: "image",
+                  description: "Şeffaf arka planlı SVG veya PNG. Boş bırakılırsa firma adı yazı olarak görünür.",
+                  fields: [defineField({ name: "alt", title: "Görsel açıklaması", type: "string" })],
+                }),
+              ],
+              preview: { select: { title: "name", media: "logo" } },
+            }),
+          ],
+          initialValue: keyed(
+            "carrier",
+            ["Aras", "HepsiJET", "Yurtiçi", "MNG", "DHL eCommerce TR", "Sürat", "PTT", "Sendeo", "Kolay Gelsin", "ASE", "Eli Express"].map((name) => ({ name }))
+          ),
         }),
         defineField({
           name: "carriersNote",
@@ -597,6 +676,86 @@ export const homePageType = defineType({
           type: "string",
           initialValue: "Kargo takibi için ayrıca bir hesap açmanız ya da ayar yapmanız gerekmez.",
         }),
+      ],
+    }),
+
+    // ─── Comparison ────────────────────────────────────────────────────────
+    defineField({
+      name: "comparison",
+      title: "Karşılaştırma bölümü",
+      description: "Kendi arama ekibiyle çalışmak ile Notrixa'yı karşılaştıran tablo.",
+      type: "object",
+      group: "comparison",
+      fields: [
+        enabled(),
+        sectionTitle("Kendi arama ekibinizle Notrixa arasındaki fark"),
+        sectionIntro("Kapıda ödemeli siparişleri kendi ekibinizle aramak ile bu işi Notrixa'ya bırakmak arasındaki temel farklar."),
+        defineField({
+          name: "columnLabels",
+          title: "Sütun başlıkları",
+          type: "object",
+          fields: [
+            defineField({ name: "criterion", title: "Konu sütunu", type: "string", description: "Boş bırakılabilir.", initialValue: "" }),
+            defineField({ name: "inHouse", title: "Kendi ekibiniz sütunu", type: "string", validation: (Rule) => Rule.required(), initialValue: "Kendi ekibiniz" }),
+            defineField({ name: "notrixa", title: "Notrixa sütunu", type: "string", validation: (Rule) => Rule.required(), initialValue: "Notrixa" }),
+          ],
+        }),
+        defineField({
+          name: "rows",
+          title: "Satırlar",
+          type: "array",
+          of: [
+            defineArrayMember({
+              type: "object",
+              name: "comparisonRow",
+              title: "Satır",
+              fields: [
+                defineField({ name: "label", title: "Konu", type: "string", validation: (Rule) => Rule.required() }),
+                defineField({ name: "inHouse", title: "Kendi ekibiniz", type: "text", rows: 2, validation: (Rule) => Rule.required() }),
+                defineField({ name: "notrixa", title: "Notrixa", type: "text", rows: 2, validation: (Rule) => Rule.required() }),
+              ],
+              preview: { select: { title: "label", subtitle: "notrixa" } },
+            }),
+          ],
+          initialValue: keyed("comparisonRow", [
+            {
+              label: "Personel ve işe alım",
+              inHouse: "Arama ekibinin maaşı, işe alımı ve eğitimi sizin sorumluluğunuzdadır.",
+              notrixa: "Aramaları Notrixa ekibi yapar; yalnızca panele alınan kapıda ödemeli siparişler için ödersiniz.",
+            },
+            {
+              label: "İzin ve hastalık günleri",
+              inHouse: "Çalışan izinli ya da hastayken aramalar aksar, siparişler bekler.",
+              notrixa: "Aramalar ekibimiz tarafından yürütülür, tek bir kişinin mesaisine bağlı kalmaz.",
+            },
+            {
+              label: "Ölçüm",
+              inHouse: "Hangi aramanın iadeyi önlediği çoğu zaman ölçülmez.",
+              notrixa: "Her arama sonucu kayda geçer; teslimat oranı, Toplam Katkı ve ROI panelinizde görünür.",
+            },
+            {
+              label: "Mağazaya kayıt",
+              inHouse: "Arama sonuçları mağazadaki siparişlere elle işlenir.",
+              notrixa: "Sonuç, mağazanızdaki siparişin üzerine etiket ve notla yazılır.",
+            },
+            {
+              label: "Ulaşılamayan müşteri",
+              inHouse: "Tekrar arama ve mesaj takibi ekibin hatırlamasına kalır.",
+              notrixa: "Ulaşılamayan müşteriye WhatsApp mesajı gider, erteleyen müşteri verdiği saatte yeniden aranır.",
+            },
+            {
+              label: "Şubede bekleyen kargo",
+              inHouse: "Şubeye dönen gönderi çoğu zaman fark edilmeden iade olur.",
+              notrixa: "Şubeye dönen kargo takibe alınır, ekibimiz müşterinize ulaşıp teslimi ayarlar.",
+            },
+            {
+              label: "Arama saatleri",
+              inHouse: "Ekibinizin mesai saatlerine bağlıdır.",
+              notrixa: "Hafta içi ve cumartesi 09:00–18:00",
+            },
+          ]),
+        }),
+        defineField({ name: "footnote", title: "Dipnot", type: "string", description: "Tablonun altında görünen küçük not. Boş bırakabilirsiniz." }),
       ],
     }),
 
@@ -774,6 +933,7 @@ export const homePageType = defineType({
               answer:
                 "Panelinizde her siparişin aşamasını, arama sonuçlarını, kargo durumunu ve raporları canlı görürsünüz. Toplam Katkı ve ROI, hizmetin işletmenize etkisini gösterir.",
             },
+            ...NEW_FAQ_ITEMS,
           ]),
         }),
       ],
@@ -792,6 +952,14 @@ export const homePageType = defineType({
         defineField({ name: "text", title: "Açıklama", type: "text", rows: 3, initialValue: "Mağazanızı ve sipariş hacminizi konuşalım; sürecin sizin için nasıl işleyeceğini panel üzerinde gösterelim." }),
         defineField({ name: "primaryButton", title: "Ana buton", type: "linkButton", initialValue: { label: "Demo talep edin", href: "/demo" } }),
         defineField({ name: "secondaryButton", title: "İkinci buton", type: "linkButton", initialValue: { label: "İletişime geçin", href: "/iletisim" } }),
+        defineField({
+          name: "calcLine",
+          title: "Hesaplayıcı sonucu satırı",
+          type: "string",
+          description:
+            "Yalnızca ziyaretçi sayfadaki iade maliyeti hesaplayıcısını kullandıysa görünür. {yearly} yazan yere ziyaretçinin hesapladığı yıllık tutar gelir; bu ifadeyi silmeyin.",
+          initialValue: "Hesabınıza göre yılda {yearly} iadeye gidiyor.",
+        }),
       ],
     }),
 

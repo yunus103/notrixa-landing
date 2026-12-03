@@ -5,6 +5,8 @@ import { cachedFetch } from "@/sanity/lib/client";
 import { demoPageQuery } from "@/sanity/lib/queries";
 import type { DemoPage } from "@/types";
 
+const tl = (value: number) => `${value.toLocaleString("tr-TR", { maximumFractionDigits: 0 })} ₺`;
+
 // If Sanity is unreachable, fall back to the length-limited checks instead of rejecting every request.
 async function loadSchema(): Promise<z.ZodType<z.output<typeof demoSchema>>> {
   try {
@@ -30,5 +32,14 @@ export const POST = createFormHandler({
     ["Kargo firmaları", data.carriers.join(", ")],
     ["Mesaj", data.message],
     ["KVKK onayı", "Verildi"],
+    ...(data.calc
+      ? ([
+          ["Hesaplayıcı: aylık sipariş", data.calc.monthlyOrders.toLocaleString("tr-TR")],
+          ["Hesaplayıcı: iade oranı", `%${data.calc.returnRate.toLocaleString("tr-TR")}`],
+          ["Hesaplayıcı: iade başı maliyet", tl(data.calc.perReturn)],
+          ["Hesaplayıcı: aylık kayıp", tl(data.calc.monthlyLoss)],
+          ["Hesaplayıcı: yıllık kayıp", tl(data.calc.yearlyLoss)],
+        ] satisfies [string, string][])
+      : []),
   ],
 });

@@ -19,6 +19,17 @@ const optionalText = (max: number) => z.string().trim().max(max, "tooLong");
 const choice = () => z.string().trim().min(1, "select").max(80, "tooLong");
 const email = () => z.string().trim().min(1, "required").max(254, "tooLong").pipe(z.email("email"));
 const consent = () => z.boolean().refine((value) => value, "consent");
+const amount = (max: number) => z.number().finite().min(0).max(max);
+
+// Return-cost calculator result the visitor carried over from the homepage (see calc-handoff.ts).
+// Bounds are generous ceilings that only reject nonsense, not the calculator's slider limits.
+const calcResult = z.object({
+  perReturn: amount(100_000),
+  monthlyLoss: amount(1_000_000_000),
+  yearlyLoss: amount(12_000_000_000),
+  monthlyOrders: amount(10_000_000),
+  returnRate: amount(100),
+});
 
 export const demoSchema = z.object({
   name: text(100, 2),
@@ -27,9 +38,10 @@ export const demoSchema = z.object({
   email: email(),
   platform: choice(),
   orders: choice(),
-  carriers: z.array(z.string().trim().min(1).max(80)).min(1, "select").max(30, "tooLong"),
+  carriers: z.array(z.string().trim().min(1).max(80)).max(30, "tooLong"),
   message: optionalText(2000),
   consent: consent(),
+  calc: calcResult.optional(),
 });
 
 const oneOf = (options: string[]) =>
@@ -41,7 +53,7 @@ export function demoSchemaWithOptions(options: { platform?: string[]; orders?: s
     platform: options.platform?.length ? oneOf(options.platform) : demoSchema.shape.platform,
     orders: options.orders?.length ? oneOf(options.orders) : demoSchema.shape.orders,
     carriers: options.carriers?.length
-      ? z.array(oneOf(options.carriers)).min(1, "select").max(30, "tooLong")
+      ? z.array(oneOf(options.carriers)).max(30, "tooLong")
       : demoSchema.shape.carriers,
   });
 }

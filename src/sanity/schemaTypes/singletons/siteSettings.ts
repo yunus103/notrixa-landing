@@ -100,6 +100,14 @@ export const siteSettingsType = defineType({
       initialValue: { label: "Demo talep edin", href: "/demo" },
     }),
     defineField({
+      name: "skipLinkLabel",
+      title: "İçeriğe geç bağlantısı",
+      type: "string",
+      group: "header",
+      description: "Klavyeyle gezinenler için sayfanın en üstünde, yalnızca odaklanınca görünen bağlantının yazısı.",
+      initialValue: "İçeriğe geç",
+    }),
+    defineField({
       name: "footerText",
       title: "Footer açıklaması",
       type: "text",

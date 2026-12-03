@@ -79,6 +79,7 @@ export interface SiteSettings {
   loginButton?: LinkButton;
   headerCta?: LinkButton;
   footerText?: string;
+  skipLinkLabel?: string;
   cookieBanner?: CookieBanner;
   defaultSeo?: {
     metaTitle?: string;
@@ -282,6 +283,8 @@ export interface ProblemSection extends Section {
   breakdownLabel: string;
   monthlyLabel: string;
   yearlyLabel: string;
+  detailsLabel?: string;
+  resultCta?: LinkButton;
   footnote?: string;
 }
 
@@ -333,14 +336,34 @@ export interface Integration {
   logo?: SanityImage;
 }
 
+export interface Carrier {
+  _key: string;
+  name: string;
+  logo?: SanityImage;
+}
+
 export interface SetupSection extends Section {
   steps?: TitleDescription[];
+  setupNote?: string;
   integrationsTitle?: string;
   integrations?: Integration[];
   carriersTitle?: string;
-  carriers?: string[];
+  carriers?: Carrier[];
   carriersNote?: string;
   soonLabel?: string;
+}
+
+export interface ComparisonRow {
+  _key: string;
+  label: string;
+  inHouse: string;
+  notrixa: string;
+}
+
+export interface ComparisonSection extends Section {
+  columnLabels?: { criterion?: string; inHouse: string; notrixa: string };
+  rows?: ComparisonRow[];
+  footnote?: string;
 }
 
 export interface ReferencesSection extends Section {
@@ -369,6 +392,8 @@ export interface FinalCtaSection extends Section {
   text?: string;
   primaryButton?: LinkButton;
   secondaryButton?: LinkButton;
+  /** Contains a {yearly} placeholder for the visitor's calculated yearly loss. */
+  calcLine?: string;
 }
 
 export interface BlogPreviewSection extends Section {
@@ -383,6 +408,7 @@ export interface HomePage {
   howItWorks?: HowItWorksSection;
   panel?: PanelSection;
   setup?: SetupSection;
+  comparison?: ComparisonSection;
   references?: ReferencesSection;
   security?: SecuritySection;
   pricing?: PricingSection;
@@ -441,6 +467,11 @@ export interface DemoPage {
   steps?: TitleDescription[];
   pointsTitle?: string;
   points?: string[];
+  responseNote?: string;
+  flowTitle?: string;
+  previewTitle?: string;
+  previewItems?: string[];
+  calcCard?: { title: string; yearlyLabel: string; monthlyLabel: string; note?: string };
   form?: DemoFormLabels;
   seo?: SeoSettings;
 }

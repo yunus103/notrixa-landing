@@ -37,7 +37,7 @@ export default async function HomePage() {
       ? blog.featuredPosts
       : await cachedFetch<BlogPost[]>(blogFallbackQuery, {}, { next: { tags: ["blog:list"] } });
 
-  const carriers = setup?.carriers ?? [];
+  const carriers = setup?.carriers?.map((carrier) => carrier.name) ?? [];
   const visibleStats = stats?.enabled ? stats : undefined;
 
   return (

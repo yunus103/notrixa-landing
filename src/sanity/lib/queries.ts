@@ -24,7 +24,7 @@ export const layoutQuery = groq`{
     contactInfo { phone, email, address, whatsappNumber, mapIframe },
     socialLinks[] { platform, url },
     gaId, gtmId, googleSearchConsoleId,
-    loginButton, headerCta, footerText,
+    loginButton, headerCta, footerText, skipLinkLabel,
     cookieBanner { title, text, acceptLabel, rejectLabel, settingsLabel, policyLink },
     defaultSeo { metaTitle, metaDescription },
     defaultOgImage ${imageFields}
@@ -43,7 +43,8 @@ export const homePageQuery = groq`*[_type == "homePage"][0] {
   problem,
   howItWorks,
   panel { ..., screens[] { ..., image ${imageFields} } },
-  setup { ..., integrations[] { ..., logo ${imageFields} } },
+  setup { ..., integrations[] { ..., logo ${imageFields} }, carriers[] { ..., logo ${imageFields} } },
+  comparison,
   references { ..., items[] { ..., logo ${imageFields} } },
   security,
   pricing,
@@ -61,7 +62,8 @@ export const homePageQuery = groq`*[_type == "homePage"][0] {
 }`;
 
 export const demoPageQuery = groq`*[_type == "demoPage"][0] {
-  title, intro, stepsTitle, steps[] { _key, title, description }, pointsTitle, points, form, seo
+  title, intro, stepsTitle, steps[] { _key, title, description }, pointsTitle, points,
+  responseNote, flowTitle, previewTitle, previewItems, calcCard, form, seo
 }`;
 
 export const aboutPageQuery = groq`*[_type == "aboutPage"][0] {
@@ -76,7 +78,7 @@ export const aboutPageQuery = groq`*[_type == "aboutPage"][0] {
 }`;
 
 // Inner pages (blog post, about) reuse the homepage closing call-to-action copy.
-export const pageCtaQuery = groq`*[_type == "homePage"][0].finalCta { title, text, primaryButton, secondaryButton }`;
+export const pageCtaQuery = groq`*[_type == "homePage"][0].finalCta { title, text, primaryButton, secondaryButton, calcLine }`;
 
 export const contactPageQuery = groq`*[_type == "contactPage"][0] {
   heroTitle, heroSubtitle,
