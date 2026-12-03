@@ -1,6 +1,6 @@
 import { StatusTag } from "@/components/site/StatusTag";
 import { mockLabels } from "@/content/scenarios";
-import { NotrixaMark } from "./NotrixaMark";
+import { NotrixaStamp } from "@/components/site/NotrixaStamp";
 import type { Scenario } from "@/types";
 
 const legendDots = {
@@ -12,7 +12,7 @@ const legendDots = {
 // Fills the scenario column on desktop: where the selected order ends up, plus a key for the timeline colours.
 export function ScenarioOutcome({ scenario, finished }: { scenario: Scenario; finished: boolean }) {
   return (
-    <div className="rounded-xl border border-line bg-surface-1 p-4">
+    <div className="rounded-lg border border-line bg-surface-2 p-4">
       {scenario.result && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3.5">
           <p className="text-sm text-fg-muted">
@@ -33,7 +33,7 @@ export function ScenarioOutcome({ scenario, finished }: { scenario: Scenario; fi
         {mockLabels.legend.map((item) => (
           <li key={item.tone} className="flex items-center gap-2 text-xs text-fg-muted">
             {item.tone === "accent" ? (
-              <NotrixaMark />
+              <NotrixaStamp size={14} />
             ) : (
               <span aria-hidden className={`mx-[3px] size-2 flex-none rounded-full ${legendDots[item.tone]}`} />
             )}

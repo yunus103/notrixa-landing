@@ -16,7 +16,7 @@ export const scenarios: Scenario[] = [
     events: [
       { _key: "e1", stage: 1, time: "14:02", text: "Sipariş mağazadan alındı", tag: "Yeni", tone: "neutral" },
       { _key: "e2", stage: 1, time: "14:09", text: "Müşteri arandı, adres düzeltildi", tag: "Onaylandı", tone: "ok" },
-      { _key: "e3", stage: 1, time: "14:09", text: "Mağazadaki siparişe etiket yazıldı", tag: "Notrixa: Onaylandı", tone: "neutral" },
+      { _key: "e3", stage: 1, time: "14:09", text: "Mağazadaki siparişe etiket yazıldı", tag: "Notrixa: Onaylandı", tone: "ok" },
       { _key: "e4", stage: 2, time: "2. gün 09:40", text: "Kargo yola çıktı, müşteriye WhatsApp gitti", tag: "Bilgilendirildi", tone: "neutral" },
       { _key: "e5", stage: 2, time: "3. gün 11:15", text: "Dağıtımda teslim edilemedi, şubeye döndü", tag: "Şubede", tone: "warn" },
       { _key: "e6", stage: 3, time: "3. gün 11:20", text: "Sipariş 3. aşamaya alındı", tag: "Şubede 3 gün", tone: "warn" },

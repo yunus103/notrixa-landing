@@ -27,7 +27,7 @@ export function CalculatorField({ input, value, onChange, className }: Calculato
         <label id={labelId} htmlFor={`${id}-number`} className="min-w-0 text-[15px] leading-snug font-medium text-fg">
           {input.label}
         </label>
-        <div className="flex h-9 shrink-0 items-center gap-1 rounded-[9px] border border-line-strong bg-surface-1 px-2.5 font-mono transition-colors focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/30">
+        <div className="flex h-9 shrink-0 items-center gap-1 rounded-md border border-line-strong bg-surface-1 px-2.5 transition-colors focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/30">
           <input
             id={`${id}-number`}
             type="text"

@@ -5,7 +5,6 @@ import { motion } from "framer-motion";
 import { StatusTag, type StatusTone } from "@/components/site/StatusTag";
 import { mockLabels } from "@/content/scenarios";
 import { cn } from "@/lib/utils";
-import { NotrixaMark } from "./NotrixaMark";
 import type { ScenarioEvent } from "@/types";
 
 const dotTones: Record<StatusTone, string> = {
@@ -17,11 +16,6 @@ const dotTones: Record<StatusTone, string> = {
 };
 
 export const isStoreWrite = (tag?: string) => tag?.startsWith("Notrixa:") ?? false;
-
-// Tags written back to the store get the accent tone so the sync step stands out.
-function eventTone(event: ScenarioEvent): StatusTone {
-  return isStoreWrite(event.tag) ? "accent" : (event.tone ?? "neutral");
-}
 
 const rowContent = "grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1 sm:grid-cols-[7rem_minmax(0,1fr)_auto]";
 const rowText = "col-span-2 row-start-2 text-[13.5px] leading-snug sm:col-span-1 sm:col-start-2 sm:row-start-1";
@@ -51,29 +45,29 @@ export function Timeline({ events, step, reduceMotion }: TimelineProps) {
       ref={viewport}
       tabIndex={0}
       aria-label={mockLabels.history}
-      className="h-[min(44vh,380px)] min-h-[220px] overflow-y-auto overscroll-contain px-4 [mask-image:linear-gradient(transparent,#000_14px,#000_calc(100%-22px),transparent)] sm:px-5 lg:h-[272px] lg:min-h-0 lg:[@media(max-height:800px)]:h-[224px]"
+      className="h-[min(44vh,380px)] min-h-[220px] overflow-y-auto overscroll-contain px-4 [mask-image:linear-gradient(transparent,black_14px,black_calc(100%-22px),transparent)] sm:px-5 lg:h-[272px] lg:min-h-0 lg:[@media(max-height:800px)]:h-[224px]"
     >
-      <ol className="py-3.5">
-        {played.map((event, i) => {
-          const tone = eventTone(event);
+      {/* Rows divided by hairlines like a log; the blue dot marks the step Notrixa wrote back to the store. */}
+      <ol className="divide-y divide-line py-1.5">
+        {played.map((event) => {
+          const tone = event.tone ?? "neutral";
+          const storeWrite = isStoreWrite(event.tag);
           return (
             <motion.li
               key={event._key}
               initial={reduceMotion ? false : { opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35, ease: [0.2, 0.7, 0.2, 1] }}
-              className="relative grid grid-cols-[12px_minmax(0,1fr)] gap-x-3 pb-3"
+              className="grid grid-cols-[12px_minmax(0,1fr)] gap-x-3 py-2.5"
             >
-              {(i < played.length - 1 || hasNext) && <span aria-hidden className="absolute top-4 bottom-0 left-[5.5px] w-px bg-line-strong" />}
               <span aria-hidden className="grid h-4 place-items-center">
-                <span className={cn("size-2 rounded-full ring-4 ring-surface-1", dotTones[tone])} />
+                <span className={cn("size-2 rounded-full", storeWrite ? "bg-accent" : dotTones[tone])} />
               </span>
               <div className={rowContent}>
-                <p className="font-mono text-[11px] text-fg-faint">{event.time}</p>
+                <p className="font-mono text-[11px] text-fg-faint tabular-nums">{event.time}</p>
                 <p className={cn(rowText, "text-fg")}>{event.text}</p>
                 {event.tag && (
-                  <StatusTag tone={tone} className="justify-self-end">
-                    {isStoreWrite(event.tag) && <NotrixaMark className="-ml-0.5 size-3 text-[8px]" />}
+                  <StatusTag tone={tone} stamp={storeWrite} className="justify-self-end">
                     {event.tag}
                   </StatusTag>
                 )}
@@ -82,13 +76,13 @@ export function Timeline({ events, step, reduceMotion }: TimelineProps) {
           );
         })}
         {hasNext && (
-          <li className="grid grid-cols-[12px_minmax(0,1fr)] gap-x-3">
+          <li className="grid grid-cols-[12px_minmax(0,1fr)] gap-x-3 py-2.5">
             <span aria-hidden className="grid h-4 place-items-center">
-              <span className="size-2 rounded-full border border-line-strong bg-surface-1 ring-4 ring-surface-1" />
+              <span className="size-2 rounded-full border border-line-strong" />
             </span>
             <div className={rowContent}>
-              <p className="font-mono text-[11px] text-fg-faint">{mockLabels.upNext}</p>
-              <span aria-hidden className={cn(rowText, "mt-1 h-2 w-40 max-w-full rounded-full bg-surface-3 sm:mt-0 sm:self-center")} />
+              <p className="text-[11px] text-fg-faint">{mockLabels.upNext}</p>
+              <span aria-hidden className={cn(rowText, "mt-1 h-2 w-40 max-w-full rounded-sm bg-surface-3 sm:mt-0 sm:self-center")} />
             </div>
           </li>
         )}

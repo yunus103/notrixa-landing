@@ -11,10 +11,10 @@ import { withUnit } from "./format";
 
 const costKeys: CalculatorCostKey[] = ["outboundShipping", "returnShipping", "codFee", "adCost", "operations"];
 
-// Segment colours follow the cost order; the two shipping legs share the blue family.
+// Segment colours follow the cost order; the two shipping legs share one blue at two strengths.
 const segmentColors: Record<CalculatorCostKey, string> = {
-  outboundShipping: "bg-accent",
-  returnShipping: "bg-[#7fa2ff]",
+  outboundShipping: "bg-link",
+  returnShipping: "bg-link/45",
   codFee: "bg-warn",
   adCost: "bg-bad",
   operations: "bg-fg-faint",
@@ -67,17 +67,18 @@ export function ReturnCostCalculator({ data }: { data: CalculatorSection }) {
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-5">
       {/* Mobile leads with the result; the cost inputs follow under a disclosure. */}
-      <div className="order-last flex flex-col rounded-2xl border border-line bg-surface-1 lg:order-none">
+      {/* Inputs sit in one calm outlined panel; only the result is a filled product-like card. */}
+      <div className="order-last flex flex-col rounded-lg border border-line lg:order-none">
         {collapsible && (
           <button
             type="button"
             aria-expanded={detailsOpen}
             aria-controls={detailsId}
             onClick={() => setDetailsOpen((open) => !open)}
-            className="flex min-h-14 items-center justify-between gap-4 rounded-2xl px-5 text-left text-[15px] font-medium text-fg outline-none focus-visible:ring-2 focus-visible:ring-accent/50 lg:hidden"
+            className="flex min-h-14 items-center justify-between gap-4 rounded-lg px-5 text-left text-[15px] font-medium text-fg outline-none focus-visible:ring-2 focus-visible:ring-accent/50 lg:hidden"
           >
             {data.detailsLabel}
-            <span className="flex items-center gap-3 font-mono text-sm text-fg-muted tabular-nums">
+            <span className="flex items-center gap-3 text-sm text-fg-muted tabular-nums">
               {withUnit(perReturn, currency)}
               <svg
                 aria-hidden="true"
@@ -117,7 +118,7 @@ export function ReturnCostCalculator({ data }: { data: CalculatorSection }) {
 
       <div
         className={cn(
-          "relative flex flex-col gap-6 overflow-hidden rounded-2xl border border-line bg-linear-to-b from-surface-2 to-surface-1 p-5 sm:p-[clamp(20px,2.4vw,32px)]",
+          "flex flex-col gap-6 rounded-lg border border-line bg-surface-2 p-5 sm:p-[clamp(20px,2.4vw,32px)]",
           "[@media(max-height:800px)]:gap-4 [@media(max-height:800px)]:sm:p-5"
         )}
       >
@@ -125,18 +126,18 @@ export function ReturnCostCalculator({ data }: { data: CalculatorSection }) {
           <p className="text-[15px] text-fg-muted">{data.perReturnLabel}</p>
           <p
             className={cn(
-              "mt-2 font-mono text-[clamp(48px,6.4vw,88px)] leading-[0.95] font-medium tracking-[-0.05em] whitespace-nowrap tabular-nums",
-              "[@media(max-height:800px)]:mt-1 [@media(max-height:800px)]:text-[clamp(40px,4.4vw,60px)]"
+              "mt-2 text-[clamp(44px,5.6vw,72px)] leading-none font-semibold tracking-[-0.022em] whitespace-nowrap tabular-nums",
+              "[@media(max-height:800px)]:mt-1 [@media(max-height:800px)]:text-[clamp(40px,4.4vw,56px)]"
             )}
           >
             <AnimatedNumber value={perReturn} />
-            <span className="ml-1.5 text-[0.42em] tracking-[-0.02em] text-fg-muted">{currency}</span>
+            <span className="ml-1.5 text-[0.42em] font-medium tracking-normal text-fg-muted">{currency}</span>
           </p>
         </div>
 
         <figure>
           <figcaption className="mb-2.5 text-[13px] text-fg-muted">{data.breakdownLabel}</figcaption>
-          <div aria-hidden="true" className="flex h-3 gap-0.5 overflow-hidden rounded-full bg-surface-4">
+          <div aria-hidden="true" className="flex h-3 gap-0.5 overflow-hidden rounded-sm bg-surface-4">
             {costs.map(({ key, value }) => (
               <span
                 key={key}
@@ -145,11 +146,11 @@ export function ReturnCostCalculator({ data }: { data: CalculatorSection }) {
               />
             ))}
           </div>
-          <ul className="mt-3 grid gap-x-6 gap-y-1.5 font-mono text-[13px] sm:grid-cols-2">
+          <ul className="mt-3 grid gap-x-6 gap-y-1.5 text-[13px] sm:grid-cols-2">
             {costs.map(({ key, input, value }) => (
               <li key={key} className="flex min-w-0 items-center justify-between gap-3 text-fg-muted">
                 <span className="flex min-w-0 items-center gap-2">
-                  <span aria-hidden="true" className={`${segmentColors[key]} size-2 shrink-0 rounded-[3px]`} />
+                  <span aria-hidden="true" className={`${segmentColors[key]} size-2 shrink-0 rounded-[2px]`} />
                   <span className="truncate">{input.legendLabel}</span>
                 </span>
                 <span className="shrink-0 text-fg tabular-nums">{withUnit(value, input.unit)}</span>
@@ -164,9 +165,9 @@ export function ReturnCostCalculator({ data }: { data: CalculatorSection }) {
           <CalculatorField input={data.returnRate} value={values.returnRate} onChange={set("returnRate")} className="xl:py-0!" />
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <LossBox label={data.monthlyLabel} value={monthly} unit={currency} />
-          <LossBox label={data.yearlyLabel} value={yearly} unit={currency} highlight />
+        <div className="grid grid-cols-2 gap-6 border-t border-line pt-4 [@media(max-height:800px)]:pt-3">
+          <LossFigure label={data.monthlyLabel} value={monthly} unit={currency} />
+          <LossFigure label={data.yearlyLabel} value={yearly} unit={currency} highlight />
         </div>
 
         <p role="status" className="sr-only">
@@ -176,7 +177,7 @@ export function ReturnCostCalculator({ data }: { data: CalculatorSection }) {
         {(data.resultCta || data.footnote) && (
           <div className="mt-auto flex flex-col gap-3">
             {data.resultCta && (
-              <ButtonLink button={data.resultCta} arrow className="h-auto min-h-11 w-full py-2.5 text-center whitespace-normal" />
+              <ButtonLink button={data.resultCta} className="h-auto min-h-11 w-full py-2.5 text-center whitespace-normal" />
             )}
             {data.footnote && <p className="hidden text-[12px] leading-normal text-fg-faint lg:block">{data.footnote}</p>}
           </div>
@@ -189,18 +190,18 @@ export function ReturnCostCalculator({ data }: { data: CalculatorSection }) {
   );
 }
 
-function LossBox({ label, value, unit, highlight }: { label: string; value: number; unit?: string; highlight?: boolean }) {
+// Plain figures on the card, no inner boxes; the yearly total carries the warn colour.
+function LossFigure({ label, value, unit, highlight }: { label: string; value: number; unit?: string; highlight?: boolean }) {
   return (
-    <div
-      className={cn(
-        "@container min-w-0 rounded-xl border px-4 py-3.5",
-        "[@media(max-height:800px)]:py-3",
-        highlight ? "border-accent/35 bg-accent-soft" : "border-line bg-surface-1"
-      )}
-    >
+    <div className="@container min-w-0">
       <p className="text-[13px] text-fg-muted">{label}</p>
-      {/* Font scales with the box width so eight-digit yearly totals never overflow. */}
-      <p className="mt-1 font-mono text-[clamp(16px,11cqi,30px)] leading-tight font-medium tracking-[-0.03em] whitespace-nowrap tabular-nums">
+      {/* Font scales with the column width so eight-digit yearly totals never overflow. */}
+      <p
+        className={cn(
+          "mt-1 leading-tight font-semibold tracking-[-0.022em] whitespace-nowrap tabular-nums",
+          highlight ? "text-[clamp(18px,12.5cqi,36px)] text-warn" : "text-[clamp(16px,10cqi,28px)] text-fg"
+        )}
+      >
         <AnimatedNumber value={value} unit={unit} />
       </p>
     </div>

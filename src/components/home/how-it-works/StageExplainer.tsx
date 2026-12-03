@@ -30,8 +30,8 @@ export function StageExplainer({ stages, current }: StageExplainerProps) {
                 onClick={() => setPinned({ stage: n, at: current })}
                 className="group block w-full rounded-sm text-left"
               >
-                <span className="block h-1 overflow-hidden rounded-full bg-surface-4">
-                  <span className={cn("block h-full rounded-full bg-accent transition-[width] duration-500", reached ? "w-full" : "w-0")} />
+                <span className="block h-1 overflow-hidden rounded-sm bg-surface-4">
+                  <span className={cn("block h-full bg-fg-muted transition-[width] duration-500", reached ? "w-full" : "w-0")} />
                 </span>
                 <span
                   className={cn(
@@ -39,7 +39,7 @@ export function StageExplainer({ stages, current }: StageExplainerProps) {
                     n === shown ? "text-fg" : reached ? "text-fg-muted" : "text-fg-faint"
                   )}
                 >
-                  <span className="font-mono text-fg-faint">{n}</span>
+                  <span className="text-fg-faint tabular-nums">{n}</span>
                   {stage.title}
                 </span>
               </button>

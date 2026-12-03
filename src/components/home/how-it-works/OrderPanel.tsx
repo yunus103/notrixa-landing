@@ -24,20 +24,20 @@ export function OrderPanel({ scenario, stages, step, reduceMotion, id, labelledB
   const currentStage = events[step - 1]?.stage ?? 1;
 
   return (
-    <div role="tabpanel" id={id} aria-labelledby={labelledBy} className="overflow-hidden rounded-2xl border border-line bg-surface-1 shadow-window">
+    <div role="tabpanel" id={id} aria-labelledby={labelledBy} className="overflow-hidden rounded-lg border border-line bg-surface-2 shadow-window">
       {/* Mobile: order and status on the first line, facts below. Wider: one line. */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b border-line px-4 py-3 sm:px-5">
         <p className="order-1 font-mono text-sm">
-          <span className="text-fg-faint">{mockLabels.order}</span> <span className="font-medium text-fg">{scenario.orderNo}</span>
+          <span className="font-sans text-fg-faint">{mockLabels.order}</span> <span className="font-medium text-fg">{scenario.orderNo}</span>
         </p>
-        <dl className="order-3 flex w-full min-w-0 flex-wrap gap-x-4 gap-y-1 font-mono text-xs sm:order-2 sm:w-auto">
+        <dl className="order-3 flex w-full min-w-0 flex-wrap gap-x-4 gap-y-1 text-xs sm:order-2 sm:w-auto">
           <div className="flex gap-1.5">
             <dt className="text-fg-faint">{mockLabels.total}</dt>
-            <dd className="text-fg-muted">{scenario.orderTotal}</dd>
+            <dd className="font-mono text-fg-muted tabular-nums">{scenario.orderTotal}</dd>
           </div>
           <div className="flex min-w-0 gap-1.5">
             <dt className="text-fg-faint">{mockLabels.carrier}</dt>
-            <dd className="truncate text-fg-muted">{scenario.carrier}</dd>
+            <dd className="truncate font-mono text-fg-muted">{scenario.carrier}</dd>
           </div>
         </dl>
         <span className="order-2 ml-auto sm:order-3">
@@ -46,7 +46,7 @@ export function OrderPanel({ scenario, stages, step, reduceMotion, id, labelledB
               {scenario.result}
             </StatusTag>
           ) : (
-            <StatusTag tone="accent" dot className="text-xs">
+            <StatusTag tone="neutral" dot className="text-xs">
               {mockLabels.inProgress}
             </StatusTag>
           )}
