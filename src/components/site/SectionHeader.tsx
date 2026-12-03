@@ -20,10 +20,10 @@ interface SectionHeaderProps {
 export function SectionHeader({ title, lead, align = "left", children, className }: SectionHeaderProps) {
   return (
     <div className={cn("mb-[clamp(32px,4.5vw,56px)]", layouts[align], className)}>
-      <h2 className="max-w-[22ch] text-[clamp(28px,3.2vw,44px)] leading-[1.1] font-semibold tracking-[-0.022em] text-fg">{title}</h2>
+      <h2 className="max-w-[22ch] text-[clamp(30px,calc(2.4vw+10px),48px)] leading-[1.05] font-semibold tracking-[-0.025em] text-fg">{title}</h2>
       {(lead || children) && (
         <div className={cn("flex flex-col gap-6", align === "center" && "items-center")}>
-          {lead && <p className="max-w-[60ch] text-base leading-relaxed text-fg-muted sm:text-[17px]">{lead}</p>}
+          {lead && <p className="max-w-[60ch] text-base leading-relaxed text-fg-muted lg:text-[17px]">{lead}</p>}
           {children}
         </div>
       )}

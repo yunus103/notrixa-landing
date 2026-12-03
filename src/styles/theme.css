@@ -1,5 +1,22 @@
+/* Schibsted Grotesk draws the lira sign (U+20BA) like a pound sign, so ₺ alone comes from a system sans.
+   Geist Mono's ₺ is correct, so the mono stack does not use this face. */
+@font-face {
+  font-family: "Notrixa TL";
+  src: local("Segoe UI"), local("HelveticaNeue"), local("Helvetica Neue"), local("Arial"), local("Roboto");
+  font-weight: 100 500;
+  unicode-range: U+20BA;
+}
+
+@font-face {
+  font-family: "Notrixa TL";
+  src: local("Segoe UI Semibold"), local("HelveticaNeue-Bold"), local("Helvetica Neue Bold"), local("Arial Bold"), local("Arial-BoldMT"),
+    local("Roboto Bold"), local("Roboto-Bold");
+  font-weight: 600 900;
+  unicode-range: U+20BA;
+}
+
 @theme inline {
-  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Notrixa TL", var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
   /* Data only: order ids, times, tracking numbers. Never for labels or UI copy. */
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 

@@ -44,13 +44,14 @@ export function HeroSection({ hero, integrations = [], soonLabel }: HeroSectionP
       <Container>
         <div className="grid gap-y-8 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:grid-rows-[auto_1fr] xl:gap-x-12 xl:gap-y-6">
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-end lg:gap-x-12 xl:block">
-            {/* Single colour, no highlighted phrase. Short-viewport xl size keeps the copy column within the window height. */}
-            <h1 className="max-w-[22ch] text-[clamp(34px,4vw,52px)] leading-[1.06] font-semibold tracking-[-0.022em] text-balance lg:max-w-none xl:[@media(max-height:800px)]:text-[clamp(36px,3vw,46px)]">
+            {/* Single colour, no highlighted phrase. At xl the window height is set by the viewport, not by this column,
+                so the larger size cannot push it below the fold (copy column ~515px vs window 548px at 1280×680). */}
+            <h1 className="max-w-[22ch] text-[clamp(34px,9vw,44px)] leading-[1.02] font-semibold tracking-[-0.025em] text-balance md:text-[clamp(40px,calc(3.4vw+8px),60px)] lg:max-w-none">
               {glueShortWords(hero.title)}
             </h1>
             <div className="xl:mt-5 xl:[@media(max-height:800px)]:mt-4">
               {hero.subtitle && (
-                <p className="max-w-[58ch] text-[15px] leading-relaxed text-fg-muted sm:text-base xl:text-[16.5px] xl:[@media(max-height:800px)]:text-[15.5px]">
+                <p className="max-w-[58ch] text-base leading-relaxed text-fg-muted sm:text-[17px] xl:text-[17.5px]">
                   {hero.subtitle}
                 </p>
               )}

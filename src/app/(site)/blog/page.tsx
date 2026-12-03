@@ -43,7 +43,7 @@ export default async function BlogListPage() {
             readingTimeSuffix={pageData?.readingTimeSuffix}
           />
         ) : (
-          <div className="flex flex-col items-start gap-5 border-t border-line pt-[clamp(28px,4vw,48px)]">
+          <div className="flex flex-col items-start gap-5">
             {pageData?.emptyTitle && (
               <h2 className="text-[clamp(22px,2.4vw,30px)] leading-tight font-semibold tracking-[-0.022em] text-balance">{pageData.emptyTitle}</h2>
             )}

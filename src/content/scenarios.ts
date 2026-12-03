@@ -62,6 +62,15 @@ export const scenarios: Scenario[] = [
   },
 ];
 
+// Single store order shown beside the final call to action.
+export const ctaOrder = {
+  orderNo: "#18480",
+  customer: "Zeynep A.",
+  city: "İzmir",
+  total: "1.249,90 ₺",
+  tag: "Notrixa: Onaylandı",
+};
+
 // Field labels of the mocked Notrixa order view and store admin row.
 export const mockLabels = {
   order: "Sipariş",

@@ -85,6 +85,26 @@
   mask-image: linear-gradient(#000 70%, transparent);
 }
 
+/* Thin neutral scrollbar for internal scroll areas (timelines, lists). Not for the page itself. */
+@utility scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border-radius: 9999px;
+  }
+}
+
 /* Horizontal scrollers (tabs on mobile) without a visible scrollbar */
 @utility scrollbar-none {
   scrollbar-width: none;

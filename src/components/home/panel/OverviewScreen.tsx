@@ -29,7 +29,7 @@ export function OverviewScreen({ title, description }: ScreenProps) {
                   </div>
                   <span aria-hidden className="mt-1.5 block h-2.5 rounded-sm bg-surface-4 @3xl:h-3">
                     <span
-                      className={cn("block h-full rounded-sm", last ? "bg-ok" : "bg-accent")}
+                      className={cn("block h-full rounded-sm", last ? "bg-ok" : "bg-fg-muted")}
                       style={{ width: `${share}%`, opacity: last ? 1 : 1 - i * 0.16 }}
                     />
                   </span>

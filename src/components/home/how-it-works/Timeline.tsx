@@ -27,8 +27,8 @@ interface TimelineProps {
   reduceMotion: boolean;
 }
 
-// Fixed-height history that scrolls internally and follows the newest step, so the
-// whole player stays within one screen. Only played steps are listed, plus the next one as a placeholder.
+// From lg up: fixed-height history that scrolls internally and follows the newest step, so the
+// whole player stays within one screen. Below lg it grows with the steps instead of leaving a gap. Only played steps are listed, plus the next one as a placeholder.
 export function Timeline({ events, step, reduceMotion }: TimelineProps) {
   const viewport = useRef<HTMLDivElement>(null);
   const played = events.slice(0, step);
@@ -45,7 +45,7 @@ export function Timeline({ events, step, reduceMotion }: TimelineProps) {
       ref={viewport}
       tabIndex={0}
       aria-label={mockLabels.history}
-      className="h-[min(44vh,380px)] min-h-[220px] overflow-y-auto overscroll-contain px-4 [mask-image:linear-gradient(transparent,black_14px,black_calc(100%-22px),transparent)] sm:px-5 lg:h-[272px] lg:min-h-0 lg:[@media(max-height:800px)]:h-[224px]"
+      className="min-h-[220px] px-4 [scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin] sm:px-5 lg:h-[272px] lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:[mask-image:linear-gradient(transparent,black_14px,black_calc(100%-22px),transparent)] lg:[@media(max-height:800px)]:h-[224px]"
     >
       {/* Rows divided by hairlines like a log; the blue dot marks the step Notrixa wrote back to the store. */}
       <ol className="divide-y divide-line py-1.5">

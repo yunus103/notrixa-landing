@@ -118,7 +118,7 @@ export function PanelTour({ items, label, workspace }: PanelTourProps) {
           <aside className="hidden flex-col border-r border-line lg:flex">
             <div className="flex items-center gap-2.5 border-b border-line px-4 py-3">
               <span aria-hidden className="grid size-6 place-items-center rounded-sm bg-surface-3 text-[11px] font-medium text-fg">
-                {workspace.charAt(0)}
+                {workspace.charAt(0).toLocaleUpperCase("tr-TR")}
               </span>
               <span className="truncate text-[13px] text-fg">{workspace}</span>
             </div>

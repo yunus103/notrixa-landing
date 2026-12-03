@@ -28,8 +28,8 @@ export default async function NotFound() {
       <main className="flex flex-1 items-center">
         <Container className="py-[clamp(64px,10vw,140px)]">
           <div className="mx-auto flex max-w-[640px] flex-col items-center text-center">
-            <p aria-hidden className="text-sm font-medium text-fg-faint">404</p>
-            <h1 className="mt-4 text-[clamp(34px,4vw,52px)] leading-[1.06] font-semibold tracking-[-0.022em] text-balance">Aradığınız sayfayı bulamadık</h1>
+            <p aria-hidden className="font-mono text-[clamp(88px,14vw,120px)] leading-none font-semibold tracking-[-0.04em] text-fg-faint">404</p>
+            <h1 className="mt-6 text-[clamp(34px,4vw,52px)] leading-[1.06] font-semibold tracking-[-0.022em] text-balance">Aradığınız sayfayı bulamadık</h1>
             <p className="mt-5 max-w-[48ch] text-base leading-relaxed text-fg-muted sm:text-[17px]">
               Adres değişmiş ya da sayfa kaldırılmış olabilir. Ana sayfadan devam edebilir veya aşağıdaki bağlantılardan birini kullanabilirsiniz.
             </p>
