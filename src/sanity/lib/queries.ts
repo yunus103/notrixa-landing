@@ -62,7 +62,7 @@ export const homePageQuery = groq`*[_type == "homePage"][0] {
 }`;
 
 export const demoPageQuery = groq`*[_type == "demoPage"][0] {
-  title, intro, stepsTitle, steps[] { _key, title, description }, pointsTitle, points,
+  title, intro,
   responseNote, flowTitle, previewTitle, previewItems, calcCard, form, seo
 }`;
 

@@ -56,7 +56,7 @@ export function SetupSection({ data }: { data: SetupSectionData }) {
                 )}
               </div>
               {integrations.length > 0 && (
-                <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
                   {integrations.map((item) => (
                     <IntegrationTile key={item._key} item={item} soonLabel={data.soonLabel} />
                   ))}

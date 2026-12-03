@@ -1,5 +1,4 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
-import { keyed } from "../../lib/keyed";
 import { CalendarCheck, FileText, ListChecks, Search } from "lucide-react";
 
 const label = (name: string, title: string, initialValue: string, description?: string) =>
@@ -35,54 +34,6 @@ export const demoPageType = defineType({
       group: "content",
       initialValue:
         "Formu doldurun, mağazanızı ve sipariş hacminizi konuşmak için sizi arayalım. Görüşmede hizmetin sizin için nasıl işleyeceğini panel üzerinde gösteririz.",
-    }),
-    defineField({
-      name: "stepsTitle",
-      title: "Sonraki adımlar başlığı",
-      type: "string",
-      group: "content",
-      initialValue: "Formu gönderdikten sonra",
-    }),
-    defineField({
-      name: "steps",
-      title: "Sonraki adımlar",
-      description: "Talep gönderildikten sonra sırasıyla neler olacağı.",
-      type: "array",
-      group: "content",
-      of: [
-        defineArrayMember({
-          type: "object",
-          name: "step",
-          fields: [
-            defineField({ name: "title", title: "Başlık", type: "string", validation: (Rule) => Rule.required() }),
-            defineField({ name: "description", title: "Açıklama", type: "text", rows: 2 }),
-          ],
-        }),
-      ],
-      initialValue: keyed("step", [
-        { title: "Talebinizi inceleriz", description: "Mağaza altyapınıza ve sipariş hacminize göre görüşmeye hazırlanırız." },
-        { title: "Sizi arayıp görüşme planlarız", description: "Belirttiğiniz numaradan size ulaşır, uygun bir görüşme zamanı belirleriz." },
-        { title: "Kurulumu birlikte planlarız", description: "Devam etmek isterseniz mağaza bağlantısını ve başlangıç tarihini birlikte netleştiririz." },
-      ]),
-    }),
-    defineField({
-      name: "pointsTitle",
-      title: "Maddeler başlığı",
-      type: "string",
-      group: "content",
-      initialValue: "Görüşmede neler konuşacağız",
-    }),
-    defineField({
-      name: "points",
-      title: "Maddeler",
-      type: "array",
-      group: "content",
-      of: [defineArrayMember({ type: "string" })],
-      initialValue: [
-        "Mağazanızdaki kapıda ödeme sürecini birlikte inceleriz.",
-        "Panelde örnek siparişler üzerinden aşamaları gösteririz.",
-        "Fiyatlandırmayı sipariş hacminize göre netleştiririz.",
-      ],
     }),
     defineField({
       name: "responseNote",
@@ -185,13 +136,6 @@ export const demoPageType = defineType({
           "Eli Express",
           "Diğer",
         ]),
-        defineField({
-          name: "carrierPlaceholder",
-          title: "Kargo firması örnek yazısı (kullanılmıyor)",
-          type: "string",
-          hidden: true,
-          initialValue: "Ör. Aras, Yurtiçi",
-        }),
         label("messageLabel", "Mesaj alanı", "Eklemek istedikleriniz (isteğe bağlı)"),
         label("messagePlaceholder", "Mesaj örnek yazısı", "Sorularınızı ya da mevcut sürecinizi kısaca yazabilirsiniz."),
         label("consentText", "Onay kutusu metni", "Kişisel verilerimin KVKK Aydınlatma Metni kapsamında işlenmesini kabul ediyorum."),

@@ -465,10 +465,6 @@ export interface DemoFormLabels extends FormMessages {
 export interface DemoPage {
   title: string;
   intro?: string;
-  stepsTitle?: string;
-  steps?: TitleDescription[];
-  pointsTitle?: string;
-  points?: string[];
   responseNote?: string;
   flowTitle?: string;
   previewTitle?: string;
