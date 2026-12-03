@@ -4,11 +4,6 @@
   to { opacity: 1; }
 }
 
-@keyframes ping-ring {
-  70% { box-shadow: 0 0 0 6px transparent; }
-  100% { box-shadow: 0 0 0 0 transparent; }
-}
-
 @keyframes marquee {
   to { transform: translateX(-50%); }
 }
@@ -21,27 +16,21 @@
   from { opacity: 0; transform: translateY(-12px); }
 }
 
-/* Headline gradient used on highlighted words */
+/* Legacy class names kept so components compile; Grafit has no gradient text, spotlight or glow.
+   Prefer removing these classes over using them in new code. */
 @utility text-chrome {
-  background-image: var(--chrome);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
+  color: var(--fg);
 }
 
-/* Soft blue glow from the top centre (hero) */
 @utility bg-spot {
-  background-image: var(--spot);
+  background-image: none;
 }
 
-/* Accent glow from the top-right corner over a surface (final CTA card) */
 @utility bg-accent-glow {
-  background-image: radial-gradient(80% 120% at 100% 0%, var(--accent-soft), transparent 60%);
+  background-image: none;
 }
 
-/* Small live dot with an expanding ring; set the colour with text-* (e.g. text-ok) */
+/* Small static status dot; set the colour with text-* (e.g. text-ok). Never animated. */
 @utility live-dot {
   display: inline-block;
   width: 6px;
@@ -49,8 +38,6 @@
   flex: none;
   border-radius: 9999px;
   background: currentColor;
-  box-shadow: 0 0 0 0 currentColor;
-  animation: ping-ring 2s infinite;
 }
 
 /* Infinite horizontal marquee. Markup: .marquee > .marquee-track > [items twice].
@@ -83,23 +70,13 @@
   animation: slide-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-/* Product window tilt: wrap in .tilt-stage, set data-in="true" on .tilt-in when in view */
+/* Legacy: product mocks no longer tilt in. Kept as no-ops so markup compiles. */
 @utility tilt-stage {
-  perspective: 2000px;
+  perspective: none;
 }
 
 @utility tilt-in {
-  transform: rotateX(8deg);
-  transform-origin: 50% 0;
-  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
-
-  &[data-in="true"] {
-    transform: none;
-  }
-
-  @media (max-width: 899px) {
-    transform: none;
-  }
+  transform: none;
 }
 
 /* Fades the bottom edge of a scrolling list into its background */
@@ -166,12 +143,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .marquee-track,
-  .live-dot,
   .animate-wave,
   .animate-slide-in {
     animation: none !important;
-  }
-  .tilt-in {
-    transform: none;
   }
 }

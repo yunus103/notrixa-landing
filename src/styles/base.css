@@ -14,12 +14,12 @@
     text-rendering: optimizeLegibility;
   }
   ::selection {
-    background: color-mix(in oklab, var(--accent) 45%, transparent);
+    background: color-mix(in oklab, var(--accent) 40%, transparent);
     color: var(--fg);
   }
   :focus-visible {
     outline: 2px solid var(--accent) !important;
-    outline-offset: 3px;
+    outline-offset: 2px;
   }
   /* Skip-link target receives programmatic focus; an outline around all content is noise. */
   main[tabindex="-1"]:focus,
@@ -45,8 +45,15 @@
   }
   h1,
   h2,
-  h3 {
+  h3,
+  h4 {
+    font-weight: 600;
+    letter-spacing: -0.022em;
     text-wrap: balance;
+  }
+  a:not([class]) {
+    color: var(--link);
+    text-underline-offset: 3px;
   }
 }
 

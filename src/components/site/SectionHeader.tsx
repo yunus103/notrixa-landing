@@ -1,10 +1,11 @@
 import { cn } from "@/lib/utils";
 
 const layouts = {
-  // Title left, lead right on desktop (prototype default)
-  split: "grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] md:items-end md:gap-8",
-  left: "flex flex-col gap-5",
-  center: "flex flex-col items-center gap-5 text-center",
+  // Default: title with the lead stacked below.
+  left: "flex flex-col gap-4",
+  // Title left, lead right on desktop. Use sparingly, not as the default rhythm.
+  split: "grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] md:items-end md:gap-8",
+  center: "flex flex-col items-center gap-4 text-center",
 };
 
 interface SectionHeaderProps {
@@ -16,13 +17,13 @@ interface SectionHeaderProps {
   className?: string;
 }
 
-export function SectionHeader({ title, lead, align = "split", children, className }: SectionHeaderProps) {
+export function SectionHeader({ title, lead, align = "left", children, className }: SectionHeaderProps) {
   return (
-    <div className={cn("mb-[clamp(36px,5vw,64px)]", layouts[align], className)}>
-      <h2 className="max-w-[18ch] text-[clamp(30px,4vw,54px)] leading-[1.04] font-semibold tracking-[-0.035em]">{title}</h2>
+    <div className={cn("mb-[clamp(32px,4.5vw,56px)]", layouts[align], className)}>
+      <h2 className="max-w-[22ch] text-[clamp(28px,3.2vw,44px)] leading-[1.1] font-semibold tracking-[-0.022em] text-fg">{title}</h2>
       {(lead || children) && (
         <div className={cn("flex flex-col gap-6", align === "center" && "items-center")}>
-          {lead && <p className="max-w-[46ch] text-base leading-relaxed text-fg-muted sm:text-[17px]">{lead}</p>}
+          {lead && <p className="max-w-[60ch] text-base leading-relaxed text-fg-muted sm:text-[17px]">{lead}</p>}
           {children}
         </div>
       )}

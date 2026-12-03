@@ -1,10 +1,12 @@
 import { cn } from "@/lib/utils";
 import { Container } from "./Container";
 
+// Flat tones only. Alternate default/raised between neighbouring sections for rhythm.
+// "spot" is a legacy key kept for compatibility; it renders like default.
 const backgrounds = {
   default: "",
   raised: "border-y border-line bg-surface-1",
-  spot: "bg-spot",
+  spot: "",
 };
 
 interface SectionProps {

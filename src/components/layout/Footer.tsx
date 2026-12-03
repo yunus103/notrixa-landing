@@ -46,7 +46,7 @@ export function Footer({ settings, navigation }: { settings?: SiteSettings; navi
   const hasContact = contact?.email || contact?.phone || whatsapp || contact?.address;
 
   return (
-    <footer className="border-t border-line bg-surface-1">
+    <footer className="border-t border-line bg-bg">
       <Container className="grid gap-12 py-14 md:py-20 lg:grid-cols-12 lg:gap-8">
         <div className="flex flex-col gap-5 lg:col-span-4">
           <Link href="/" aria-label={`${settings?.siteName} ana sayfa`} className="self-start rounded-md">
@@ -64,7 +64,7 @@ export function Footer({ settings, navigation }: { settings?: SiteSettings; navi
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={social.platform}
-                      className="grid size-9 place-items-center rounded-[9px] border border-line-strong text-fg-muted transition-colors hover:border-white/20 hover:text-fg"
+                      className="grid size-9 place-items-center rounded-md border border-line-strong text-fg-muted transition-colors hover:bg-surface-3 hover:text-fg"
                     >
                       <Icon size={15} />
                     </a>
@@ -134,7 +134,7 @@ export function Footer({ settings, navigation }: { settings?: SiteSettings; navi
 
       <div className="border-t border-line">
         <Container className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-6">
-          <p className="font-mono text-xs text-fg-faint">
+          <p className="text-[13px] text-fg-faint">
             © {new Date().getFullYear()} {settings?.siteName}
           </p>
           {settings?.cookieBanner?.settingsLabel && <CookieSettingsButton label={settings.cookieBanner.settingsLabel} />}

@@ -1,8 +1,9 @@
 @theme inline {
-  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  /* Data only: order ids, times, tracking numbers. Never for labels or UI copy. */
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
-  /* Notrixa night palette — use these names in components */
+  /* Grafit palette — use these names in components */
   --color-bg: var(--bg);
   --color-surface-1: var(--surface-1);
   --color-surface-2: var(--surface-2);
@@ -15,10 +16,15 @@
   --color-fg-faint: var(--fg-faint);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
+  --color-accent-hover: var(--accent-hover);
+  --color-link: var(--link);
   --color-on-accent: var(--on-accent);
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-bad: var(--bad);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad-soft: var(--bad-soft);
 
   /* shadcn/ui semantic names */
   --color-background: var(--background);
@@ -52,47 +58,59 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --radius-sm: 0.5rem;
-  --radius-md: 0.625rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 0.875rem;
-  --radius-2xl: 1.25rem;
-  --radius-3xl: 1.75rem;
-  --radius-4xl: 2rem;
+  /* Three radii only: 4px tags/small chips, 6px controls (buttons, inputs), 8px cards/panels/mocks.
+     rounded-full is for tags-as-pills and dots only. */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 8px;
+  --radius-2xl: 8px;
+  --radius-3xl: 8px;
+  --radius-4xl: 8px;
 
   --shadow-window: var(--elev-window);
   --shadow-float: var(--elev-float);
   --shadow-glow: var(--elev-glow);
 }
 
-/* Dark ("Gece") is the only theme. A day theme only needs to redefine these
-   variables (the day values live in docs/design/direction-v2.html). */
+/* Grafit (dark, neutral charcoal) is the only theme. Values from docs/design/direction-v3-options.html.
+   Contrast on bg / surface-1..4: fg-muted >= 5.8:1, fg-faint >= 4.7:1, link >= 5.3:1. */
 :root {
   color-scheme: dark;
 
-  --bg: #07090d;
-  --surface-1: #0b0f15;
-  --surface-2: #10151d;
-  --surface-3: #161c26;
-  --surface-4: #1d2430;
-  --line: rgba(255, 255, 255, 0.07);
-  --line-strong: rgba(255, 255, 255, 0.13);
-  --fg: #eef1f6;
-  --fg-muted: #8b95a7;
-  --fg-faint: #737e91;
-  --accent: #3d6dff;
-  --accent-soft: rgba(61, 109, 255, 0.16);
+  --bg: #151618;
+  --surface-1: #1a1b1e; /* alternating section band, footer */
+  --surface-2: #1c1d20; /* cards, product UI */
+  --surface-3: #232528; /* raised rows, neutral tags, hover */
+  --surface-4: #2a2c30; /* tracks, pressed */
+  --line: #2c2e32;
+  --line-strong: #3a3d42;
+  --fg: #ededeb;
+  --fg-muted: #a4a7ac;
+  --fg-faint: #92969d;
+  /* Logo blue, darkened a touch so white button text passes 4.5:1. Fill/focus only, not body text. */
+  --accent: #3767f7;
+  --accent-hover: #2f5be0;
+  --accent-soft: #1c2440;
+  /* Blue for text (links, accent tags) on dark surfaces; --accent itself is too dark for text. */
+  --link: #7c9cff;
   --on-accent: #ffffff;
-  --ok: #38d39f;
-  --warn: #f4b544;
-  --bad: #ff6b5b;
+  --ok: #4cbf86;
+  --warn: #e0a63a;
+  --bad: #e0604e;
+  /* Solid tag tints; pair with text-ok / text-warn / text-bad. */
+  --ok-soft: #1b2a23;
+  --warn-soft: #2b2419;
+  --bad-soft: #2a1d1b;
 
-  --chrome: linear-gradient(180deg, #ffffff 10%, #a6afbe 95%);
-  --spot: radial-gradient(60% 55% at 50% 0%, rgba(110, 140, 255, 0.16), transparent 70%);
+  /* Legacy effect tokens, neutralised: no gradient text, no spotlight, no glow. */
+  --chrome: var(--fg);
+  --spot: none;
   --dot: rgba(255, 255, 255, 0.2);
-  --elev-window: 0 40px 120px -30px rgba(0, 0, 0, 0.8), 0 0 0 1px var(--line-strong);
-  --elev-float: 0 20px 50px -20px rgba(0, 0, 0, 0.5);
-  --elev-glow: 0 8px 24px -8px var(--accent);
+  /* Product mocks only: 1px ring plus one short neutral drop. */
+  --elev-window: 0 0 0 1px var(--line), 0 16px 40px -24px rgba(0, 0, 0, 0.7);
+  --elev-float: 0 16px 40px -24px rgba(0, 0, 0, 0.7);
+  --elev-glow: 0 0 #0000;
   --header-h: 68px;
   /* Space sticky elements leave for the header; 0 while it is scrolled away (set by Header). */
   --header-offset: var(--header-h);
@@ -116,11 +134,11 @@
   --input: var(--line-strong);
   --ring: var(--accent);
   --chart-1: var(--accent);
-  --chart-2: #7fa2ff;
+  --chart-2: var(--link);
   --chart-3: var(--ok);
   --chart-4: var(--warn);
   --chart-5: var(--bad);
-  --radius: 0.75rem;
+  --radius: 8px;
   --sidebar: var(--surface-1);
   --sidebar-foreground: var(--fg);
   --sidebar-primary: var(--accent);

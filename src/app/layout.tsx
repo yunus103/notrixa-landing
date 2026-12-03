@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
+import { Schibsted_Grotesk, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { buildMetadata, getLayoutData } from "@/lib/seo";
 
@@ -7,21 +7,21 @@ import { ConsentAnalytics } from "@/components/consent/ConsentAnalytics";
 import { JsonLd, organizationJsonLd, websiteJsonLd } from "@/components/seo/JsonLd";
 import NextTopLoader from "nextjs-toploader";
 
-// latin-ext is required for Turkish glyphs (ğ, ş, ı, İ).
-const plexSans = IBM_Plex_Sans({
+// latin-ext is required for Turkish glyphs (ğ, ş, ı, İ). Both load as variable fonts (400–700 in one file).
+const sans = Schibsted_Grotesk({
   subsets: ["latin", "latin-ext"],
-  variable: "--font-plex-sans",
+  variable: "--font-schibsted",
 });
 
-const plexMono = IBM_Plex_Mono({
+// Data only (order ids, times, tracking numbers).
+const mono = Geist_Mono({
   subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600"],
-  variable: "--font-plex-mono",
+  variable: "--font-geist-mono",
 });
 
 // Matches --bg in src/styles/theme.css.
 export const viewport: Viewport = {
-  themeColor: "#07090d",
+  themeColor: "#151618",
   colorScheme: "dark",
 };
 
@@ -33,7 +33,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const { settings } = await getLayoutData();
 
   return (
-    <html lang="tr" className={`${plexSans.variable} ${plexMono.variable}`} suppressHydrationWarning>
+    <html lang="tr" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <body>
         <noscript>
           <style>{`[data-fade-in]{opacity:1!important;transform:none!important}`}</style>

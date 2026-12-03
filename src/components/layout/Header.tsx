@@ -116,7 +116,7 @@ export function Header({ siteName, logo, links = [], loginButton, cta, skipLinkL
       {skipLinkLabel && (
         <a
           href="#icerik"
-          className="fixed top-3 left-3 z-[60] inline-flex min-h-11 -translate-y-[200%] items-center rounded-[9px] bg-fg px-5 text-sm font-medium text-bg shadow-lg focus:translate-y-0"
+          className="fixed top-3 left-3 z-[60] inline-flex min-h-11 -translate-y-[200%] items-center rounded-md bg-fg px-5 text-sm font-medium text-bg focus:translate-y-0"
         >
           {skipLinkLabel}
         </a>
@@ -128,7 +128,7 @@ export function Header({ siteName, logo, links = [], loginButton, cta, skipLinkL
           if (!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget))) setFocusInside(false);
         }}
         className={cn(
-          "sticky top-0 z-50 border-b border-line bg-[color-mix(in_oklab,var(--bg)_78%,transparent)] backdrop-blur-[14px] transition-transform duration-300 ease-out motion-reduce:transition-none",
+          "sticky top-0 z-50 border-b border-line bg-bg transition-transform duration-300 ease-out motion-reduce:transition-none",
           hidden && "-translate-y-full",
         )}
       >
@@ -164,7 +164,7 @@ export function Header({ siteName, logo, links = [], loginButton, cta, skipLinkL
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
               aria-label={menuOpen ? "Menüyü kapat" : "Menüyü aç"}
-              className="grid size-[38px] place-items-center rounded-[9px] border border-line-strong bg-surface-2/60 text-fg transition-colors hover:bg-surface-3 lg:hidden"
+              className="grid size-9 place-items-center rounded-md border border-line-strong text-fg transition-colors hover:bg-surface-3 lg:hidden"
             >
               {menuOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
@@ -172,7 +172,7 @@ export function Header({ siteName, logo, links = [], loginButton, cta, skipLinkL
         </Container>
       </header>
 
-      {/* Rendered outside <header>: its backdrop-filter would become the containing block for this fixed panel. */}
+      {/* Rendered outside <header>: its transform (hide-on-scroll) would become the containing block for this fixed panel. */}
       {menuOpen && (
         <div
           id="mobile-menu"
@@ -189,10 +189,10 @@ export function Header({ siteName, logo, links = [], loginButton, cta, skipLinkL
                       target={item.openInNewTab ? "_blank" : undefined}
                       aria-current={isActive(item.href) ? "page" : undefined}
                       onClick={closeMenu}
-                      className="flex items-center justify-between py-4 text-[22px] font-medium tracking-[-0.02em] text-fg"
+                      className="flex items-center justify-between py-4 text-xl font-medium tracking-[-0.015em] text-fg"
                     >
                       {item.label}
-                      <span aria-hidden className="font-mono text-base text-fg-faint">
+                      <span aria-hidden className="text-base text-fg-faint">
                         →
                       </span>
                     </Link>
@@ -202,7 +202,7 @@ export function Header({ siteName, logo, links = [], loginButton, cta, skipLinkL
             </nav>
             <div className="grid gap-3 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:grid-cols-2">
               {loginButton && <ButtonLink button={loginButton} variant="secondary" onClick={closeMenu} />}
-              {cta && <ButtonLink button={cta} variant="primary" arrow={pathname !== cta.href} onClick={closeMenu} current={pathname === cta.href} />}
+              {cta && <ButtonLink button={cta} variant="primary" onClick={closeMenu} current={pathname === cta.href} />}
             </div>
           </Container>
         </div>
