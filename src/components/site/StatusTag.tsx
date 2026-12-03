@@ -5,7 +5,7 @@ const tones = {
   ok: "bg-ok-soft text-ok",
   warn: "bg-warn-soft text-warn",
   bad: "bg-bad-soft text-bad",
-  accent: "bg-accent-soft text-link",
+  accent: "bg-accent text-on-accent",
   neutral: "bg-surface-3 text-fg-muted",
 };
 
@@ -25,7 +25,7 @@ export function StatusTag({ children, tone = "neutral", dot, stamp, className }:
   return (
     <span
       className={cn(
-        "inline-flex h-6 items-center gap-1.5 rounded-sm px-2 text-[12.5px] leading-none font-medium whitespace-nowrap",
+        "inline-flex h-6 items-center gap-1.5 rounded-sm px-2 text-[12.5px] leading-none font-semibold whitespace-nowrap",
         stamp && "pl-1",
         tones[tone],
         className

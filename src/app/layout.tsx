@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Schibsted_Grotesk, Geist_Mono } from "next/font/google";
+import { Archivo, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { buildMetadata, getLayoutData } from "@/lib/seo";
 
@@ -7,10 +7,12 @@ import { ConsentAnalytics } from "@/components/consent/ConsentAnalytics";
 import { JsonLd, organizationJsonLd, websiteJsonLd } from "@/components/seo/JsonLd";
 import NextTopLoader from "nextjs-toploader";
 
-// latin-ext is required for Turkish glyphs (ğ, ş, ı, İ). Both load as variable fonts (400–700 in one file).
-const sans = Schibsted_Grotesk({
+// latin-ext is required for Turkish glyphs (ğ, ş, ı, İ). Variable on weight and width: headings use the
+// expanded cut (font-stretch 112–118%), body copy the normal width.
+const sans = Archivo({
   subsets: ["latin", "latin-ext"],
-  variable: "--font-schibsted",
+  axes: ["wdth"],
+  variable: "--font-archivo",
 });
 
 // Data only (order ids, times, tracking numbers).
@@ -21,7 +23,7 @@ const mono = Geist_Mono({
 
 // Matches --bg in src/styles/theme.css.
 export const viewport: Viewport = {
-  themeColor: "#151618",
+  themeColor: "#111110",
   colorScheme: "dark",
 };
 

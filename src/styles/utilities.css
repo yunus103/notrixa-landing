@@ -16,18 +16,98 @@
   from { opacity: 0; transform: translateY(-12px); }
 }
 
-/* Legacy class names kept so components compile; Grafit has no gradient text, spotlight or glow.
-   Prefer removing these classes over using them in new code. */
-@utility text-chrome {
-  color: var(--fg);
+/* Rubber stamp hitting paper: drops from above at 1.9x, overshoots a touch, settles at its own rotation. */
+@keyframes stamp-slam {
+  0% { opacity: 0; transform: rotate(var(--stamp-rotate, -8deg)) scale(1.9); }
+  55% { opacity: 1; transform: rotate(var(--stamp-rotate, -8deg)) scale(0.96); }
+  100% { opacity: 1; transform: rotate(var(--stamp-rotate, -8deg)) scale(1); }
 }
 
-@utility bg-spot {
-  background-image: none;
+/* The surface under a stamp gives a little on impact. */
+@keyframes stamp-thud {
+  40% { transform: translateY(3px) scale(0.992); }
 }
 
-@utility bg-accent-glow {
-  background-image: none;
+/* A new label dropped onto the stack from above. No "to": it lands on the element's own transform. */
+@keyframes label-drop {
+  from { opacity: 0; transform: translate(-28px, -56px) rotate(-8deg); }
+}
+
+/* Text being written left to right (store tag write-back). */
+@keyframes write-in {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+/* ─── Type scale (Archivo). Headings: weight 800, slightly expanded, tight. Body stays at normal width. ── */
+
+/* Home hero only. Sized by width and height so the hero fits laptop screens. */
+@utility type-display {
+  font-size: clamp(40px, min(4.7vw, 9.6svh), 80px);
+  line-height: 0.96;
+  font-weight: 800;
+  font-stretch: 104%;
+  letter-spacing: -0.03em;
+}
+
+/* Inner page heroes (PageHero). */
+@utility type-h1 {
+  font-size: clamp(38px, calc(3.4vw + 14px), 68px);
+  line-height: 0.98;
+  font-weight: 800;
+  font-stretch: 106%;
+  letter-spacing: -0.028em;
+}
+
+/* Section titles (SectionHeader). */
+@utility type-h2 {
+  font-size: clamp(32px, calc(2.6vw + 14px), 56px);
+  line-height: 1;
+  font-weight: 800;
+  font-stretch: 106%;
+  letter-spacing: -0.026em;
+}
+
+/* Item titles inside a section (steps, cards, FAQ questions). */
+@utility type-h3 {
+  font-size: clamp(19px, calc(0.5vw + 15px), 23px);
+  line-height: 1.18;
+  font-weight: 700;
+  font-stretch: 104%;
+  letter-spacing: -0.012em;
+}
+
+/* Section and hero intro paragraphs. */
+@utility type-lead {
+  font-size: clamp(16px, calc(0.3vw + 14.5px), 19px);
+  line-height: 1.5;
+}
+
+/* Stamp lettering: the only all-caps text on the site (stamps, label headers). */
+@utility type-stamp {
+  font-weight: 800;
+  font-stretch: 118%;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+/* ─── Motion ───────────────────────────────────────────────────────────── */
+
+@utility animate-stamp {
+  animation: stamp-slam 0.42s cubic-bezier(0.55, 0, 0.2, 1) both;
+}
+
+@utility animate-thud {
+  animation: stamp-thud 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) 0.18s;
+}
+
+@utility animate-label-drop {
+  animation: label-drop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@utility animate-write {
+  animation: write-in 0.7s steps(18, end) both;
 }
 
 /* Small static status dot; set the colour with text-* (e.g. text-ok). Never animated. */
@@ -41,7 +121,8 @@
 }
 
 /* Infinite horizontal marquee. Markup: .marquee > .marquee-track > [items twice].
-   The track moves by -50%, so render the item list two times. */
+   The track moves by -50%, so render the item list two times. Pause it offscreen with
+   [animation-play-state:paused] on the track. */
 @utility marquee {
   overflow: hidden;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
@@ -68,15 +149,6 @@
 /* New row entering a live list */
 @utility animate-slide-in {
   animation: slide-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-/* Legacy: product mocks no longer tilt in. Kept as no-ops so markup compiles. */
-@utility tilt-stage {
-  perspective: none;
-}
-
-@utility tilt-in {
-  transform: none;
 }
 
 /* Fades the bottom edge of a scrolling list into its background */
@@ -164,7 +236,11 @@
 @media (prefers-reduced-motion: reduce) {
   .marquee-track,
   .animate-wave,
-  .animate-slide-in {
+  .animate-slide-in,
+  .animate-stamp,
+  .animate-thud,
+  .animate-label-drop,
+  .animate-write {
     animation: none !important;
   }
 }

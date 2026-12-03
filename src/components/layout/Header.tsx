@@ -116,7 +116,7 @@ export function Header({ siteName, logo, links = [], loginButton, cta, skipLinkL
       {skipLinkLabel && (
         <a
           href="#icerik"
-          className="fixed top-3 left-3 z-[60] inline-flex min-h-11 -translate-y-[200%] items-center rounded-md bg-fg px-5 text-sm font-medium text-bg focus:translate-y-0"
+          className="fixed top-3 left-3 z-[60] inline-flex min-h-11 -translate-y-[200%] items-center rounded-md bg-signal px-5 text-sm font-semibold text-ink focus:translate-y-0"
         >
           {skipLinkLabel}
         </a>
@@ -145,7 +145,10 @@ export function Header({ siteName, logo, links = [], loginButton, cta, skipLinkL
                     href={item.href}
                     target={item.openInNewTab ? "_blank" : undefined}
                     aria-current={isActive(item.href) ? "page" : undefined}
-                    className={cn("rounded-sm text-[14.5px] text-fg-muted transition-colors hover:text-fg", isActive(item.href) && "text-fg")}
+                    className={cn(
+                      "rounded-sm text-[14.5px] font-medium text-fg-muted decoration-signal decoration-2 underline-offset-[7px] transition-colors hover:text-fg",
+                      isActive(item.href) && "text-fg underline"
+                    )}
                   >
                     {item.label}
                   </Link>
@@ -164,7 +167,7 @@ export function Header({ siteName, logo, links = [], loginButton, cta, skipLinkL
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
               aria-label={menuOpen ? "Menüyü kapat" : "Menüyü aç"}
-              className="grid size-9 place-items-center rounded-md border border-line-strong text-fg transition-colors hover:bg-surface-3 lg:hidden"
+              className="grid size-9 place-items-center rounded-md border-2 border-line-strong text-fg transition-colors hover:border-fg lg:hidden"
             >
               {menuOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
@@ -189,10 +192,10 @@ export function Header({ siteName, logo, links = [], loginButton, cta, skipLinkL
                       target={item.openInNewTab ? "_blank" : undefined}
                       aria-current={isActive(item.href) ? "page" : undefined}
                       onClick={closeMenu}
-                      className="flex items-center justify-between py-4 text-xl font-medium tracking-[-0.015em] text-fg"
+                      className="flex items-center justify-between py-4 text-2xl font-extrabold tracking-[-0.02em] text-fg [font-stretch:108%]"
                     >
                       {item.label}
-                      <span aria-hidden className="text-base text-fg-faint">
+                      <span aria-hidden className="text-base text-signal">
                         →
                       </span>
                     </Link>

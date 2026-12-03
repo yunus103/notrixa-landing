@@ -1,26 +1,10 @@
-/* Schibsted Grotesk draws the lira sign (U+20BA) like a pound sign, so ₺ alone comes from a system sans.
-   Geist Mono's ₺ is correct, so the mono stack does not use this face. */
-@font-face {
-  font-family: "Notrixa TL";
-  src: local("Segoe UI"), local("HelveticaNeue"), local("Helvetica Neue"), local("Arial"), local("Roboto");
-  font-weight: 100 500;
-  unicode-range: U+20BA;
-}
-
-@font-face {
-  font-family: "Notrixa TL";
-  src: local("Segoe UI Semibold"), local("HelveticaNeue-Bold"), local("Helvetica Neue Bold"), local("Arial Bold"), local("Arial-BoldMT"),
-    local("Roboto Bold"), local("Roboto-Bold");
-  font-weight: 600 900;
-  unicode-range: U+20BA;
-}
-
 @theme inline {
-  --font-sans: "Notrixa TL", var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  /* Archivo draws the lira sign (U+20BA) correctly, so no separate ₺ face is needed. */
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   /* Data only: order ids, times, tracking numbers. Never for labels or UI copy. */
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
-  /* Grafit palette — use these names in components */
+  /* Kaşe palette: use these names in components */
   --color-bg: var(--bg);
   --color-surface-1: var(--surface-1);
   --color-surface-2: var(--surface-2);
@@ -75,7 +59,7 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Three radii only: 4px tags/small chips, 6px controls (buttons, inputs), 8px cards/panels/mocks.
+  /* Three radii only: 4px tags/small chips/labels, 6px controls (buttons, inputs), 8px cards/panels.
      rounded-full is for tags-as-pills and dots only. */
   --radius-sm: 4px;
   --radius-md: 6px;
@@ -88,51 +72,133 @@
   --shadow-window: var(--elev-window);
   --shadow-float: var(--elev-float);
   --shadow-glow: var(--elev-glow);
+
+  /* Brand constants as utilities: bg-signal, text-ink, bg-label, text-stamp-ok ... */
+  --color-signal: var(--signal);
+  --color-signal-deep: var(--signal-deep);
+  --color-ink: var(--ink);
+  --color-label: var(--label);
+  --color-stamp-ok: var(--stamp-ok);
+  --color-stamp-bad: var(--stamp-bad);
+  --color-whatsapp: var(--whatsapp);
 }
 
-/* Grafit (dark, neutral charcoal) is the only theme. Values from docs/design/direction-v3-options.html.
-   Contrast on bg / surface-1..4: fg-muted >= 5.8:1, fg-faint >= 4.7:1, link >= 5.3:1. */
+/* "Kaşe" direction: ink, signal yellow and label white as colour blocks; stamp green / cancel red carry meaning.
+   :root is the ink band. Other bands (.band-signal, .band-label, .band-ink) re-declare the same tokens, so every utility
+   (bg-bg, text-fg, border-line, bg-accent ...) re-themes itself inside them. Use <Section background="signal|label">.
+   Contrast on ink: fg-muted 8.6:1, fg-faint 5.6:1; on signal and label every text token is >= 4.6:1. */
 :root {
-  color-scheme: dark;
+  /* Brand constants: fixed in every band (logo stroke, stamps, the hero). */
+  --signal: #ffd21a;
+  --signal-deep: #f2c200;
+  --ink: #111110;
+  --label: #f4f4f1;
+  --stamp-ok: #0b7a45;
+  --stamp-bad: #c8251d;
+  --whatsapp: #1fa855;
 
-  --bg: #151618;
-  --surface-1: #1a1b1e; /* alternating section band, footer */
-  --surface-2: #1c1d20; /* cards, product UI */
-  --surface-3: #232528; /* raised rows, neutral tags, hover */
-  --surface-4: #2a2c30; /* tracks, pressed */
-  --line: #2c2e32;
-  --line-strong: #3a3d42;
-  --fg: #ededeb;
-  --fg-muted: #a4a7ac;
-  --fg-faint: #92969d;
-  /* Logo blue, darkened a touch so white button text passes 4.5:1. Fill/focus only, not body text. */
-  --accent: #3767f7;
-  --accent-hover: #2f5be0;
-  --accent-soft: #1c2440;
-  /* Blue for text (links, accent tags) on dark surfaces; --accent itself is too dark for text. */
-  --link: #7c9cff;
-  --on-accent: #ffffff;
-  --ok: #4cbf86;
-  --warn: #e0a63a;
-  --bad: #e0604e;
-  /* Solid tag tints; pair with text-ok / text-warn / text-bad. */
-  --ok-soft: #1b2a23;
-  --warn-soft: #2b2419;
-  --bad-soft: #2a1d1b;
-
-  /* Legacy effect tokens, neutralised: no gradient text, no spotlight, no glow. */
-  --chrome: var(--fg);
-  --spot: none;
-  --dot: rgba(255, 255, 255, 0.2);
-  /* Product mocks only: 1px ring plus one short neutral drop. */
-  --elev-window: 0 0 0 1px var(--line), 0 16px 40px -24px rgba(0, 0, 0, 0.7);
-  --elev-float: 0 16px 40px -24px rgba(0, 0, 0, 0.7);
-  --elev-glow: 0 0 #0000;
   --header-h: 68px;
   /* Space sticky elements leave for the header; 0 while it is scrolled away (set by Header). */
   --header-offset: var(--header-h);
+}
 
-  /* shadcn/ui tokens mapped onto the palette */
+/* Ink band = the page default. .band-ink restores it inside a light band (e.g. a dark bar on the yellow hero). */
+:root,
+.band-ink {
+  color-scheme: dark;
+
+  --bg: #111110;
+  --surface-1: #181817; /* raised band, footer */
+  --surface-2: #1e1e1c; /* cards, product UI */
+  --surface-3: #272725; /* raised rows, neutral tags, hover */
+  --surface-4: #31312e; /* tracks, pressed */
+  --line: #2c2c2a;
+  --line-strong: #44443f;
+  --fg: #f4f4f1;
+  --fg-muted: #b3b3ab;
+  --fg-faint: #8f8f88;
+  /* Primary action fill. Signal yellow on ink; ink on yellow and white bands. */
+  --accent: var(--signal);
+  --accent-hover: #ffde55;
+  --accent-soft: #2a2510;
+  --on-accent: var(--ink);
+  /* Inline links and accent text. */
+  --link: var(--signal);
+  /* Focus ring and shadcn ring. */
+  --ring: var(--signal);
+  --ok: #3fd68c;
+  --warn: #f4b740;
+  --bad: #ff6b57;
+  --ok-soft: #15291e;
+  --warn-soft: #2d2412;
+  --bad-soft: #321a16;
+
+  /* Map dots (canvas). */
+  --dot: rgba(244, 244, 241, 0.22);
+  /* Hard offset shadow: labels and mocks sit on the band like paper on a desk. No blur. */
+  --elev-window: 0 0 0 1px var(--line);
+  --elev-float: 6px 6px 0 0 var(--ink);
+  --elev-glow: 0 0 #0000;
+}
+
+/* Shared by the two light bands: ink is the action colour, status colours darken for light ground. */
+.band-signal,
+.band-label {
+  color-scheme: light;
+  --fg: var(--ink);
+  --accent: var(--ink);
+  --accent-hover: #2e2e2b;
+  --on-accent: var(--signal);
+  --link: var(--ink);
+  --ring: var(--ink);
+  --ok: #06683a;
+  --warn: #7a5200;
+  --bad: #b02019;
+  --dot: rgba(17, 17, 16, 0.22);
+  --elev-window: 0 0 0 1.5px var(--ink);
+  --elev-float: 6px 6px 0 0 var(--ink);
+}
+
+/* Drenched yellow. White label cards sit on it; lines are ink at low alpha so they work on both. */
+.band-signal {
+  --bg: var(--signal);
+  --surface-1: var(--signal-deep);
+  --surface-2: #fbfbf8;
+  --surface-3: #efefea;
+  --surface-4: #e0e0da;
+  --line: rgba(17, 17, 16, 0.16);
+  --line-strong: rgba(17, 17, 16, 0.4);
+  --fg-muted: rgba(17, 17, 16, 0.76);
+  --fg-faint: rgba(17, 17, 16, 0.66);
+  --accent-soft: rgba(17, 17, 16, 0.08);
+  --ok-soft: #d9efdf;
+  --warn-soft: #fbe7b5;
+  --bad-soft: #fadad6;
+}
+
+/* Label white (chroma 0, not cream). For dense reading: comparison tables, pricing, FAQ, legal. */
+.band-label {
+  --bg: var(--label);
+  --surface-1: #eaeae6;
+  --surface-2: #ffffff;
+  --surface-3: #ecece8;
+  --surface-4: #dcdcd6;
+  --line: #d8d8d2;
+  --line-strong: #a9a9a2;
+  --fg-muted: #4a4a46;
+  --fg-faint: #63635e;
+  --accent-soft: #fff4c2;
+  --ok-soft: #dcefe2;
+  --warn-soft: #fbedc6;
+  --bad-soft: #f9dfdb;
+}
+
+/* shadcn/ui names mapped onto the palette. Declared on every band so they resolve against that band's tokens
+   (a custom property referencing another is computed where it is declared, then inherited as a fixed value). */
+:root,
+.band-ink,
+.band-signal,
+.band-label {
   --background: var(--bg);
   --foreground: var(--fg);
   --card: var(--surface-2);
@@ -149,13 +215,12 @@
   --destructive: var(--bad);
   --border: var(--line);
   --input: var(--line-strong);
-  --ring: var(--accent);
   --chart-1: var(--accent);
-  --chart-2: var(--link);
-  --chart-3: var(--ok);
-  --chart-4: var(--warn);
-  --chart-5: var(--bad);
-  --radius: 8px;
+  --chart-2: var(--ok);
+  --chart-3: var(--warn);
+  --chart-4: var(--bad);
+  --chart-5: var(--fg-muted);
+  --radius: 6px;
   --sidebar: var(--surface-1);
   --sidebar-foreground: var(--fg);
   --sidebar-primary: var(--accent);
@@ -163,7 +228,7 @@
   --sidebar-accent: var(--surface-3);
   --sidebar-accent-foreground: var(--fg);
   --sidebar-border: var(--line);
-  --sidebar-ring: var(--accent);
+  --sidebar-ring: var(--ring);
 }
 
 :root[data-header="hidden"] {

@@ -17,7 +17,7 @@ export function Card({ children, as: Tag = "div", interactive, className }: Card
     <Tag
       className={cn(
         "rounded-lg border border-line bg-surface-2",
-        interactive && "transition-colors duration-150 hover:border-line-strong",
+        interactive && "transition-colors duration-150 hover:border-fg",
         className
       )}
     >

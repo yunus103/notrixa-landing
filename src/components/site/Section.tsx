@@ -1,12 +1,18 @@
 import { cn } from "@/lib/utils";
 import { Container } from "./Container";
 
-// Flat tones only. Alternate default/raised between neighbouring sections for rhythm.
-// "spot" is a legacy key kept for compatibility; it renders like default.
+// Colour bands. "signal" and "label" re-theme every token inside them (see .band-* in theme.css), so children
+// keep using bg-bg / text-fg / border-line and adapt. Rhythm: ink → signal or label → ink; never two light bands
+// in a row, at most two signal bands per page.
 const backgrounds = {
+  /** Ink. The default page ground. */
   default: "",
+  /** Ink, one step lifted. Separates two neighbouring ink sections. */
   raised: "border-y border-line bg-surface-1",
-  spot: "",
+  /** Drenched signal yellow. Big statements, the product story, final CTA. */
+  signal: "band-signal bg-bg text-fg",
+  /** Label white. Dense reading: tables, pricing, FAQ. */
+  label: "band-label bg-bg text-fg",
 };
 
 interface SectionProps {

@@ -2,17 +2,18 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import type { LinkButton } from "@/types";
 
-// Flat fills, no shadow, no lift: hover only shifts the background.
+// Solid colour blocks, no shadow. Primary follows the band (yellow on ink, ink on yellow/white);
+// secondary is a 2px outline in the text colour that fills on hover.
 const variants = {
   primary: "border-transparent bg-accent text-on-accent hover:bg-accent-hover",
-  secondary: "border-line-strong bg-transparent text-fg hover:bg-surface-3",
+  secondary: "border-fg bg-transparent text-fg hover:bg-fg hover:text-bg",
   ghost: "border-transparent text-fg-muted hover:bg-surface-3 hover:text-fg",
 };
 
 const sizes = {
   sm: "h-9 gap-2 px-3.5 text-sm",
-  md: "h-11 gap-2 px-[18px] text-[15px]",
-  lg: "h-12 gap-2.5 px-5 text-base",
+  md: "h-11 gap-2 px-5 text-[15px]",
+  lg: "h-[52px] gap-2.5 px-6 text-[16.5px]",
 };
 
 export type ButtonVariant = keyof typeof variants;
@@ -21,8 +22,8 @@ export type ButtonSize = keyof typeof sizes;
 /** Shared look for link-buttons and real <button>s outside shadcn's Button. */
 export function buttonStyles({ variant = "primary", size = "md" }: { variant?: ButtonVariant; size?: ButtonSize } = {}) {
   return cn(
-    "inline-flex items-center justify-center rounded-md border font-medium whitespace-nowrap",
-    "transition-colors duration-150",
+    "inline-flex items-center justify-center rounded-md border-2 font-semibold whitespace-nowrap",
+    "transition-[background-color,color,transform] duration-150 active:translate-y-px",
     "disabled:pointer-events-none disabled:opacity-50",
     variants[variant],
     sizes[size]

@@ -14,11 +14,11 @@
     text-rendering: optimizeLegibility;
   }
   ::selection {
-    background: color-mix(in oklab, var(--accent) 40%, transparent);
-    color: var(--fg);
+    background: var(--signal);
+    color: var(--ink);
   }
   :focus-visible {
-    outline: 2px solid var(--accent) !important;
+    outline: 2px solid var(--ring) !important;
     outline-offset: 2px;
   }
   /* Skip-link target receives programmatic focus; an outline around all content is noise. */
@@ -43,16 +43,19 @@
   kbd {
     font-feature-settings: "tnum";
   }
+  /* Headings use Archivo's expanded cut. Sizes come from the type-* utilities (utilities.css). */
   h1,
   h2,
   h3,
   h4 {
-    font-weight: 600;
-    letter-spacing: -0.022em;
+    font-weight: 700;
+    font-stretch: 112%;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
   a:not([class]) {
     color: var(--link);
+    text-decoration-thickness: 1.5px;
     text-underline-offset: 3px;
   }
 }
