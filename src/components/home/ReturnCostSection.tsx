@@ -15,8 +15,11 @@ function hasCalculator(data: ProblemSection): data is CalculatorSection {
 
 export function ReturnCostSection({ data }: { data: ProblemSection }) {
   return (
-    <Section id="iade-maliyeti">
-      <SectionHeader title={data.title} lead={data.intro} />
+    <Section className="[@media(max-height:800px)]:pt-14">
+      {/* Anchor sits right above the heading so the hero link skips the section padding;
+          the global scroll-padding keeps it clear of the sticky header. */}
+      <div id="iade-maliyeti" />
+      <SectionHeader title={data.title} lead={data.intro} className="[@media(max-height:800px)]:mb-8" />
       {hasCalculator(data) && <ReturnCostCalculator data={data} />}
     </Section>
   );

@@ -22,19 +22,12 @@ export function CalculatorField({ input, value, onChange, className }: Calculato
   const commit = (next: number) => onChange(clamp(next, min, max));
 
   return (
-    <div className={cn("py-5 first:pt-0 last:pb-0", className)}>
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0 pt-1">
-          <label id={labelId} htmlFor={`${id}-number`} className="block text-[15px] leading-snug font-medium text-fg">
-            {input.label}
-          </label>
-          {input.hint && (
-            <p id={hintId} className="mt-1 text-[12.5px] leading-snug text-fg-muted">
-              {input.hint}
-            </p>
-          )}
-        </div>
-        <div className="flex h-10 shrink-0 items-center gap-1 rounded-[9px] border border-line-strong bg-surface-1 px-2.5 font-mono transition-colors focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/30">
+    <div className={cn("py-4 first:pt-0 last:pb-0 [@media(max-height:800px)]:py-3", className)}>
+      <div className="flex items-center justify-between gap-4">
+        <label id={labelId} htmlFor={`${id}-number`} className="min-w-0 text-[15px] leading-snug font-medium text-fg">
+          {input.label}
+        </label>
+        <div className="flex h-9 shrink-0 items-center gap-1 rounded-[9px] border border-line-strong bg-surface-1 px-2.5 font-mono transition-colors focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/30">
           <input
             id={`${id}-number`}
             type="text"
@@ -60,6 +53,12 @@ export function CalculatorField({ input, value, onChange, className }: Calculato
           {unit && <span className="text-sm text-fg-muted">{unit}</span>}
         </div>
       </div>
+      {/* Hint stays in the DOM for aria-describedby; hidden visually on short screens to keep the calculator in one viewport. */}
+      {input.hint && (
+        <p id={hintId} className="mt-1 text-[12.5px] leading-snug text-fg-muted [@media(max-height:800px)]:sr-only">
+          {input.hint}
+        </p>
+      )}
       <input
         type="range"
         min={min}
@@ -71,7 +70,7 @@ export function CalculatorField({ input, value, onChange, className }: Calculato
         aria-valuetext={withUnit(value, unit)}
         onChange={(e) => commit(Number(e.target.value))}
         style={{ "--p": fillPercent(value, min, max) } as React.CSSProperties}
-        className="range-accent mt-4 block touch-pan-y [&:focus-visible::-moz-range-thumb]:shadow-[0_0_0_3px_var(--bg),0_0_0_5px_var(--accent)] [&:focus-visible::-webkit-slider-thumb]:shadow-[0_0_0_3px_var(--bg),0_0_0_5px_var(--accent)]"
+        className="range-accent mt-3.5 block touch-pan-y [&:focus-visible::-moz-range-thumb]:shadow-[0_0_0_3px_var(--bg),0_0_0_5px_var(--accent)] [&:focus-visible::-webkit-slider-thumb]:shadow-[0_0_0_3px_var(--bg),0_0_0_5px_var(--accent)]"
       />
     </div>
   );
