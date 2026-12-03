@@ -1,7 +1,7 @@
 import { Section } from "@/components/site/Section";
 import type { SecuritySection as SecuritySectionData } from "@/types";
 
-// Deliberately plain "technical sheet": a definition list with mono labels, no icons or badges.
+// Deliberately plain "technical sheet": a bordered definition list, no icons or badges.
 export function SecuritySection({ data }: { data: SecuritySectionData }) {
   const items = data.items ?? [];
 
@@ -17,7 +17,7 @@ export function SecuritySection({ data }: { data: SecuritySectionData }) {
           <dl className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface-1/50">
             {items.map((item) => (
               <div key={item._key} className="grid gap-1.5 px-5 py-4 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] sm:gap-8 sm:px-6">
-                <dt className="font-mono text-[13px] leading-relaxed text-fg">{item.title}</dt>
+                <dt className="text-[14.5px] leading-relaxed font-semibold text-fg">{item.title}</dt>
                 {item.description && <dd className="text-[14.5px] leading-relaxed text-fg-muted">{item.description}</dd>}
               </div>
             ))}

@@ -109,13 +109,13 @@ export function JourneyPlayer({ stages, scenarios, scenariosTitle, scenariosIntr
         ref={ref}
         onPointerEnter={(event) => event.pointerType === "mouse" && setHovered(true)}
         onPointerLeave={() => setHovered(false)}
-        className="grid gap-4 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-10"
+        className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-10"
       >
-        <div className="flex flex-col gap-3 lg:gap-4">
+        <div className="flex min-w-0 flex-col gap-3 lg:gap-4">
           {(scenariosTitle || scenariosIntro) && (
             <div className="flex flex-col gap-1">
-              {scenariosTitle && <h3 className="text-base leading-snug font-semibold tracking-[-0.01em] text-fg">{scenariosTitle}</h3>}
-              {scenariosIntro && <p className="text-[13px] leading-snug text-fg-muted">{scenariosIntro}</p>}
+              {scenariosTitle && <h3 className="text-lg leading-snug font-semibold tracking-[-0.015em] text-fg">{scenariosTitle}</h3>}
+              {scenariosIntro && <p className="text-sm leading-relaxed text-fg-muted">{scenariosIntro}</p>}
             </div>
           )}
           <ScenarioTabs
@@ -131,7 +131,7 @@ export function JourneyPlayer({ stages, scenarios, scenariosTitle, scenariosIntr
           </div>
         </div>
 
-        <div ref={panelRef} className="scroll-mt-[calc(var(--header-h)+12px)]">
+        <div ref={panelRef} className="min-w-0 scroll-mt-[calc(var(--header-h)+12px)]">
           <OrderPanel
             scenario={scenario}
             stages={stages}

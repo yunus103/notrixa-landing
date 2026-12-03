@@ -94,6 +94,8 @@
   --elev-float: 0 20px 50px -20px rgba(0, 0, 0, 0.5);
   --elev-glow: 0 8px 24px -8px var(--accent);
   --header-h: 68px;
+  /* Space sticky elements leave for the header; 0 while it is scrolled away (set by Header). */
+  --header-offset: var(--header-h);
 
   /* shadcn/ui tokens mapped onto the palette */
   --background: var(--bg);
@@ -127,4 +129,8 @@
   --sidebar-accent-foreground: var(--fg);
   --sidebar-border: var(--line);
   --sidebar-ring: var(--accent);
+}
+
+:root[data-header="hidden"] {
+  --header-offset: 0px;
 }

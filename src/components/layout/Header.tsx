@@ -64,6 +64,10 @@ export function Header({ siteName, logo, links = [], loginButton, cta, skipLinkL
     };
   }, []);
 
+  useEffect(() => {
+    document.documentElement.dataset.header = hidden ? "hidden" : "shown";
+  }, [hidden]);
+
   const onLogoClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     closeMenu();
     if (pathname !== "/" || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
@@ -112,7 +116,7 @@ export function Header({ siteName, logo, links = [], loginButton, cta, skipLinkL
       {skipLinkLabel && (
         <a
           href="#icerik"
-          className="sr-only rounded-[9px] bg-fg px-4 py-2.5 text-sm font-medium text-bg focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60]"
+          className="fixed top-3 left-3 z-[60] inline-flex min-h-11 -translate-y-[200%] items-center rounded-[9px] bg-fg px-5 text-sm font-medium text-bg shadow-lg focus:translate-y-0"
         >
           {skipLinkLabel}
         </a>

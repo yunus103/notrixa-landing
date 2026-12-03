@@ -3,7 +3,7 @@ import { SectionHeader } from "@/components/site/SectionHeader";
 import { MonoLabel } from "@/components/site/MonoLabel";
 import { SanityImage } from "@/components/ui/SanityImage";
 import { cn } from "@/lib/utils";
-import type { Carrier, Integration, SetupSection as SetupSectionData } from "@/types";
+import type { Carrier, Integration, SanityImage as SanityImageData, SetupSection as SetupSectionData } from "@/types";
 
 export function SetupSection({ data }: { data: SetupSectionData }) {
   const steps = data.steps ?? [];
@@ -52,7 +52,7 @@ export function SetupSection({ data }: { data: SetupSectionData }) {
                   <h3 className="text-[clamp(22px,2.2vw,28px)] leading-tight font-semibold tracking-[-0.025em]">{data.integrationsTitle}</h3>
                 )}
                 {data.setupNote && (
-                  <p className="mt-4 border-l-2 border-accent/60 pl-4 text-base leading-relaxed text-fg/90 sm:text-[17px]">{data.setupNote}</p>
+                  <p className="mt-4 rounded-xl border border-accent/20 bg-accent/[0.06] px-4 py-3.5 text-base leading-relaxed text-fg/90 sm:px-5 sm:py-4 sm:text-[17px]">{data.setupNote}</p>
                 )}
               </div>
               {integrations.length > 0 && (
@@ -75,6 +75,34 @@ export function SetupSection({ data }: { data: SetupSectionData }) {
 // Logos are flattened to one light tone so mixed brand colours read as a calm, even row on the dark surface.
 const monoLogo = "brightness-0 invert";
 
+/**
+ * Size a logo by visual area rather than height: a wide wordmark at a fixed
+ * height dwarfs a compact one. Height is clamped so extreme ratios stay sane.
+ */
+function logoSize(logo: SanityImageData, area: number, minH: number, maxH: number) {
+  const ratio = logo.asset.metadata?.dimensions?.aspectRatio ?? 3;
+  const height = Math.min(maxH, Math.max(minH, Math.sqrt(area / ratio)));
+  return { width: Math.round(height * ratio), height: Math.round(height) };
+}
+
+function MonoLogo({ logo, alt, area, className }: { logo: SanityImageData; alt: string; area: number; className?: string }) {
+  const size = logoSize(logo, area, 22, 40);
+  return (
+    // max-w-full on the wrapper: a logo wider than its slot scales down instead of overflowing.
+    <span className="block max-w-full" style={{ width: size.width }}>
+      <SanityImage
+        image={logo}
+        alt={alt}
+        width={size.width * 2}
+        height={size.height * 2}
+        fit="max"
+        noBlur
+        className={cn("block h-auto w-full object-contain transition-opacity duration-200", monoLogo, className)}
+      />
+    </span>
+  );
+}
+
 function IntegrationTile({ item, soonLabel }: { item: Integration; soonLabel?: string }) {
   const soon = item.status === "soon";
 
@@ -86,19 +114,7 @@ function IntegrationTile({ item, soonLabel }: { item: Integration; soonLabel?: s
       )}
     >
       {item.logo?.asset ? (
-        <SanityImage
-          image={item.logo}
-          alt={item.name}
-          width={240}
-          height={72}
-          fit="max"
-          noBlur
-          className={cn(
-            "h-7 w-auto max-w-full object-contain transition-opacity sm:h-8",
-            monoLogo,
-            soon ? "opacity-45" : "opacity-80 group-hover:opacity-100"
-          )}
-        />
+        <MonoLogo logo={item.logo} alt={item.name} area={4800} className={soon ? "opacity-45" : "opacity-80 group-hover:opacity-100"} />
       ) : (
         <span className={cn("text-[clamp(17px,1.6vw,21px)] font-semibold tracking-[-0.02em]", soon ? "text-fg-muted" : "text-fg")}>
           {item.name}
@@ -123,17 +139,9 @@ function CarrierMarquee({ carriers, title, note }: { carriers: Carrier[]; title?
           {[...carriers, ...carriers].map((carrier, i) => (
             <li key={`${carrier._key}-${i}`} aria-hidden={i >= carriers.length || undefined} className="flex h-10 flex-none items-center">
               {carrier.logo?.asset ? (
-                <SanityImage
-                  image={carrier.logo}
-                  alt={carrier.name}
-                  width={240}
-                  height={64}
-                  fit="max"
-                  noBlur
-                  className={cn("h-7 w-auto max-w-[140px] object-contain opacity-55 transition-opacity duration-200 hover:opacity-100 sm:h-8", monoLogo)}
-                />
+                <MonoLogo logo={carrier.logo} alt={carrier.name} area={3900} className="opacity-80 hover:opacity-100" />
               ) : (
-                <span className="flex h-8 items-center rounded-[10px] border border-line bg-surface-2/70 px-3.5 text-[14px] font-semibold tracking-[-0.01em] whitespace-nowrap text-fg-muted transition-colors duration-200 hover:text-fg">
+                <span className="text-[17px] font-semibold tracking-[-0.02em] whitespace-nowrap text-fg/80 transition-colors duration-200 hover:text-fg">
                   {carrier.name}
                 </span>
               )}

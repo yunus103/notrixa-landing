@@ -14,13 +14,17 @@ function hasCalculator(data: ProblemSection): data is CalculatorSection {
 }
 
 export function ReturnCostSection({ data }: { data: ProblemSection }) {
+  const calculator = hasCalculator(data);
   return (
-    <Section className="[@media(max-height:800px)]:pt-14">
-      {/* Anchor sits right above the heading so the hero link skips the section padding;
-          the global scroll-padding keeps it clear of the sticky header. */}
-      <div id="iade-maliyeti" />
+    <Section id={calculator ? undefined : "iade-maliyeti"} className="[@media(max-height:800px)]:pt-14">
       <SectionHeader title={data.title} lead={data.intro} className="[@media(max-height:800px)]:mb-8" />
-      {hasCalculator(data) && <ReturnCostCalculator data={data} />}
+      {/* The hero link lands on the calculator itself (global scroll-padding clears the sticky header);
+          the heading may scroll above, but the whole block fits one laptop viewport. */}
+      {calculator && (
+        <div id="iade-maliyeti">
+          <ReturnCostCalculator data={data} />
+        </div>
+      )}
     </Section>
   );
 }

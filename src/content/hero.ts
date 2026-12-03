@@ -61,7 +61,7 @@ export const heroCall = {
   queued: "Sırada",
   calling: "Ekibimiz arıyor",
   confirmed: "Onaylandı",
-  outcome: "Görüşme 0:42, adres düzeltildi",
+  outcome: "Adres düzeltildi (0:42)",
 };
 
 export interface FlowStep {
@@ -76,9 +76,9 @@ export const heroTimeline = {
   steps: [
     { label: "Sipariş alındı", time: "14:06", doneAt: 0 },
     { label: "Ekibimiz aradı", time: "14:09", doneAt: 2 },
-    { label: "Onaylandı, mağazanıza yazıldı", time: "14:10", doneAt: 2 },
+    { label: "Mağazaya yazıldı", time: "14:10", doneAt: 2 },
     { label: "WhatsApp gönderildi", time: "14:10", doneAt: 3 },
-    { label: "Kargoya verildi, takipte", time: "16:32", doneAt: 4 },
+    { label: "Kargoda, takipte", time: "16:32", doneAt: 4 },
   ] satisfies FlowStep[],
   whatsappMessage: "“Siparişiniz onaylandı, yarın kargoda.”",
 };

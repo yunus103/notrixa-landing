@@ -35,7 +35,8 @@ function FocalTag({ phase }: { phase: FlowPhase }) {
   return <NotrixaTag label={heroStore.tags.confirmed} live />;
 }
 
-const chip = "grid size-5 place-items-center rounded-md transition-opacity duration-500";
+// Hidden in the narrowest layout so the order number and city keep their room.
+const chip = "hidden @sm:grid size-5 place-items-center rounded-md transition-opacity duration-500";
 
 interface StoreOrdersProps {
   phase: FlowPhase;

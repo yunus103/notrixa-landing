@@ -5,14 +5,19 @@ import { SanityImage } from "@/components/ui/SanityImage";
 import { HeroWindow } from "./hero/HeroWindow";
 import type { HeroSection as HeroData, Integration } from "@/types";
 
+// Turkish typesetting rule: a word of 1–3 letters ("biz", "ve", "bu") never ends a line alone,
+// so it is glued to the next word with a no-break space. Balance alone left "arıyoruz," orphaned.
+const NBSP = String.fromCharCode(0xa0);
+const glueShortWords = (text: string) => text.replace(/(^|\s)(\S{1,3}) (?=\S)/g, `$1$2${NBSP}`);
+
 function Highlighted({ text, highlight }: { text: string; highlight?: string }) {
-  if (!highlight || !text.includes(highlight)) return <>{text}</>;
+  if (!highlight || !text.includes(highlight)) return <>{glueShortWords(text)}</>;
   const [before, ...after] = text.split(highlight);
   return (
     <>
-      {before}
-      <span className="text-chrome">{highlight}</span>
-      {after.join(highlight)}
+      {glueShortWords(before)}
+      <span className="text-chrome">{glueShortWords(highlight)}</span>
+      {glueShortWords(after.join(highlight))}
     </>
   );
 }
@@ -75,7 +80,7 @@ export function HeroSection({ hero, integrations = [], soonLabel }: HeroSectionP
           />
 
           {integrations.length > 0 && (
-            <div className="xl:col-start-1 xl:row-start-2 xl:self-end">
+            <div className="mt-2 xl:col-start-1 xl:row-start-2 xl:mt-0 xl:self-end">
               {hero.integrationsLabel && <p className="mb-3 text-[13px] text-fg-faint">{hero.integrationsLabel}</p>}
               <ul className="flex flex-wrap items-center gap-x-7 gap-y-3 text-fg">
                 {integrations.map((item) => (

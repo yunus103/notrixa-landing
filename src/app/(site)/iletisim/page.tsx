@@ -117,7 +117,7 @@ export default async function ContactPage() {
           showForm && "lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16 xl:gap-24"
         )}
       >
-        <div className={cn("flex flex-col gap-10", showForm && "lg:sticky lg:top-[calc(var(--header-h)+40px)] lg:self-start")}>
+        <div className={cn("flex flex-col gap-10", showForm && "lg:sticky lg:top-[calc(var(--header-offset)+40px)] lg:transition-[top] lg:duration-300 lg:ease-out motion-reduce:transition-none lg:self-start")}>
           <div className="flex flex-col gap-5">
             <Breadcrumbs className="mb-1" />
             <h1 className="text-chrome max-w-[14ch] pb-1 text-[clamp(36px,5vw,60px)] leading-[1.04] font-semibold tracking-[-0.035em]">{title}</h1>

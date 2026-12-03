@@ -49,7 +49,7 @@ export function ScenarioTabs({ scenarios, active, progress, idBase, reduceMotion
   const summary = scenarios[active].summary;
 
   return (
-    <div>
+    <div className="min-w-0">
       <div
         ref={list}
         role="tablist"

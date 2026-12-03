@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Plus } from "lucide-react";
 import { JsonLd, faqPageJsonLd } from "@/components/seo/JsonLd";
@@ -42,6 +42,13 @@ export function FAQ({ items, className, showAllLabel, initialCount = 6 }: FAQPro
   const [expanded, setExpanded] = useState(false);
   const baseId = useId();
   const reduceMotion = useReducedMotion();
+  const foldedRef = useRef<HTMLDivElement>(null);
+
+  // The reveal button unmounts on click; hand focus to the first revealed question
+  // (after the re-render that lifts `inert`) instead of letting it fall to <body>.
+  useEffect(() => {
+    if (expanded) foldedRef.current?.querySelector<HTMLButtonElement>("[data-faq-trigger]")?.focus();
+  }, [expanded]);
 
   if (!items || items.length === 0) return null;
 
@@ -117,7 +124,7 @@ export function FAQ({ items, className, showAllLabel, initialCount = 6 }: FAQPro
 
           {folded.length > 0 && (
             // Folded questions are rendered (height 0, inert) rather than unmounted, so crawlers still see them.
-            <motion.div inert={!expanded} initial={false} animate={{ height: expanded ? "auto" : 0 }} transition={{ duration, ease }} className="overflow-hidden">
+            <motion.div ref={foldedRef} id={`${baseId}-more`} inert={!expanded} initial={false} animate={{ height: expanded ? "auto" : 0 }} transition={{ duration, ease }} className="overflow-hidden">
               {folded.map((item, i) => renderItem(item, initialCount + i))}
             </motion.div>
           )}
@@ -126,6 +133,8 @@ export function FAQ({ items, className, showAllLabel, initialCount = 6 }: FAQPro
         {folded.length > 0 && !expanded && (
           <button
             type="button"
+            aria-expanded={false}
+            aria-controls={`${baseId}-more`}
             onClick={() => setExpanded(true)}
             className="mt-5 inline-flex h-11 cursor-pointer items-center gap-2.5 rounded-full border border-line-strong px-5 text-[15px] font-medium text-fg transition-colors hover:border-white/25 hover:bg-white/[0.04]"
           >

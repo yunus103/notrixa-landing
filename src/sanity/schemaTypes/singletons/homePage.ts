@@ -427,8 +427,8 @@ export const homePageType = defineType({
           name: "scenariosTitle",
           title: "Senaryolar başlığı",
           type: "string",
-          description: "Senaryo seçicinin üstündeki küçük başlık.",
-          initialValue: "Senaryolar",
+          description: "Senaryo seçicinin başlığı.",
+          initialValue: "Üç örnek sipariş",
         }),
         defineField({
           name: "scenariosIntro",

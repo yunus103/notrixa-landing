@@ -53,9 +53,9 @@ export function OrderPanel({ scenario, stages, step, reduceMotion, id, labelledB
         </span>
       </div>
 
-      <StageExplainer key={scenario._key} stages={stages} current={currentStage} />
+      <StageExplainer key={`stages-${scenario._key}`} stages={stages} current={currentStage} />
 
-      <Timeline key={scenario._key} events={events} step={step} reduceMotion={reduceMotion} />
+      <Timeline key={`timeline-${scenario._key}`} events={events} step={step} reduceMotion={reduceMotion} />
 
       {controls && <div className="border-t border-line px-4 py-2.5 sm:px-5">{controls}</div>}
     </div>

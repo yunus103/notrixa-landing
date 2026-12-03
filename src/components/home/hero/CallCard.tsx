@@ -80,7 +80,7 @@ export function CallCard({ phase, running }: CallCardProps) {
           )}
         >
           <Check className="size-3.5 flex-none text-ok" strokeWidth={2.5} />
-          <span className="truncate">{heroCall.outcome}</span>
+          <span>{heroCall.outcome}</span>
         </p>
       </div>
     </div>

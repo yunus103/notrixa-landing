@@ -178,10 +178,13 @@ export function ReturnCostCalculator({ data }: { data: CalculatorSection }) {
             {data.resultCta && (
               <ButtonLink button={data.resultCta} arrow className="h-auto min-h-11 w-full py-2.5 text-center whitespace-normal" />
             )}
-            {data.footnote && <p className="text-[12px] leading-normal text-fg-faint">{data.footnote}</p>}
+            {data.footnote && <p className="hidden text-[12px] leading-normal text-fg-faint lg:block">{data.footnote}</p>}
           </div>
         )}
       </div>
+
+      {/* Mobile: the disclaimer closes the block, below the cost disclosure. */}
+      {data.footnote && <p className="order-last text-[12px] leading-normal text-fg-faint lg:hidden">{data.footnote}</p>}
     </div>
   );
 }

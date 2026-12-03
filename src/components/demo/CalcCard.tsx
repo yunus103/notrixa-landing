@@ -33,9 +33,8 @@ export function CalcCard({ labels }: { labels: CalcCardLabels }) {
       initial={reduceMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: "easeOut" }}
-      className="relative overflow-hidden rounded-2xl border border-line bg-surface-2 p-5 sm:p-6"
+      className="rounded-2xl border border-[color-mix(in_oklab,var(--warn)_22%,var(--line))] bg-surface-2 bg-[radial-gradient(120%_90%_at_100%_0%,color-mix(in_oklab,var(--warn)_9%,transparent),transparent_65%)] p-5 sm:p-6"
     >
-      <span aria-hidden className="absolute inset-y-0 left-0 w-0.5 bg-warn/70" />
       <h2 id="demo-calc-title" className="text-[15px] font-semibold text-fg">
         {labels.title}
       </h2>

@@ -118,15 +118,15 @@ export function HeroWindow({ sampleNote, className }: { sampleNote?: string; cla
         </div>
       </MotionConfig>
 
-      {/* xl+: the order's key moments float over the map/feed rail, kept >= 24px from the viewport edge. */}
+      {/* xl+: one card at a time, in step with the flow, over the map at the top of the rail (never the feed or core panels), kept >= 24px from the viewport edge. */}
       <motion.div
         aria-hidden
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5, delay: 0.8 }}
-        className="pointer-events-none absolute right-[max(-40px,calc(-24px_-_max(0px,(100vw_-_1320px)/2)))] bottom-4 z-20 hidden w-[240px] flex-col gap-2.5 xl:flex"
+        className="pointer-events-none absolute top-[56px] right-[max(-40px,calc(-24px_-_max(0px,(100vw_-_1320px)/2)))] z-20 hidden w-[240px] *:[grid-area:1/1] xl:grid"
       >
-        <Notice notice={heroNotices.confirmed} icon={confirmedIcon} show={phase >= 2} />
+        <Notice notice={heroNotices.confirmed} icon={confirmedIcon} show={phase === 2} />
         <Notice notice={heroNotices.whatsapp} icon={whatsappIcon} show={phase >= 3} />
       </motion.div>
 

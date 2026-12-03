@@ -51,7 +51,7 @@ export default async function AboutPage() {
       {(data?.body?.length ?? 0) > 0 && (
         <section className={`border-y border-line bg-surface-1 ${sectionY}`}>
           <Container className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:gap-16">
-            <div className="flex flex-col gap-8 lg:sticky lg:top-[calc(var(--header-h)+32px)] lg:self-start">
+            <div className="flex flex-col gap-8 lg:sticky lg:top-[calc(var(--header-offset)+32px)] lg:transition-[top] lg:duration-300 lg:ease-out motion-reduce:transition-none lg:self-start">
               {data?.storyTitle && (
                 <h2 className="max-w-[16ch] text-[clamp(28px,3.6vw,48px)] leading-[1.06] font-semibold tracking-[-0.035em] text-balance">{data.storyTitle}</h2>
               )}

@@ -8,7 +8,7 @@ export function FlowTimeline({ phase }: { phase: FlowPhase }) {
   const current = heroTimeline.steps.findIndex((step) => phase < step.doneAt);
 
   return (
-    <div className="rounded-xl border border-line bg-surface-2 p-3">
+    <div className="@container rounded-xl border border-line bg-surface-2 p-3">
       <p className="mb-2 text-[12.5px]">{heroTimeline.title}</p>
       <ol>
         {heroTimeline.steps.map((step, i) => {
@@ -40,16 +40,17 @@ export function FlowTimeline({ phase }: { phase: FlowPhase }) {
               </span>
               <div className="flex h-[26px] items-center justify-between gap-2 text-[12px]">
                 <span className={cn("truncate transition-colors duration-500", done ? "text-fg" : "text-fg-faint")}>{step.label}</span>
-                <span className={cn("font-mono text-[10.5px] tabular-nums transition-opacity duration-500", done ? "text-fg-faint" : "opacity-0")}>
+                <span className={cn("hidden font-mono text-[10.5px] tabular-nums transition-opacity duration-500 @[240px]:block", done ? "text-fg-faint" : "opacity-0")}>
                   {step.time}
                 </span>
               </div>
-              {/* Below xl the WhatsApp message lives here instead of in a floating card; space is always reserved. */}
+              {/* Below xl the WhatsApp message lives here instead of in a floating card. It stays visible, dimmed
+                  as queued until sent, so the list never shows an empty gap. */}
               {i === WHATSAPP_STEP && (
                 <p
                   className={cn(
-                    "mb-1 truncate rounded-md bg-[#1fa855]/12 px-2 py-1 text-[11px] text-[#7fe0a6] transition-opacity duration-500 xl:hidden",
-                    !done && "opacity-0"
+                    "mb-1.5 truncate rounded-md px-2 py-1 text-[11px] transition-colors duration-500 xl:hidden",
+                    done ? "bg-[#1fa855]/12 text-[#7fe0a6]" : "bg-surface-3 text-fg-faint"
                   )}
                 >
                   {heroTimeline.whatsappMessage}
