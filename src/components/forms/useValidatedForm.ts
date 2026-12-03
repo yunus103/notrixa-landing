@@ -14,9 +14,11 @@ interface Options<T extends Record<string, unknown>> {
   fieldOrder: (keyof T & string)[];
   /** Prefix of the field ids: `${idPrefix}-${field}`. */
   idPrefix: string;
+  /** Sent with the visible fields but never edited in the form (e.g. data carried over from another page). */
+  extraValues?: Partial<T>;
 }
 
-export function useValidatedForm<T extends Record<string, unknown>>({ schema, endpoint, initialValues, fieldOrder, idPrefix }: Options<T>) {
+export function useValidatedForm<T extends Record<string, unknown>>({ schema, endpoint, initialValues, fieldOrder, idPrefix, extraValues }: Options<T>) {
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<FieldErrors<T>>({});
   const [status, setStatus] = useState<SubmitStatus>("idle");
@@ -36,7 +38,7 @@ export function useValidatedForm<T extends Record<string, unknown>>({ schema, en
   }
 
   async function submit() {
-    const parsed = schema.safeParse(values);
+    const parsed = schema.safeParse({ ...values, ...extraValues });
     if (!parsed.success) {
       showErrors(toFieldErrors(parsed.error) as FieldErrors<T>);
       return;

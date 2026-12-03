@@ -1,9 +1,11 @@
 "use client";
 
+import { Clock } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { demoSchema, type DemoInput } from "@/lib/forms/validation";
 import type { DemoFormLabels } from "@/types";
+import { useCalcResult } from "@/components/demo/useCalcResult";
 import { errorMessage } from "./errorMessage";
 import {
   ChipGroup,
@@ -37,15 +39,20 @@ interface DemoFormProps {
   labels: DemoFormLabels;
   /** id of the page heading that names the form */
   labelledBy: string;
+  /** Short note next to the submit button, e.g. how fast the team replies. */
+  responseNote?: string;
 }
 
-export function DemoForm({ labels, labelledBy }: DemoFormProps) {
+export function DemoForm({ labels, labelledBy, responseNote }: DemoFormProps) {
+  // The homepage calculator result travels with the request so the team sees the visitor's numbers.
+  const calc = useCalcResult() ?? undefined;
   const { values, errors, status, setValue, fieldId, onSubmit, retry, honeypot, setHoneypot } = useValidatedForm({
     schema: demoSchema,
     endpoint: "/api/demo",
     initialValues,
     fieldOrder,
     idPrefix: "demo",
+    extraValues: { calc },
   });
 
   if (status === "success") return <FormSuccess title={labels.successTitle} message={labels.successMessage} />;
@@ -169,8 +176,14 @@ export function DemoForm({ labels, labelledBy }: DemoFormProps) {
         </div>
       )}
 
-      <div className="pt-1 sm:col-span-2">
+      <div className="flex flex-col gap-3 pt-1 sm:col-span-2 sm:flex-row sm:items-center sm:gap-5">
         <SubmitButton submitting={status === "submitting"} label={labels.submitLabel} submittingLabel={labels.submittingLabel} />
+        {responseNote && (
+          <p className="flex items-start gap-2 text-[13px] leading-snug text-fg-muted sm:items-center">
+            <Clock aria-hidden className="mt-px size-3.5 shrink-0 text-fg-faint sm:mt-0" />
+            {responseNote}
+          </p>
+        )}
       </div>
     </form>
   );

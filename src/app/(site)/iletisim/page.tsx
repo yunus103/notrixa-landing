@@ -9,6 +9,7 @@ import { Container } from "@/components/site/Container";
 import { Card } from "@/components/site/Card";
 import { ButtonLink } from "@/components/site/ButtonLink";
 import { ContactForm } from "@/components/forms/ContactForm";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import type { ContactPage as ContactPageType } from "@/types";
 
 async function getContactPage() {
@@ -39,6 +40,13 @@ function mapEmbedSrc(value?: string) {
   }
 }
 
+// wa.me needs the number in international format without "+" or leading zeros; Turkish numbers are often stored as 05XX...
+function whatsappHref(number: string) {
+  const digits = number.replace(/\D/g, "").replace(/^00/, "");
+  const international = digits.startsWith("0") ? `9${digits}` : digits.length === 10 ? `90${digits}` : digits;
+  return `https://wa.me/${international}`;
+}
+
 interface InfoItem {
   key: string;
   label?: string;
@@ -55,7 +63,7 @@ function InfoCard({ item }: { item: InfoItem }) {
         {item.icon}
       </span>
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-[13px] text-fg-faint">{item.label}</span>
+        {item.label && <span className="text-[13px] text-fg-faint">{item.label}</span>}
         <span className="text-[15px] font-medium break-words whitespace-pre-line text-fg">{item.value}</span>
       </span>
     </>
@@ -95,7 +103,7 @@ export default async function ContactPage() {
       key: "whatsapp",
       label: labels?.whatsappLabel,
       value: contact.whatsappNumber,
-      href: `https://wa.me/${contact.whatsappNumber.replace(/\D/g, "")}`,
+      href: whatsappHref(contact.whatsappNumber),
       external: true,
       icon: <FaWhatsapp aria-hidden className="size-[18px]" />,
     });
@@ -111,6 +119,7 @@ export default async function ContactPage() {
       >
         <div className={cn("flex flex-col gap-10", showForm && "lg:sticky lg:top-[calc(var(--header-h)+40px)] lg:self-start")}>
           <div className="flex flex-col gap-5">
+            <Breadcrumbs className="mb-1" />
             <h1 className="text-chrome max-w-[14ch] pb-1 text-[clamp(36px,5vw,60px)] leading-[1.04] font-semibold tracking-[-0.035em]">{title}</h1>
             {subtitle && <p className="max-w-[46ch] text-base leading-relaxed text-fg-muted sm:text-[17px]">{subtitle}</p>}
           </div>
