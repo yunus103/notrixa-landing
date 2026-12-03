@@ -5,7 +5,7 @@
   html {
     @apply font-sans;
     scroll-behavior: smooth;
-    /* Keeps anchored sections clear of the sticky header */
+    /* Equals header height so anchors clear the header whether it is shown or hidden */
     scroll-padding-top: calc(var(--header-h) + 16px);
     -webkit-text-size-adjust: 100%;
   }
@@ -20,6 +20,23 @@
   :focus-visible {
     outline: 2px solid var(--accent) !important;
     outline-offset: 3px;
+  }
+  /* Skip-link target receives programmatic focus; an outline around all content is noise. */
+  main[tabindex="-1"]:focus,
+  main[tabindex="-1"]:focus-visible {
+    outline: none !important;
+  }
+  button,
+  [role="button"],
+  summary,
+  label[for],
+  select {
+    cursor: pointer;
+  }
+  button:disabled,
+  [role="button"][aria-disabled="true"],
+  select:disabled {
+    cursor: not-allowed;
   }
   .font-mono,
   code,

@@ -14,9 +14,9 @@ type FadeInProps = {
 export function FadeIn({
   children,
   delay = 0,
-  duration = 0.5,
+  duration = 0.45,
   direction = "up",
-  distance = 20,
+  distance = 12,
   className,
 }: FadeInProps) {
   const directionMap = {
@@ -37,8 +37,8 @@ export function FadeIn({
       data-fade-in
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true }}
-      transition={{ duration, delay, ease: "easeOut" }}
+      viewport={{ once: true, margin: "-10% 0px" }}
+      transition={{ duration, delay, ease: [0.22, 1, 0.36, 1] }}
       variants={variants}
       className={className}
     >

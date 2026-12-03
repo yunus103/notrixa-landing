@@ -16,11 +16,16 @@ export interface HeaderProps {
   links?: NavItem[];
   loginButton?: LinkButton;
   cta?: LinkButton;
+  skipLinkLabel?: string;
 }
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+// Ignore tiny scroll jitter (trackpads, iOS bounce) before toggling visibility.
+const SCROLL_DELTA = 8;
 
-export function Header({ siteName, logo, links = [], loginButton, cta }: HeaderProps) {
+const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+export function Header({ siteName, logo, links = [], loginButton, cta, skipLinkLabel }: HeaderProps) {
   const pathname = usePathname();
   // Remembering the path the menu was opened on closes it automatically after navigation.
   const [openOnPath, setOpenOnPath] = useState<string | null>(null);
@@ -28,6 +33,44 @@ export function Header({ siteName, logo, links = [], loginButton, cta }: HeaderP
   const closeMenu = () => setOpenOnPath(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  const [scrolledAway, setScrolledAway] = useState(false);
+  const [focusInside, setFocusInside] = useState(false);
+  const hidden = scrolledAway && !menuOpen && !focusInside;
+
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      if (y <= (headerRef.current?.offsetHeight ?? 0) + SCROLL_DELTA) {
+        setScrolledAway(false);
+        lastY = y;
+        return;
+      }
+      const delta = y - lastY;
+      if (Math.abs(delta) < SCROLL_DELTA) return;
+      setScrolledAway(delta > 0);
+      lastY = y;
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  const onLogoClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    closeMenu();
+    if (pathname !== "/" || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    window.history.replaceState(window.history.state, "", "/");
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  };
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -66,9 +109,27 @@ export function Header({ siteName, logo, links = [], loginButton, cta }: HeaderP
 
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-line bg-[color-mix(in_oklab,var(--bg)_78%,transparent)] backdrop-blur-[14px]">
+      {skipLinkLabel && (
+        <a
+          href="#icerik"
+          className="sr-only rounded-[9px] bg-fg px-4 py-2.5 text-sm font-medium text-bg focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60]"
+        >
+          {skipLinkLabel}
+        </a>
+      )}
+      <header
+        ref={headerRef}
+        onFocus={() => setFocusInside(true)}
+        onBlur={(e) => {
+          if (!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget))) setFocusInside(false);
+        }}
+        className={cn(
+          "sticky top-0 z-50 border-b border-line bg-[color-mix(in_oklab,var(--bg)_78%,transparent)] backdrop-blur-[14px] transition-transform duration-300 ease-out motion-reduce:transition-none",
+          hidden && "-translate-y-full",
+        )}
+      >
         <Container className="flex h-[var(--header-h)] items-center justify-between gap-6">
-          <Link href="/" aria-label={`${siteName} ana sayfa`} className="shrink-0 rounded-md">
+          <Link href="/" onClick={onLogoClick} aria-label={`${siteName} ana sayfa`} className="shrink-0 rounded-md">
             <Wordmark siteName={siteName} logo={logo} priority />
           </Link>
 
