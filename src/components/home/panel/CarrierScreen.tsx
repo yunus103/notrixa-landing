@@ -16,9 +16,10 @@ export function CarrierScreen({ title, description }: ScreenProps) {
   return (
     <div className="flex flex-col gap-4">
       <ScreenHeader title={title} description={description} />
-      <div className="grid gap-3 @4xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      {/* flex-1 + h-full table: the screen stretches to the tour's shared height instead of leaving a blank band. */}
+      <div className="grid flex-1 gap-3 @4xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="min-w-0 overflow-hidden rounded-xl border border-line bg-surface-2">
-          <table className="w-full text-[12.5px]">
+          <table className="h-full w-full text-[12.5px]">
             <thead className="border-b border-line">
               <tr>
                 <th scope="col" className={thClass}>{m.columns.carrier}</th>
@@ -55,8 +56,8 @@ export function CarrierScreen({ title, description }: ScreenProps) {
           </table>
         </div>
 
-        <MockCard title={m.trendTitle} className="hidden @4xl:block">
-          <div className="relative ml-8 h-[150px]">
+        <MockCard title={m.trendTitle} className="hidden @4xl:flex @4xl:flex-col" bodyClassName="flex flex-1 flex-col">
+          <div className="relative ml-8 min-h-[150px] flex-1">
             {yTicks.map((t) => (
               <span key={t} aria-hidden className="absolute inset-x-0 border-t border-dashed border-line" style={{ top: `${toY(t)}%` }}>
                 <span className="absolute -top-2 -left-8 font-mono text-[10px] text-fg-faint">%{t}</span>

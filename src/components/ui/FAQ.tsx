@@ -16,7 +16,8 @@ type FAQItem = {
 function handleTriggerKeys(event: KeyboardEvent<HTMLDivElement>) {
   const keys = ["ArrowDown", "ArrowUp", "Home", "End"];
   if (!keys.includes(event.key)) return;
-  const triggers = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("[data-faq-trigger]"));
+  // Questions still folded behind "show all" are inert and skipped.
+  const triggers = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("[data-faq-trigger]")).filter((t) => !t.closest("[inert]"));
   const current = triggers.indexOf(document.activeElement as HTMLButtonElement);
   if (current === -1) return;
   event.preventDefault();
@@ -26,71 +27,112 @@ function handleTriggerKeys(event: KeyboardEvent<HTMLDivElement>) {
   triggers[next].focus();
 }
 
-export function FAQ({ items, className }: { items: FAQItem[]; className?: string }) {
+const ease = [0.2, 0.7, 0.2, 1] as const;
+
+interface FAQProps {
+  items: FAQItem[];
+  className?: string;
+  /** With a label, only the first `initialCount` questions show until the visitor reveals the rest. */
+  showAllLabel?: string;
+  initialCount?: number;
+}
+
+export function FAQ({ items, className, showAllLabel, initialCount = 6 }: FAQProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(0);
+  const [expanded, setExpanded] = useState(false);
   const baseId = useId();
   const reduceMotion = useReducedMotion();
 
   if (!items || items.length === 0) return null;
 
+  const foldable = Boolean(showAllLabel) && items.length > initialCount + 1;
+  const visible = foldable ? items.slice(0, initialCount) : items;
+  const folded = foldable ? items.slice(initialCount) : [];
+  const duration = reduceMotion ? 0 : 0.3;
+
+  const renderItem = (item: FAQItem, index: number) => {
+    const open = activeIndex === index;
+    const triggerId = `${baseId}-q${index}`;
+    const panelId = `${baseId}-a${index}`;
+
+    return (
+      <div key={item._key ?? index} className="border-b border-line">
+        <h3>
+          <button
+            type="button"
+            id={triggerId}
+            data-faq-trigger
+            aria-expanded={open}
+            aria-controls={panelId}
+            onClick={() => setActiveIndex(open ? null : index)}
+            className="group flex min-h-16 w-full cursor-pointer items-center justify-between gap-6 rounded-lg py-5 text-left focus-visible:outline-offset-2"
+          >
+            <span
+              className={cn(
+                "text-[16px] leading-snug font-medium tracking-[-0.01em] transition-colors sm:text-[18px]",
+                open ? "text-fg" : "text-fg/85 group-hover:text-fg"
+              )}
+            >
+              {item.question}
+            </span>
+            <span
+              aria-hidden
+              className={cn(
+                "grid size-8 shrink-0 place-items-center rounded-full border transition-[background-color,border-color,color,transform] duration-300",
+                open
+                  ? "rotate-45 border-accent/50 bg-accent-soft text-[#9db6ff]"
+                  : "border-line-strong text-fg-muted group-hover:border-white/25 group-hover:bg-white/[0.04] group-hover:text-fg"
+              )}
+            >
+              <Plus className="size-4" strokeWidth={2} />
+            </span>
+          </button>
+        </h3>
+
+        {/* Answers stay in the DOM for crawlers; only height animates. `inert` keeps closed answers out of tab order and the a11y tree. */}
+        <motion.div
+          id={panelId}
+          role="region"
+          aria-labelledby={triggerId}
+          inert={!open}
+          initial={false}
+          animate={{ height: open ? "auto" : 0 }}
+          transition={{ duration, ease }}
+          className="overflow-hidden"
+        >
+          <p className="max-w-[64ch] pr-12 pb-6 text-[15px] leading-relaxed whitespace-pre-line text-fg-muted sm:text-base">{item.answer}</p>
+        </motion.div>
+      </div>
+    );
+  };
+
   return (
     <>
+      {/* Always built from every item, folded or not. */}
       <JsonLd data={faqPageJsonLd(items)} />
 
-      <div className={cn("border-t border-line", className)} onKeyDown={handleTriggerKeys}>
-        {items.map((item, index) => {
-          const open = activeIndex === index;
-          const triggerId = `${baseId}-q${index}`;
-          const panelId = `${baseId}-a${index}`;
+      <div className={className}>
+        <div className="border-t border-line" onKeyDown={handleTriggerKeys}>
+          {visible.map((item, i) => renderItem(item, i))}
 
-          return (
-            <div key={item._key ?? index} className="border-b border-line">
-              <h3>
-                <button
-                  type="button"
-                  id={triggerId}
-                  data-faq-trigger
-                  aria-expanded={open}
-                  aria-controls={panelId}
-                  onClick={() => setActiveIndex(open ? null : index)}
-                  className="group flex min-h-16 w-full items-center justify-between gap-6 rounded-lg py-5 text-left focus-visible:outline-offset-2"
-                >
-                  <span
-                    className={cn(
-                      "text-[16px] leading-snug font-medium tracking-[-0.01em] transition-colors sm:text-[18px]",
-                      open ? "text-fg" : "text-fg/85 group-hover:text-fg"
-                    )}
-                  >
-                    {item.question}
-                  </span>
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "grid size-8 shrink-0 place-items-center rounded-full border transition-[background-color,border-color,color,transform] duration-300",
-                      open ? "rotate-45 border-accent/50 bg-accent-soft text-[#9db6ff]" : "border-line-strong text-fg-muted group-hover:border-white/25 group-hover:text-fg"
-                    )}
-                  >
-                    <Plus className="size-4" strokeWidth={2} />
-                  </span>
-                </button>
-              </h3>
+          {folded.length > 0 && (
+            // Folded questions are rendered (height 0, inert) rather than unmounted, so crawlers still see them.
+            <motion.div inert={!expanded} initial={false} animate={{ height: expanded ? "auto" : 0 }} transition={{ duration, ease }} className="overflow-hidden">
+              {folded.map((item, i) => renderItem(item, initialCount + i))}
+            </motion.div>
+          )}
+        </div>
 
-              {/* Answers stay in the DOM for crawlers; only height animates. `inert` keeps closed answers out of tab order and the a11y tree. */}
-              <motion.div
-                id={panelId}
-                role="region"
-                aria-labelledby={triggerId}
-                inert={!open}
-                initial={false}
-                animate={{ height: open ? "auto" : 0 }}
-                transition={{ duration: reduceMotion ? 0 : 0.3, ease: [0.2, 0.7, 0.2, 1] }}
-                className="overflow-hidden"
-              >
-                <p className="max-w-[64ch] pr-12 pb-6 text-[15px] leading-relaxed whitespace-pre-line text-fg-muted sm:text-base">{item.answer}</p>
-              </motion.div>
-            </div>
-          );
-        })}
+        {folded.length > 0 && !expanded && (
+          <button
+            type="button"
+            onClick={() => setExpanded(true)}
+            className="mt-5 inline-flex h-11 cursor-pointer items-center gap-2.5 rounded-full border border-line-strong px-5 text-[15px] font-medium text-fg transition-colors hover:border-white/25 hover:bg-white/[0.04]"
+          >
+            {showAllLabel}
+            <span className="font-mono text-[12px] text-fg-faint">+{folded.length}</span>
+          </button>
+        )}
       </div>
     </>
   );

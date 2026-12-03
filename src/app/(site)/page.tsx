@@ -8,6 +8,7 @@ import { ReturnCostSection } from "@/components/home/ReturnCostSection";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { PanelSection } from "@/components/home/PanelSection";
 import { SetupSection } from "@/components/home/SetupSection";
+import { ComparisonSection } from "@/components/home/ComparisonSection";
 import { ReferencesSection } from "@/components/home/ReferencesSection";
 import { SecuritySection } from "@/components/home/SecuritySection";
 import { PricingSection } from "@/components/home/PricingSection";
@@ -28,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   const data = await getHomePage();
-  const { stats, problem, howItWorks, panel, setup, references, security, pricing, faq, finalCta, blog } = data ?? {};
+  const { stats, problem, howItWorks, panel, setup, comparison, references, security, pricing, faq, finalCta, blog } = data ?? {};
 
   // Hand-picked posts win; otherwise the latest 3, fetched only when the section is on.
   const blogPosts = !blog?.enabled
@@ -37,17 +38,17 @@ export default async function HomePage() {
       ? blog.featuredPosts
       : await cachedFetch<BlogPost[]>(blogFallbackQuery, {}, { next: { tags: ["blog:list"] } });
 
-  const carriers = setup?.carriers?.map((carrier) => carrier.name) ?? [];
   const visibleStats = stats?.enabled ? stats : undefined;
 
   return (
     <>
       <HeroSection hero={data?.hero} integrations={setup?.integrations} soonLabel={setup?.soonLabel} />
-      {(visibleStats || carriers.length > 0) && <StatsSection stats={visibleStats} carriers={carriers} carriersTitle={setup?.carriersTitle} />}
+      {visibleStats && <StatsSection stats={visibleStats} />}
       {problem?.enabled && <ReturnCostSection data={problem} />}
       {howItWorks?.enabled && <HowItWorks data={howItWorks} scenarios={scenarios} />}
       {panel?.enabled && <PanelSection data={panel} />}
       {setup?.enabled && <SetupSection data={setup} />}
+      {comparison?.enabled && <ComparisonSection data={comparison} />}
       {references?.enabled && <ReferencesSection data={references} />}
       {security?.enabled && <SecuritySection data={security} />}
       {pricing?.enabled && <PricingSection data={pricing} />}

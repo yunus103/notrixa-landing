@@ -77,7 +77,7 @@ export function OrderScreen({ title, description }: ScreenProps) {
               const Icon = kindIcons[event.kind];
               const last = i === m.events.length - 1;
               return (
-                <li key={`${event.time}-${event.text}`} className={cn("relative grid grid-cols-[26px_minmax(0,1fr)] gap-3 pb-3.5 last:pb-0", i < NARROW_HIDDEN && "hidden @xl:grid")}>
+                <li key={`${event.time}-${event.text}`} className={cn("relative grid grid-cols-[26px_minmax(0,1fr)] gap-3 pb-3 last:pb-0", i < NARROW_HIDDEN && "hidden @xl:grid")}>
                   {!last && <span aria-hidden className="absolute top-[26px] bottom-0 left-[12.5px] w-px bg-line-strong" />}
                   <span
                     aria-hidden
