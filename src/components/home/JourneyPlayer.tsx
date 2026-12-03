@@ -14,6 +14,7 @@ import type { Scenario, TitleDescription } from "@/types";
 interface JourneyPlayerProps {
   stages: TitleDescription[];
   scenarios: Scenario[];
+  scenariosTitle?: string;
   scenariosIntro?: string;
   storeTitle?: string;
   storeText?: string;
@@ -27,7 +28,7 @@ const NEXT_SCENARIO_MS = 4200;
 const controlClass =
   "grid size-10 flex-none place-items-center rounded-[10px] border border-line bg-surface-2 text-fg-muted transition-colors hover:border-line-strong hover:bg-surface-3 hover:text-fg disabled:pointer-events-none disabled:opacity-35 lg:size-9";
 
-export function JourneyPlayer({ stages, scenarios, scenariosIntro, storeTitle, storeText, storeTags = [] }: JourneyPlayerProps) {
+export function JourneyPlayer({ stages, scenarios, scenariosTitle, scenariosIntro, storeTitle, storeText, storeTags = [] }: JourneyPlayerProps) {
   const idBase = useId();
   const ref = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -111,7 +112,12 @@ export function JourneyPlayer({ stages, scenarios, scenariosIntro, storeTitle, s
         className="grid gap-4 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-10"
       >
         <div className="flex flex-col gap-3 lg:gap-4">
-          {scenariosIntro && <h3 className="text-base leading-snug font-semibold tracking-[-0.01em] text-fg">{scenariosIntro}</h3>}
+          {(scenariosTitle || scenariosIntro) && (
+            <div className="flex flex-col gap-1">
+              {scenariosTitle && <h3 className="text-base leading-snug font-semibold tracking-[-0.01em] text-fg">{scenariosTitle}</h3>}
+              {scenariosIntro && <p className="text-[13px] leading-snug text-fg-muted">{scenariosIntro}</p>}
+            </div>
+          )}
           <ScenarioTabs
             scenarios={scenarios}
             active={active}

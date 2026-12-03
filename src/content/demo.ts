@@ -28,12 +28,6 @@ export const demoFlow = {
   ] satisfies { kind: FlowKind; actor: FlowActor; time: string; text: string; detail?: string; tag: string; tone: StatusTone }[],
 };
 
-// Small captions on the calculator card next to the carried-over inputs.
-export const calcMeta = {
-  ordersUnit: "sipariş / ay",
-  returnRateUnit: "iade oranı",
-};
-
 // Mini panel thumbnail beside the "what you'll see in the demo" list.
 export const previewMock = {
   host: "call.notrixa.com",

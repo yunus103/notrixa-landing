@@ -136,6 +136,16 @@ export const demoPageType = defineType({
           type: "string",
           initialValue: "Hesaplayıcıda girdiğiniz değerlerden; formla birlikte ekibimize iletilir.",
         }),
+        defineField({
+          name: "promptText",
+          title: "Hesaplamayan ziyaretçi yazısı",
+          type: "text",
+          rows: 2,
+          initialValue: "İade maliyetinizi hesapladıysanız sonucunuz burada görünür. Henüz hesaplamadıysanız iki dakikanızı alır.",
+        }),
+        defineField({ name: "promptLabel", title: "Hesaplayıcı bağlantı yazısı", type: "string", initialValue: "İade maliyetinizi hesaplayın" }),
+        defineField({ name: "ordersLabel", title: "Sipariş birimi yazısı", type: "string", initialValue: "sipariş / ay" }),
+        defineField({ name: "returnRateLabel", title: "İade oranı yazısı", type: "string", initialValue: "iade oranı" }),
       ],
     }),
     defineField({
@@ -159,7 +169,7 @@ export const demoPageType = defineType({
         options("platformOptions", "Mağaza altyapısı seçenekleri", ["Shopify", "ikas", "Nestro", "Ticimax", "Diğer"]),
         label("ordersLabel", "Sipariş adedi alanı", "Aylık kapıda ödeme sipariş adedi"),
         options("ordersOptions", "Sipariş adedi seçenekleri", ["0–500", "500–2.000", "2.000–5.000", "5.000–10.000", "10.000 üzeri"]),
-        label("carrierLabel", "Kargo firması alanı", "Kullandığınız kargo firması"),
+        label("carrierLabel", "Kargo firması alanı", "Kullandığınız kargo firması (isteğe bağlı)"),
         label("carrierHint", "Kargo firması açıklaması", "Birden fazla seçebilirsiniz."),
         options("carrierOptions", "Kargo firması seçenekleri", [
           "Aras",

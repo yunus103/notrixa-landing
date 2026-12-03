@@ -15,7 +15,7 @@ export function FaqSection({ data }: { data: FaqSectionData }) {
           <SectionHeader title={data.title} lead={data.intro} align="left" className="mb-0" />
           {data.contactButton && <ButtonLink button={data.contactButton} variant="secondary" className="mt-6" />}
         </div>
-        <FAQ items={items} />
+        <FAQ items={items} showAllLabel={data.showAllLabel} />
       </div>
     </Section>
   );

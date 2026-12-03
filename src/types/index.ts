@@ -315,6 +315,7 @@ export interface Scenario {
 
 export interface HowItWorksSection extends Section {
   stages?: TitleDescription[];
+  scenariosTitle?: string;
   scenariosIntro?: string;
   storeTitle?: string;
   storeText?: string;
@@ -385,6 +386,7 @@ export interface PricingSection extends Section {
 
 export interface FaqSection extends Section {
   contactButton?: LinkButton;
+  showAllLabel?: string;
   items?: { _key: string; question: string; answer: string }[];
 }
 
@@ -471,7 +473,16 @@ export interface DemoPage {
   flowTitle?: string;
   previewTitle?: string;
   previewItems?: string[];
-  calcCard?: { title: string; yearlyLabel: string; monthlyLabel: string; note?: string };
+  calcCard?: {
+    title: string;
+    yearlyLabel: string;
+    monthlyLabel: string;
+    note?: string;
+    promptText?: string;
+    promptLabel?: string;
+    ordersLabel?: string;
+    returnRateLabel?: string;
+  };
   form?: DemoFormLabels;
   seo?: SeoSettings;
 }

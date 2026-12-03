@@ -424,6 +424,13 @@ export const homePageType = defineType({
           ]),
         }),
         defineField({
+          name: "scenariosTitle",
+          title: "Senaryolar başlığı",
+          type: "string",
+          description: "Senaryo seçicinin üstündeki küçük başlık.",
+          initialValue: "Senaryolar",
+        }),
+        defineField({
           name: "scenariosIntro",
           title: "Senaryolar açıklaması",
           type: "string",
@@ -879,6 +886,13 @@ export const homePageType = defineType({
         sectionTitle("Sıkça sorulan sorular"),
         sectionIntro("Aklınıza takılan başka bir konu varsa ekibimize doğrudan yazabilirsiniz."),
         defineField({ name: "contactButton", title: "İletişim butonu", type: "linkButton", initialValue: { label: "Sorunuzu bize iletin", href: "/iletisim" } }),
+        defineField({
+          name: "showAllLabel",
+          title: "Tüm soruları göster yazısı",
+          type: "string",
+          description: "Boş bırakılırsa tüm sorular baştan açık listelenir.",
+          initialValue: "Tüm soruları göster",
+        }),
         defineField({
           name: "items",
           title: "Sorular",

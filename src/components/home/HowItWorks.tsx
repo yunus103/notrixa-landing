@@ -13,6 +13,7 @@ export function HowItWorks({ data, scenarios }: { data?: HowItWorksSection; scen
         <JourneyPlayer
           stages={data.stages ?? []}
           scenarios={scenarios}
+          scenariosTitle={data.scenariosTitle}
           scenariosIntro={data.scenariosIntro}
           storeTitle={data.storeTitle}
           storeText={data.storeText}
