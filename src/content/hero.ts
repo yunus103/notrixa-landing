@@ -2,7 +2,7 @@
 // clearly labelled as sample data, so it lives in code rather than Sanity.
 
 export const heroWindow = {
-  url: "call.notrixa.com",
+  title: "Operasyon paneli",
   mapTitle: "Harita",
   mapLabel: "Türkiye haritası üzerinde örnek sipariş hareketleri",
   liveLabel: "Canlı",
@@ -41,13 +41,15 @@ export interface StoreRow {
   city: string;
   amount: string;
   tag: string;
-  tone: "ok" | "warn" | "bad" | "accent";
+  tone: "ok" | "warn" | "bad";
+  /** Written back by Notrixa: rendered as "Notrixa: <tag>" with the logo stamp. */
+  stamp?: boolean;
 }
 
 // Older orders under the focal row, already processed and tagged by Notrixa.
 export const storeRows: StoreRow[] = [
   { id: 10481, customer: "Mehmet D.", city: "Trabzon", amount: "849 ₺", tag: "Şubede takipte", tone: "warn" },
-  { id: 10480, customer: "Zeynep A.", city: "İzmir", amount: "1.120 ₺", tag: "Onaylandı", tone: "accent" },
+  { id: 10480, customer: "Zeynep A.", city: "İzmir", amount: "1.120 ₺", tag: "Onaylandı", tone: "ok", stamp: true },
   { id: 10479, customer: "Burak Y.", city: "Ankara", amount: "2.390 ₺", tag: "Teslim edildi", tone: "ok" },
   { id: 10478, customer: "Can T.", city: "Konya", amount: "640 ₺", tag: "Fake sipariş", tone: "bad" },
   { id: 10477, customer: "Elif S.", city: "Antalya", amount: "1.475 ₺", tag: "Teslim edildi", tone: "ok" },
@@ -81,22 +83,6 @@ export const heroTimeline = {
     { label: "Kargoda, takipte", time: "16:32", doneAt: 4 },
   ] satisfies FlowStep[],
   whatsappMessage: "“Siparişiniz onaylandı, yarın kargoda.”",
-};
-
-export interface HeroNotice {
-  title: string;
-  text: string;
-}
-
-export const heroNotices: { confirmed: HeroNotice; whatsapp: HeroNotice } = {
-  confirmed: {
-    title: "Sipariş #10482 onaylandı",
-    text: "Etiket mağazanızdaki siparişe yazıldı.",
-  },
-  whatsapp: {
-    title: "WhatsApp gönderildi",
-    text: heroTimeline.whatsappMessage,
-  },
 };
 
 // ─── Supporting context: map and live feed ─────────────────────────────────

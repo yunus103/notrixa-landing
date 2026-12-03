@@ -10,18 +10,6 @@ import type { HeroSection as HeroData, Integration } from "@/types";
 const NBSP = String.fromCharCode(0xa0);
 const glueShortWords = (text: string) => text.replace(/(^|\s)(\S{1,3}) (?=\S)/g, `$1$2${NBSP}`);
 
-function Highlighted({ text, highlight }: { text: string; highlight?: string }) {
-  if (!highlight || !text.includes(highlight)) return <>{glueShortWords(text)}</>;
-  const [before, ...after] = text.split(highlight);
-  return (
-    <>
-      {glueShortWords(before)}
-      <span className="text-chrome">{glueShortWords(highlight)}</span>
-      {glueShortWords(after.join(highlight))}
-    </>
-  );
-}
-
 // Logos render as light silhouettes; a missing logo falls back to a wordmark tile of the same height.
 function IntegrationLogo({ item }: { item: Integration }) {
   return item.logo?.asset ? (
@@ -52,12 +40,13 @@ export function HeroSection({ hero, integrations = [], soonLabel }: HeroSectionP
   if (!hero) return null;
 
   return (
-    <section className="relative overflow-x-clip bg-spot pt-6 pb-[clamp(48px,7vw,80px)] sm:pt-10 xl:pt-7 xl:pb-16">
+    <section className="relative overflow-x-clip pt-6 pb-[clamp(48px,7vw,80px)] sm:pt-10 xl:pt-7 xl:pb-16">
       <Container>
         <div className="grid gap-y-8 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:grid-rows-[auto_1fr] xl:gap-x-12 xl:gap-y-6">
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-end lg:gap-x-12 xl:block">
-            <h1 className="max-w-[22ch] text-[clamp(30px,8vw,44px)] leading-[1.04] font-semibold tracking-[-0.04em] text-balance md:text-[clamp(36px,4.96vw,52px)] lg:max-w-none xl:text-[clamp(40px,3.4vw,56px)] xl:[@media(max-height:800px)]:text-[clamp(38px,3.2vw,48px)]">
-              <Highlighted text={hero.title} highlight={hero.titleHighlight} />
+            {/* Single colour, no highlighted phrase. Short-viewport xl size keeps the copy column within the window height. */}
+            <h1 className="max-w-[22ch] text-[clamp(34px,4vw,52px)] leading-[1.06] font-semibold tracking-[-0.022em] text-balance lg:max-w-none xl:[@media(max-height:800px)]:text-[clamp(36px,3vw,46px)]">
+              {glueShortWords(hero.title)}
             </h1>
             <div className="xl:mt-5 xl:[@media(max-height:800px)]:mt-4">
               {hero.subtitle && (
@@ -67,8 +56,8 @@ export function HeroSection({ hero, integrations = [], soonLabel }: HeroSectionP
               )}
               {(hero.primaryButton || hero.secondaryButton) && (
                 <div className="mt-6 flex flex-col gap-2.5 min-[420px]:flex-row min-[420px]:flex-wrap xl:[@media(max-height:800px)]:mt-5">
-                  {hero.primaryButton && <ButtonLink button={hero.primaryButton} variant="primary" arrow className="w-full min-[420px]:w-auto" />}
-                  {hero.secondaryButton && <ButtonLink button={hero.secondaryButton} variant="secondary" className="w-full min-[420px]:w-auto" />}
+                  {hero.primaryButton && <ButtonLink button={hero.primaryButton} variant="primary" size="lg" className="w-full min-[420px]:w-auto" />}
+                  {hero.secondaryButton && <ButtonLink button={hero.secondaryButton} variant="secondary" size="lg" className="w-full min-[420px]:w-auto" />}
                 </div>
               )}
             </div>

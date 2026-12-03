@@ -8,7 +8,7 @@ export function FlowTimeline({ phase }: { phase: FlowPhase }) {
   const current = heroTimeline.steps.findIndex((step) => phase < step.doneAt);
 
   return (
-    <div className="@container rounded-xl border border-line bg-surface-2 p-3">
+    <div className="@container p-3">
       <p className="mb-2 text-[12.5px]">{heroTimeline.title}</p>
       <ol>
         {heroTimeline.steps.map((step, i) => {
@@ -21,19 +21,19 @@ export function FlowTimeline({ phase }: { phase: FlowPhase }) {
                   aria-hidden
                   className={cn(
                     "absolute top-[19px] bottom-[-5px] left-[6.5px] w-px transition-colors duration-500",
-                    done ? "bg-[color-mix(in_oklab,var(--ok)_45%,transparent)]" : "bg-line-strong"
+                    done ? "bg-ok/45" : "bg-line-strong"
                   )}
                 />
               )}
               <span
                 aria-hidden
                 className={cn(
-                  "absolute top-[6px] left-0 grid size-3.5 place-items-center rounded-full transition-[background-color,box-shadow] duration-500",
+                  "absolute top-[6px] left-0 grid size-3.5 place-items-center rounded-full border transition-colors duration-500",
                   done
-                    ? "bg-ok text-bg"
+                    ? "border-ok bg-ok text-bg"
                     : isCurrent
-                      ? "bg-surface-2 shadow-[inset_0_0_0_2px_var(--accent)]"
-                      : "bg-surface-2 shadow-[inset_0_0_0_1.5px_var(--line-strong)]"
+                      ? "border-2 border-fg-muted bg-surface-2"
+                      : "border-line-strong bg-surface-2"
                 )}
               >
                 {done && <Check className="size-2.5" strokeWidth={3.5} />}
@@ -44,12 +44,11 @@ export function FlowTimeline({ phase }: { phase: FlowPhase }) {
                   {step.time}
                 </span>
               </div>
-              {/* Below xl the WhatsApp message lives here instead of in a floating card. It stays visible, dimmed
-                  as queued until sent, so the list never shows an empty gap. */}
+              {/* Stays visible, dimmed as queued until sent, so the list never shows an empty gap. */}
               {i === WHATSAPP_STEP && (
                 <p
                   className={cn(
-                    "mb-1.5 truncate rounded-md px-2 py-1 text-[11px] transition-colors duration-500 xl:hidden",
+                    "mb-1.5 truncate rounded-sm px-2 py-1 text-[11px] transition-colors duration-500",
                     done ? "bg-[#1fa855]/12 text-[#7fe0a6]" : "bg-surface-3 text-fg-faint"
                   )}
                 >

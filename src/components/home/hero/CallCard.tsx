@@ -17,7 +17,7 @@ export function CallCard({ phase, running }: CallCardProps) {
   const done = phase >= 2;
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface-2 p-3">
+    <div className="flex flex-col gap-3 p-3">
       <div className="flex items-center justify-between gap-2 text-[12.5px]">
         <span>{heroCall.title}</span>
         {done ? (
@@ -26,17 +26,14 @@ export function CallCard({ phase, running }: CallCardProps) {
             {heroCall.confirmed}
           </StatusTag>
         ) : calling ? (
-          <StatusTag tone="accent">
-            <span className={cn("live-dot text-[#9db8ff]", !running && "[animation-play-state:paused]")} />
-            {heroCall.calling}
-          </StatusTag>
+          <StatusTag dot>{heroCall.calling}</StatusTag>
         ) : (
           <StatusTag tone="neutral">{heroCall.queued}</StatusTag>
         )}
       </div>
 
       <div className="flex items-center gap-2.5">
-        <span className="grid size-8 flex-none place-items-center rounded-full bg-surface-4 font-mono text-[11px] text-fg-muted">
+        <span className="grid size-8 flex-none place-items-center rounded-full bg-surface-4 text-[11px] font-medium text-fg-muted">
           {heroOrder.initials}
         </span>
         <span className="min-w-0 flex-1 leading-tight">
@@ -46,7 +43,7 @@ export function CallCard({ phase, running }: CallCardProps) {
         <span
           className={cn(
             "grid size-7 flex-none place-items-center rounded-full transition-colors duration-500",
-            calling ? "bg-accent text-on-accent" : done ? "bg-[color-mix(in_oklab,var(--ok)_16%,transparent)] text-ok" : "bg-surface-3 text-fg-faint"
+            calling ? "bg-ok-soft text-ok" : done ? "bg-surface-3 text-ok" : "bg-surface-3 text-fg-faint"
           )}
         >
           <Phone className="size-3.5" strokeWidth={2.25} />
@@ -66,7 +63,7 @@ export function CallCard({ phase, running }: CallCardProps) {
               key={i}
               className={cn(
                 "h-full flex-1 rounded-full transition-[transform,background-color] duration-500",
-                calling ? "animate-wave bg-accent" : "bg-surface-4",
+                calling ? "animate-wave bg-fg-muted" : "bg-surface-4",
                 (!calling || !running) && "[animation-play-state:paused]"
               )}
               style={{ transform: calling ? `scaleY(${h})` : "scaleY(0.18)", animationDelay: `${i * -0.09}s` }}

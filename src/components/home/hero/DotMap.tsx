@@ -46,7 +46,7 @@ type Palette = Record<FeedTone | "dot", string>;
 function readPalette(el: HTMLElement): Palette {
   const css = getComputedStyle(el);
   const v = (name: string) => css.getPropertyValue(name).trim();
-  return { dot: v("--dot"), ok: v("--ok"), warn: v("--warn"), bad: v("--bad"), neutral: v("--accent") };
+  return { dot: v("--dot"), ok: v("--ok"), warn: v("--warn"), bad: v("--bad"), neutral: v("--fg-muted") };
 }
 
 function drawDotLayer(layer: HTMLCanvasElement, width: number, height: number, dpr: number, color: string) {
