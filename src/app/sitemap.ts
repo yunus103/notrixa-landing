@@ -18,6 +18,7 @@ type SitemapData = {
   blogPosts?: SitemapItem[];
   services?: SitemapItem[];
   projects?: SitemapItem[];
+  legalPages?: SitemapItem[];
 };
 
 function lastModified(updatedAt?: string) {
@@ -74,6 +75,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: lastModified(p._updatedAt),
       changeFrequency: "monthly" as const,
       priority: 0.7,
+    })) || []),
+    ...(data?.legalPages?.map((p) => ({
+      url: `${base}/${p.slug}`,
+      lastModified: lastModified(p._updatedAt),
+      changeFrequency: "yearly" as const,
+      priority: 0.3,
     })) || []),
   ];
 

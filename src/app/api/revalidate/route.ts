@@ -25,6 +25,7 @@ const collectionConfig: Record<string, CollectionConfig> = {
   blogPost: { detailPrefix: "blog:detail", listTag: "blog:list" },
   service: { detailPrefix: "service:detail", listTag: "service:list" },
   project: { detailPrefix: "project:detail", listTag: "project:list" },
+  legalPage: { detailPrefix: "legal:detail", listTag: "legal:list" },
 };
 
 const singletonTags: Record<string, string> = {

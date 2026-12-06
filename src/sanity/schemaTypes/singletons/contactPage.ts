@@ -98,7 +98,7 @@ export const contactPageType = defineType({
         label("subjectPlaceholder", "Konu örnek yazısı", "Mesajınızın konusu"),
         label("messageLabel", "Mesaj alanı", "Mesajınız"),
         label("messagePlaceholder", "Mesaj örnek yazısı", "Size nasıl yardımcı olabiliriz?"),
-        label("consentText", "Onay kutusu metni", "Kişisel verilerimin KVKK Aydınlatma Metni kapsamında işlenmesini kabul ediyorum."),
+        label("consentText", "Onay kutusu metni", "KVKK Aydınlatma Metni’ni okudum."),
         defineField({
           name: "consentLink",
           title: "Aydınlatma metni linki",

@@ -31,7 +31,7 @@ export const POST = createFormHandler({
     ["Aylık kapıda ödeme siparişi", data.orders],
     ["Kargo firmaları", data.carriers.join(", ")],
     ["Mesaj", data.message],
-    ["KVKK onayı", "Verildi"],
+    ["Aydınlatma metni", "Okundu olarak işaretlendi"],
     ...(data.calc
       ? ([
           ["Hesaplayıcı: aylık sipariş", data.calc.monthlyOrders.toLocaleString("tr-TR")],

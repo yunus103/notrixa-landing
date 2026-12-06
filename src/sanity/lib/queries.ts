@@ -26,12 +26,14 @@ export const layoutQuery = groq`{
     gaId, gtmId, googleSearchConsoleId,
     loginButton, headerCta, footerText, skipLinkLabel,
     cookieBanner { title, text, acceptLabel, rejectLabel, settingsLabel, policyLink },
+    legalLabels,
     defaultSeo { metaTitle, metaDescription },
     defaultOgImage ${imageFields}
   },
   "navigation": *[_type == "navigation"][0] {
     headerLinks[] { label, href, openInNewTab, subLinks[] { label, href, openInNewTab } },
-    footerLinks[] { label, href, openInNewTab, subLinks[] { label, href, openInNewTab } }
+    footerLinks[] { label, href, openInNewTab, subLinks[] { label, href, openInNewTab } },
+    legalLinks[] { label, href, openInNewTab }
   }
 }`;
 
@@ -210,7 +212,8 @@ export const allSlugsForSitemapQuery = groq`{
   },
   "blogPosts": *[_type == "blogPost" && defined(slug.current) && !(seo.noIndex == true)] { "slug": slug.current, _updatedAt },
   "services": *[_type == "service" && defined(slug.current) && !(seo.noIndex == true)] { "slug": slug.current, _updatedAt },
-  "projects": *[_type == "project" && defined(slug.current) && !(seo.noIndex == true)] { "slug": slug.current, _updatedAt }
+  "projects": *[_type == "project" && defined(slug.current) && !(seo.noIndex == true)] { "slug": slug.current, _updatedAt },
+  "legalPages": *[_type == "legalPage" && defined(slug.current) && !(seo.noIndex == true)] { "slug": slug.current, _updatedAt }
 }`;
 
 // ─── Varsayılan SEO ────────────────────────────────────────────────────────────
@@ -228,3 +231,10 @@ export const defaultSeoQuery = groq`*[_type == "siteSettings"][0] {
 export const blogSlugsQuery = groq`*[_type == "blogPost" && defined(slug.current)] { "slug": slug.current }`;
 export const projectSlugsQuery = groq`*[_type == "project" && defined(slug.current)] { "slug": slug.current }`;
 export const serviceSlugsQuery = groq`*[_type == "service" && defined(slug.current)] { "slug": slug.current }`;
+export const legalSlugsQuery = groq`*[_type == "legalPage" && defined(slug.current)] { "slug": slug.current }`;
+
+export const legalListQuery = groq`*[_type == "legalPage" && defined(slug.current)] | order(order asc, title asc) { title, "slug": slug.current }`;
+
+export const legalPageBySlugQuery = groq`*[_type == "legalPage" && slug.current == $slug][0] {
+  title, slug, summary, version, updatedAt, body, seo
+}`;

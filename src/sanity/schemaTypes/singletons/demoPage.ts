@@ -138,7 +138,7 @@ export const demoPageType = defineType({
         ]),
         label("messageLabel", "Mesaj alanı", "Eklemek istedikleriniz (isteğe bağlı)"),
         label("messagePlaceholder", "Mesaj örnek yazısı", "Sorularınızı ya da mevcut sürecinizi kısaca yazabilirsiniz."),
-        label("consentText", "Onay kutusu metni", "Kişisel verilerimin KVKK Aydınlatma Metni kapsamında işlenmesini kabul ediyorum."),
+        label("consentText", "Onay kutusu metni", "KVKK Aydınlatma Metni’ni okudum."),
         defineField({
           name: "consentLink",
           title: "Aydınlatma metni linki",

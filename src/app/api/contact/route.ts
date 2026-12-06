@@ -10,6 +10,6 @@ export const POST = createFormHandler({
     ["Telefon", data.phone],
     ["Konu", data.subject],
     ["Mesaj", data.message],
-    ["KVKK onayı", "Verildi"],
+    ["Aydınlatma metni", "Okundu olarak işaretlendi"],
   ],
 });

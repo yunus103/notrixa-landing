@@ -62,6 +62,21 @@ export const navigationType = defineType({
         { label: "İletişim", href: "/iletisim" },
       ]),
     }),
+    defineField({
+      name: "legalLinks",
+      title: "Yasal linkler (footer alt satırı)",
+      type: "array",
+      description: "Footer'ın en alt satırında, telif yazısının yanında görünen yasal metin linkleri.",
+      of: [navItem],
+      initialValue: keyed("navItem", [
+        { label: "KVKK Aydınlatma Metni", href: "/kvkk-aydinlatma-metni" },
+        { label: "Gizlilik Politikası", href: "/gizlilik-politikasi" },
+        { label: "Çerez Politikası", href: "/cerez-politikasi" },
+        { label: "Kullanım Koşulları", href: "/kullanim-kosullari" },
+        { label: "Hizmet Sözleşmesi", href: "/hizmet-sozlesmesi" },
+        { label: "Veri İşleme Sözleşmesi", href: "/veri-isleme-sozlesmesi" },
+      ]),
+    }),
   ],
   preview: { prepare: () => ({ title: "Menüler" }) },
 });

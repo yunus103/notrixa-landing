@@ -137,7 +137,22 @@ export function Footer({ settings, navigation }: { settings?: SiteSettings; navi
           <p className="text-[13px] text-fg-faint">
             © {new Date().getFullYear()} {settings?.siteName}
           </p>
-          {settings?.cookieBanner?.settingsLabel && <CookieSettingsButton label={settings.cookieBanner.settingsLabel} />}
+          {((navigation?.legalLinks?.length ?? 0) > 0 || settings?.cookieBanner?.settingsLabel) && (
+            <ul aria-label="Yasal metinler" className="flex flex-wrap items-center gap-x-5 gap-y-1">
+              {navigation?.legalLinks?.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href || "#"} prefetch={false} className="-my-3 inline-block rounded-md py-3 text-xs text-fg-faint transition-colors hover:text-fg">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+              {settings?.cookieBanner?.settingsLabel && (
+                <li>
+                  <CookieSettingsButton label={settings.cookieBanner.settingsLabel} />
+                </li>
+              )}
+            </ul>
+          )}
         </Container>
       </div>
     </footer>

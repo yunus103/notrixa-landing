@@ -82,6 +82,7 @@ _type in [
   "blogCategory",
   "service",
   "project",
+  "legalPage",
   "faq"
 ]
 ```

@@ -52,6 +52,16 @@ export interface BlogPost {
   seo?: SeoSettings;
 }
 
+export interface LegalPage {
+  title: string;
+  slug: SanitySlug;
+  summary?: string;
+  version?: string;
+  updatedAt?: string;
+  body?: PortableTextBlock[];
+  seo?: SeoSettings;
+}
+
 export interface SocialLink {
   platform: string;
   url: string;
@@ -81,6 +91,7 @@ export interface SiteSettings {
   footerText?: string;
   skipLinkLabel?: string;
   cookieBanner?: CookieBanner;
+  legalLabels?: { versionLabel?: string; updatedLabel?: string; otherDocsTitle?: string };
   defaultSeo?: {
     metaTitle?: string;
     metaDescription?: string;
@@ -98,6 +109,7 @@ export interface NavItem {
 export interface Navigation {
   headerLinks?: NavItem[];
   footerLinks?: NavItem[];
+  legalLinks?: NavItem[];
 }
 
 export interface Service {

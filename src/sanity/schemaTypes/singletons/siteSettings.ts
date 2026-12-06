@@ -1,5 +1,5 @@
 import { defineField, defineType } from "sanity";
-import { Settings, Building2, Phone, PanelTop, Cookie, ChartLine } from "lucide-react";
+import { Settings, Building2, Phone, PanelTop, Cookie, ChartLine, Scale } from "lucide-react";
 
 export const siteSettingsType = defineType({
   name: "siteSettings",
@@ -11,6 +11,7 @@ export const siteSettingsType = defineType({
     { name: "contact", title: "İletişim", icon: Phone },
     { name: "header", title: "Üst ve alt alan", icon: PanelTop },
     { name: "cookies", title: "Çerez bildirimi", icon: Cookie },
+    { name: "legal", title: "Yasal metinler", icon: Scale },
     { name: "tracking", title: "SEO ve analitik", icon: ChartLine },
   ],
   fields: [
@@ -145,6 +146,20 @@ export const siteSettingsType = defineType({
           initialValue: "Çerez tercihleri",
         }),
         defineField({ name: "policyLink", title: "Çerez politikası linki", type: "linkButton", initialValue: { label: "Çerez Politikası", href: "/cerez-politikasi" } }),
+      ],
+    }),
+
+    // ─── Legal pages ───────────────────────────────────────────────────────
+    defineField({
+      name: "legalLabels",
+      title: "Yasal metin sayfaları",
+      type: "object",
+      group: "legal",
+      description: "Yasal metin sayfalarında (KVKK, çerez politikası vb.) ortak kullanılan yazılar. Metinlerin kendisi 'Yasal metinler' bölümündedir.",
+      fields: [
+        defineField({ name: "versionLabel", title: "Sürüm etiketi", type: "string", initialValue: "Sürüm" }),
+        defineField({ name: "updatedLabel", title: "Güncelleme tarihi etiketi", type: "string", initialValue: "Son güncelleme" }),
+        defineField({ name: "otherDocsTitle", title: "Diğer metinler başlığı", type: "string", initialValue: "Diğer yasal metinler" }),
       ],
     }),
 

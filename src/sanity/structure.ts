@@ -13,6 +13,7 @@ import {
   Info,
   Wrench,
   Briefcase,
+  Scale,
 } from "lucide-react";
 
 const singleton = (S: StructureBuilder, id: string, title: string, icon: ComponentType) =>
@@ -48,6 +49,7 @@ export const structure: StructureResolver = (S) =>
       S.divider(),
       singleton(S, "siteSettings", "Site Ayarları", Settings),
       singleton(S, "navigation", "Menüler", Menu),
+      S.documentTypeListItem("legalPage").title("Yasal metinler").icon(Scale),
       S.divider(),
       S.listItem()
         .title("Sitede görünmeyen sayfalar")
