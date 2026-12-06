@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Geist_Mono } from "next/font/google";
+import { Archivo, Geist_Mono, Hanken_Grotesk } from "next/font/google";
 import "./globals.css";
 import { buildMetadata, getLayoutData } from "@/lib/seo";
 
@@ -7,11 +7,16 @@ import { ConsentAnalytics } from "@/components/consent/ConsentAnalytics";
 import { JsonLd, organizationJsonLd, websiteJsonLd } from "@/components/seo/JsonLd";
 import NextTopLoader from "nextjs-toploader";
 
-// latin-ext is required for Turkish glyphs (ğ, ş, ı, İ). Variable on weight and width: headings use the
-// expanded cut (font-stretch 112–118%), body copy the normal width.
-const sans = Archivo({
+// latin-ext is required for Turkish glyphs (ğ, ş, ı, İ).
+const sans = Hanken_Grotesk({
   subsets: ["latin", "latin-ext"],
-  axes: ["wdth"],
+  variable: "--font-hanken",
+});
+
+// Hanken Grotesk has no lira sign (U+20BA). Archivo sits second in --font-sans, so the browser takes only
+// that missing glyph from it.
+const lira = Archivo({
+  subsets: ["latin-ext"],
   variable: "--font-archivo",
 });
 
@@ -23,8 +28,8 @@ const mono = Geist_Mono({
 
 // Matches --bg in src/styles/theme.css.
 export const viewport: Viewport = {
-  themeColor: "#111110",
-  colorScheme: "dark",
+  themeColor: "#f5f6f2",
+  colorScheme: "light",
 };
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -35,7 +40,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const { settings } = await getLayoutData();
 
   return (
-    <html lang="tr" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="tr" className={`${sans.variable} ${lira.variable} ${mono.variable}`} suppressHydrationWarning>
       <body>
         <noscript>
           <style>{`[data-fade-in]{opacity:1!important;transform:none!important}`}</style>

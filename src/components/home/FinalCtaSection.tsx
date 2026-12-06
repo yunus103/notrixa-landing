@@ -5,9 +5,9 @@ import { FinalCtaBand } from "./final-cta/FinalCtaBand";
 
 export function FinalCtaSection({ data }: { data: FinalCtaSectionData }) {
   return (
-    <Section id="iletisime-gecin" background="signal" className="overflow-x-clip">
+    <Section id="iletisime-gecin" background="ink" className="overflow-x-clip">
       <FinalCtaBand calcLine={data.calcLine}>
-        <h2 className="type-h2 max-w-[18ch] text-balance text-fg">{data.title}</h2>
+        <h2 className="type-display max-w-[16ch] text-balance text-fg">{data.title}</h2>
         {data.text && <p className="type-lead mt-6 max-w-[52ch] text-fg-muted">{data.text}</p>}
         {(data.primaryButton || data.secondaryButton) && (
           <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">

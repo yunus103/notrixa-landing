@@ -43,10 +43,10 @@ export function ProductScreen({ title, description }: ScreenProps) {
                           />
                           <span className="absolute -top-1 -bottom-1 w-px bg-fg-muted" style={{ left: avgLeft }} />
                         </span>
-                        <span className={cn("w-[46px] text-right font-mono font-semibold tabular-nums", highReturns ? "text-warn" : "text-fg")}>{formatPercent(p.returns)}</span>
+                        <span className={cn("w-[46px] text-right font-semibold tabular-nums", highReturns ? "text-warn" : "text-fg")}>{formatPercent(p.returns)}</span>
                       </span>
                     </td>
-                    <td className={cn(tdClass, "hidden text-right tabular-nums @md:table-cell", p.fake >= m.fakeWarn ? "text-bad" : "text-fg-muted")}>
+                    <td className={cn(tdClass, "hidden text-right tabular-nums @md:table-cell", p.fake >= m.fakeWarn ? "text-stage-3" : "text-fg-muted")}>
                       {formatPercent(p.fake)}
                     </td>
                   </tr>

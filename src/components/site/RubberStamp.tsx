@@ -7,43 +7,34 @@ const tones = {
 };
 
 const sizes = {
-  sm: "gap-0.5 border-[3px] px-2 py-1 text-[12px]",
-  md: "gap-1 border-[5px] px-3 py-1.5 text-[19px]",
-  lg: "gap-1.5 border-[7px] px-4 py-2 text-[clamp(26px,3vw,36px)]",
+  sm: "gap-1.5 px-2.5 py-1 text-[12px]!",
+  md: "gap-2 px-3.5 py-1.5 text-[14px]!",
+  lg: "gap-2.5 px-5 py-2.5 text-[clamp(16px,1.6vw,20px)]!",
 };
 
 interface RubberStampProps {
   children: React.ReactNode;
   tone?: keyof typeof tones;
   size?: keyof typeof sizes;
-  /** Small second line, e.g. who stamped it and when. */
+  /** Small second line, e.g. who confirmed it. */
   note?: string;
-  /** Degrees. Keep between -10 and 10. */
+  /** Kept so existing callers compile; the stamp is now a flat chip and no longer rotates. */
   rotate?: number;
-  /** Plays the stamp-slam entrance. Remount (change key) to replay. */
+  /** Kept so existing callers compile; the chip no longer animates. */
   slam?: boolean;
   className?: string;
 }
 
 /**
- * The signature motif: a double-ruled rubber stamp, the mark a person puts on a checked order.
- * Reserve it for outcomes (Onaylandı, Fake sipariş, Teslim edildi), one per view; never as decoration.
- * Colour follows the band through text-ok / text-bad, so it stays legible on ink, yellow and white.
+ * Outcome marker (Onaylandı, Fake sipariş, Teslim edildi): a status chip outlined in the tone colour.
+ * Name kept from the earlier rubber-stamp motif so callers keep working.
  */
-export function RubberStamp({ children, tone = "ok", size = "md", note, rotate = -6, slam, className }: RubberStampProps) {
+export function RubberStamp({ children, tone = "ok", size = "md", note, className }: RubberStampProps) {
   return (
-    <span
-      style={{ "--stamp-rotate": `${rotate}deg`, transform: `rotate(${rotate}deg)` } as React.CSSProperties}
-      className={cn(
-        "inline-flex flex-col items-center rounded-[6px] border-double border-current leading-none whitespace-nowrap select-none",
-        tones[tone],
-        sizes[size],
-        slam && "animate-stamp",
-        className
-      )}
-    >
-      <span className="type-stamp">{children}</span>
-      {note && <span className="text-[0.5em] font-semibold tracking-[0.02em] opacity-90">{note}</span>}
+    <span className={cn("status-chip", tones[tone], sizes[size], className)}>
+      <span aria-hidden className="live-dot" />
+      <span>{children}</span>
+      {note && <span className="text-[0.85em] font-medium opacity-80">{note}</span>}
     </span>
   );
 }

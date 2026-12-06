@@ -1,11 +1,12 @@
 "use client";
 
-import { RubberStamp } from "@/components/site/RubberStamp";
-import { StatusTag } from "@/components/site/StatusTag";
-import { mockLabels } from "@/content/scenarios";
-import { StageExplainer } from "./StageExplainer";
+import { stageBg, stageText, type Stage } from "@/components/site/Station";
+import { callEvents, mockLabels } from "@/content/scenarios";
+import { cn } from "@/lib/utils";
+import { OrderRoute } from "./OrderRoute";
+import { resultColor } from "./tones";
 import { Timeline } from "./Timeline";
-import type { Scenario, TitleDescription, Tone } from "@/types";
+import type { Scenario, TitleDescription } from "@/types";
 
 interface OrderPanelProps {
   scenario: Scenario;
@@ -19,33 +20,23 @@ interface OrderPanelProps {
   controls?: React.ReactNode;
 }
 
-const stampTones: Record<Tone, "ok" | "bad" | "ink"> = { ok: "ok", bad: "bad", warn: "ink", neutral: "ink" };
-
-// The order drawn as a cash-on-delivery shipping label; when the last step plays, the outcome is stamped on it.
+// One order zoomed in from the hero network: its route on the line, then the same steps as a readable log.
 export function OrderPanel({ scenario, stages, step, reduceMotion, id, labelledBy, controls }: OrderPanelProps) {
   const events = scenario.events ?? [];
   const finished = step >= events.length;
-  const currentStage = events[step - 1]?.stage ?? 1;
+  const currentStage: Stage = events[step - 1]?.stage ?? 1;
+  const calls = new Set(callEvents[scenario._key] ?? []);
 
   return (
-    <div
-      role="tabpanel"
-      id={id}
-      aria-labelledby={labelledBy}
-      className="relative overflow-hidden rounded-[4px] border-[1.5px] border-ink bg-surface-2 shadow-[8px_8px_0_0_var(--ink)]"
-    >
-      <div className="flex h-10 items-center justify-between gap-3 bg-ink px-4 sm:px-5">
-        <span className="type-stamp truncate text-[12.5px] text-signal sm:text-[13.5px]">{mockLabels.cod}</span>
-        <p className="flex-none font-mono text-[13px] text-label tabular-nums">
-          <span className="font-sans text-label/65">{mockLabels.order}</span> {scenario.orderNo}
+    <div role="tabpanel" id={id} aria-labelledby={labelledBy} className="rounded-[2px] border border-line bg-surface-2">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line px-4 py-3 sm:px-5">
+        <p className="text-sm text-fg-muted">
+          {mockLabels.order} <span className="font-mono font-semibold text-fg">{scenario.orderNo}</span>
         </p>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b-[1.5px] border-dashed border-line-strong px-4 py-2.5 sm:px-5">
         <dl className="flex min-w-0 flex-wrap gap-x-4 gap-y-1 text-xs">
           <div className="flex gap-1.5">
             <dt className="text-fg-faint">{mockLabels.total}</dt>
-            <dd className="font-mono font-semibold text-fg tabular-nums">{scenario.orderTotal}</dd>
+            <dd className="font-semibold text-fg tabular-nums">{scenario.orderTotal}</dd>
           </div>
           <div className="flex min-w-0 gap-1.5">
             <dt className="text-fg-faint">{mockLabels.carrier}</dt>
@@ -54,38 +45,27 @@ export function OrderPanel({ scenario, stages, step, reduceMotion, id, labelledB
         </dl>
         <span className="ml-auto">
           {finished && scenario.result ? (
-            <StatusTag tone={scenario.resultTone ?? "neutral"} dot className="text-xs">
-              {scenario.result}
-            </StatusTag>
+            <span className={cn("status-chip", resultColor[scenario.resultTone ?? "neutral"])}>{scenario.result}</span>
           ) : (
-            <StatusTag tone="neutral" dot className="text-xs">
-              {mockLabels.inProgress}
-            </StatusTag>
+            <span className="status-chip text-fg-muted">{mockLabels.inProgress}</span>
           )}
         </span>
       </div>
 
-      <StageExplainer key={`stages-${scenario._key}`} stages={stages} current={currentStage} />
+      <div className="border-b border-line px-4 pt-4 pb-3 sm:px-5">
+        <p className={cn("mb-3 flex items-center gap-2 text-sm font-bold transition-colors duration-300", stageText[currentStage])}>
+          <span aria-hidden className={cn("h-1.5 w-6 rounded-full transition-colors duration-300", stageBg[currentStage])} />
+          <span className="tabular-nums">
+            {currentStage}. {mockLabels.stage}
+          </span>
+          <span className="text-fg">{stages[currentStage - 1]?.title}</span>
+        </p>
+        <OrderRoute events={events} step={step} calls={calls} scenarioKey={scenario._key} />
+      </div>
 
-      <Timeline key={`timeline-${scenario._key}`} events={events} step={step} reduceMotion={reduceMotion} />
+      <Timeline key={`timeline-${scenario._key}`} events={events} step={step} calls={calls} reduceMotion={reduceMotion} />
 
-      {controls && <div className="border-t-[1.5px] border-dashed border-line-strong px-4 py-2.5 sm:px-5">{controls}</div>}
-
-      {/* Decorative: the status tag above already announces the result. Keyed per scenario so each outcome slams once. */}
-      {finished && scenario.result && (
-        <span aria-hidden className="pointer-events-none absolute right-[5%] bottom-[22%] mix-blend-multiply">
-          <RubberStamp
-            key={scenario._key}
-            tone={stampTones[scenario.resultTone ?? "neutral"]}
-            rotate={-8}
-            note={events[events.length - 1]?.time}
-            slam={!reduceMotion}
-            className="sm:text-[clamp(24px,2.4vw,32px)]"
-          >
-            {scenario.result}
-          </RubberStamp>
-        </span>
-      )}
+      {controls && <div className="border-t border-line px-4 py-2.5 sm:px-5">{controls}</div>}
     </div>
   );
 }

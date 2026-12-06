@@ -56,7 +56,7 @@ interface InfoItem {
   icon: React.ReactNode;
 }
 
-// Contact lines printed on the yellow band: label small, value big, an ink rule above. No card boxes.
+// Contact lines on paper: label small, value big, an ink rule above. No card boxes.
 function InfoCard({ item }: { item: InfoItem }) {
   const content = (
     <>
@@ -64,7 +64,7 @@ function InfoCard({ item }: { item: InfoItem }) {
         {item.icon}
         {item.label}
       </span>
-      <span className="text-[clamp(18px,1.6vw,22px)] leading-snug font-bold tracking-[-0.012em] break-words whitespace-pre-line text-fg decoration-2 underline-offset-4 [font-stretch:104%] group-hover:underline">
+      <span className="text-[clamp(18px,1.6vw,22px)] leading-snug font-bold tracking-[-0.012em] break-words whitespace-pre-line text-fg decoration-2 underline-offset-4 group-hover:underline">
         {/* Long addresses in a narrow column break after "@" rather than mid-word. */}
         {item.key === "email" && item.value.includes("@") ? (
           <>
@@ -121,7 +121,7 @@ export default async function ContactPage() {
 
   return (
     <>
-      <section className="band-signal overflow-x-clip bg-bg text-fg">
+      <section className="overflow-x-clip bg-bg text-fg">
         <Container className="pt-[clamp(28px,4.5vw,56px)] pb-[clamp(48px,7vw,104px)]">
           <Breadcrumbs className="mb-[clamp(28px,4vw,48px)]" />
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)] lg:items-end lg:gap-16">
@@ -152,8 +152,8 @@ export default async function ContactPage() {
       {(showForm || mapSrc) && (
         <Section containerClassName={cn("grid gap-10", showForm && mapSrc && "lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-12")}>
           {showForm && data.form && (
-            // Forms always sit on label paper, here a white sheet on the ink band.
-            <div className="band-label rounded-[4px] bg-bg p-5 text-fg sm:p-8 lg:p-10">
+            // Forms always sit on a white sheet.
+            <div className="band-white rounded-lg border border-line-strong bg-bg p-5 text-fg sm:p-8 lg:p-10">
               {data.formTitle && (
                 <h2 id="contact-form-title" className="mb-6 text-[clamp(26px,2.6vw,36px)] leading-[1.04] font-extrabold tracking-[-0.024em] sm:mb-8">
                   {data.formTitle}

@@ -1,8 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { RubberStamp } from "@/components/site/RubberStamp";
-import { heroCall, heroLabel } from "@/content/hero";
+import { Station, type Stage } from "@/components/site/Station";
+import { heroStations, type HeroStationId } from "@/content/hero";
 import { ctaOrder } from "@/content/scenarios";
 import {
   readCalcResult,
@@ -17,8 +17,8 @@ interface FinalCtaBandProps {
   children: React.ReactNode;
 }
 
-// The right side shows one cash-on-delivery label carrying the team's stamp; the visitor's yearly
-// figure joins above it once the calculator has been used.
+// The right side is the line arriving: one order's route ends at a terminal station, with the result written to
+// the store beneath it; the visitor's yearly figure joins above once the calculator has been used.
 export function FinalCtaBand({ calcLine, children }: FinalCtaBandProps) {
   const result = useSyncExternalStore(
     subscribeCalcResult,
@@ -37,7 +37,8 @@ export function FinalCtaBand({ calcLine, children }: FinalCtaBandProps) {
             yearly={withUnit(result.yearlyLoss, "₺")}
           />
         )}
-        <OrderPreview />
+        <Route />
+        <OrderResult />
       </div>
     </div>
   );
@@ -52,7 +53,7 @@ function CalcResultLine({ line, yearly }: { line: string; yearly: string }) {
     <p className="@container text-[17px] leading-snug font-medium text-fg-muted motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300">
       {before.trim()}
       {/* Font follows the column width so eight-digit totals never overflow. */}
-      <span className="my-3 block text-[clamp(28px,12cqi,56px)] leading-none font-extrabold tracking-[-0.03em] whitespace-nowrap text-bad tabular-nums [font-stretch:108%]">
+      <span className="my-3 block text-[clamp(28px,12cqi,56px)] leading-none font-extrabold tracking-[-0.03em] whitespace-nowrap text-bad tabular-nums">
         {yearly}
       </span>
       {after.trim()}
@@ -60,48 +61,49 @@ function CalcResultLine({ line, yearly }: { line: string; yearly: string }) {
   );
 }
 
-// Fixed widths so server and client draw the same barcode; bars at even indexes, gaps at odd ones.
-const barcode = [2, 1, 1, 3, 1, 2, 2, 1, 3, 1, 1, 2, 1, 3, 2, 1, 1, 2, 3, 1, 2, 1, 1, 3, 1, 2, 2, 1, 1, 3];
-const barcodeBars = barcode.map((w, i) => ({ w, x: barcode.slice(0, i).reduce((a, b) => a + b, 0) })).filter((_, i) => i % 2 === 0);
-const barcodeWidth = barcode.reduce((a, b) => a + b, 0);
+const routeStops: { id: HeroStationId; stage: Stage; kind: "stop" | "call" | "terminal" }[] = [
+  { id: "start", stage: 1, kind: "stop" },
+  { id: "onay", stage: 1, kind: "call" },
+  { id: "yola", stage: 2, kind: "stop" },
+  { id: "end", stage: 2, kind: "terminal" },
+];
 
-const rule = "border-b-[1.5px] border-dashed border-line-strong";
-
-// The single big stamp of this view, pressed over the label's right edge like real ink.
-function OrderPreview() {
+// One order's route, from the store to the door, ending at a terminal station.
+function Route() {
   return (
-    <div aria-hidden className="relative mx-auto w-full max-w-[480px] pr-3 lg:mr-0">
-      <div className="flex flex-col rounded-[4px] border-[1.5px] border-ink bg-surface-2 text-fg shadow-[8px_8px_0_0_var(--ink)] sm:rotate-[-2deg]">
-        <div className="flex h-10 items-center justify-between gap-3 rounded-t-[2px] bg-ink px-4 sm:h-11 sm:px-5">
-          <span className="type-stamp truncate text-[12.5px] text-signal sm:text-[13.5px]">{heroLabel.kind}</span>
-          <span className="flex-none font-mono text-[13px] text-label tabular-nums">{ctaOrder.orderNo}</span>
-        </div>
-        <div className={`grid grid-cols-[minmax(0,1fr)_auto] gap-4 px-4 py-4 sm:px-5 sm:py-5 ${rule}`}>
-          <div className="min-w-0">
-            <p className="text-[12px] text-fg-faint">{heroLabel.recipient}</p>
-            <p className="mt-1 truncate text-[clamp(24px,2.3vw,32px)] leading-none font-extrabold tracking-[-0.02em] [font-stretch:108%]">
-              {ctaOrder.customer}
-            </p>
-            <p className="mt-1.5 text-[14px] text-fg-muted">{ctaOrder.city}</p>
-          </div>
-          <div className="text-right">
-            <p className="text-[12px] text-fg-faint">{heroLabel.collect}</p>
-            <p className="mt-1 font-mono text-[clamp(17px,1.6vw,21px)] leading-none font-semibold tabular-nums">{ctaOrder.total}</p>
-          </div>
-        </div>
-        <div className="px-4 py-4 sm:px-5">
-          <svg viewBox={`0 0 ${barcodeWidth} 10`} preserveAspectRatio="none" className="h-11 w-[48%] max-w-[210px] fill-ink">
-            {barcodeBars.map((bar) => (
-              <rect key={bar.x} x={bar.x} width={bar.w} height="10" />
-            ))}
-          </svg>
-        </div>
-      </div>
-      <span className="pointer-events-none absolute right-0 bottom-[8%] mix-blend-multiply sm:-right-3">
-        <RubberStamp size="lg" rotate={-9} note={heroCall.caller} className="text-[24px] sm:text-[clamp(26px,3vw,36px)]">
-          {ctaOrder.tag.replace(/^Notrixa:\s*/, "")}
-        </RubberStamp>
+    <ol aria-hidden className="grid grid-cols-4">
+      {routeStops.map((stop, i) => (
+        <li key={stop.id} className="relative flex flex-col items-start gap-3">
+          {i < routeStops.length - 1 && (
+            <span
+              className={`absolute top-[calc(var(--disc)/2-1.5px)] left-0 h-[3px] w-full ${
+                routeStops[i + 1].stage === 2 ? "bg-stage-2" : "bg-stage-1"
+              }`}
+              style={{ "--disc": stop.kind === "terminal" ? "2rem" : "1.25rem" } as React.CSSProperties}
+            />
+          )}
+          <Station
+            stage={stop.stage}
+            kind={stop.kind}
+            size={stop.kind === "terminal" ? "lg" : "md"}
+            reached={stop.kind !== "terminal"}
+            className="relative"
+          />
+          <span className="pr-2 text-[14px] leading-tight font-semibold">{heroStations[stop.id].label}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function OrderResult() {
+  return (
+    <div aria-hidden className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-5 text-[15px]">
+      <span className="font-mono tabular-nums text-fg-muted">{ctaOrder.orderNo}</span>
+      <span className="font-semibold">
+        {ctaOrder.customer}, {ctaOrder.city}
       </span>
+      <span className="status-chip text-stage-1">{ctaOrder.tag}</span>
     </div>
   );
 }

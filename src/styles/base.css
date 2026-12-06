@@ -14,8 +14,8 @@
     text-rendering: optimizeLegibility;
   }
   ::selection {
-    background: var(--signal);
-    color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
   }
   :focus-visible {
     outline: 2px solid var(--ring) !important;
@@ -40,16 +40,16 @@
   }
   .font-mono,
   code,
-  kbd {
+  kbd,
+  .tabular-nums {
     font-feature-settings: "tnum";
   }
-  /* Headings use Archivo's expanded cut. Sizes come from the type-* utilities (utilities.css). */
+  /* Sizes come from the type-* utilities (utilities.css). */
   h1,
   h2,
   h3,
   h4 {
     font-weight: 700;
-    font-stretch: 112%;
     letter-spacing: -0.02em;
     text-wrap: balance;
   }

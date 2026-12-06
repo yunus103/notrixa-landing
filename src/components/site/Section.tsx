@@ -1,18 +1,17 @@
 import { cn } from "@/lib/utils";
 import { Container } from "./Container";
 
-// Colour bands. "signal" and "label" re-theme every token inside them (see .band-* in theme.css), so children
-// keep using bg-bg / text-fg / border-line and adapt. Rhythm: ink → signal or label → ink; never two light bands
-// in a row, at most two signal bands per page.
+// Colour bands. "ink" and "white" re-theme every token inside them (see .band-* in theme.css), so children keep
+// using bg-bg / text-fg / border-line and adapt. Paper carries most of the page; at most two ink bands per page.
 const backgrounds = {
-  /** Ink. The default page ground. */
+  /** Paper. The default page ground. */
   default: "",
-  /** Ink, one step lifted. Separates two neighbouring ink sections. */
+  /** Paper, one step darker. Separates two neighbouring paper sections. */
   raised: "border-y border-line bg-surface-1",
-  /** Drenched signal yellow. Big statements, the product story, final CTA. */
-  signal: "band-signal bg-bg text-fg",
-  /** Label white. Dense reading: tables, pricing, FAQ. */
-  label: "band-label bg-bg text-fg",
+  /** Ink. The product (panel) and the final CTA. */
+  ink: "band-ink bg-bg text-fg",
+  /** White. Dense reading: tables, pricing, FAQ. */
+  white: "band-white bg-bg text-fg",
 };
 
 interface SectionProps {

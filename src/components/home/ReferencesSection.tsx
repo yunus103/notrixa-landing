@@ -27,7 +27,7 @@ export function ReferencesSection({ data }: { data: ReferencesSectionData }) {
       )}
 
       {logoOnly.length > 0 && (
-        <ul className={cn("flex flex-wrap items-center gap-x-12 gap-y-8", quoted.length > 0 && "mt-14 border-t-2 border-fg pt-10")}>
+        <ul className={cn("flex flex-wrap items-center gap-x-12 gap-y-8", quoted.length > 0 && "mt-14 border-t border-line-strong pt-10")}>
           {logoOnly.map((item) => (
             <li key={item._key} className="flex h-10 min-w-0 max-w-full items-center">
               <BrandMark item={item} size="lg" />
@@ -41,8 +41,8 @@ export function ReferencesSection({ data }: { data: ReferencesSectionData }) {
 
 function QuoteCard({ item }: { item: Reference }) {
   return (
-    <figure className="flex flex-col justify-between gap-8 border-t-2 border-fg pt-6">
-      <blockquote className="text-[clamp(19px,1.7vw,24px)] leading-[1.4] font-semibold tracking-[-0.014em] text-fg [font-stretch:104%]">
+    <figure className="flex flex-col justify-between gap-8 border-t border-line-strong pt-6">
+      <blockquote className="text-[clamp(19px,1.7vw,24px)] leading-[1.4] font-semibold tracking-[-0.014em] text-fg">
         <p className="whitespace-pre-line">{item.quote}</p>
       </blockquote>
       <figcaption className="flex items-center justify-between gap-4">
@@ -68,7 +68,7 @@ function BrandMark({ item, size }: { item: Reference; size: "sm" | "lg" }) {
         width={Math.round(80 * (item.logo.asset.metadata?.dimensions?.aspectRatio ?? 3))}
         height={80}
         fit="max"
-        className={cn("w-auto max-w-full object-contain opacity-80 brightness-0 invert", size === "lg" ? "h-8" : "h-6")}
+        className={cn("w-auto max-w-full object-contain opacity-80 brightness-0", size === "lg" ? "h-8" : "h-6")}
       />
     );
   }
@@ -85,7 +85,7 @@ function BrandMark({ item, size }: { item: Reference; size: "sm" | "lg" }) {
       >
         {item.brand.trim().charAt(0).toLocaleUpperCase("tr-TR")}
       </span>
-      <span className={cn("truncate font-extrabold tracking-[-0.01em] [font-stretch:108%]", size === "lg" ? "text-[17px]" : "text-sm")}>{item.brand}</span>
+      <span className={cn("truncate font-extrabold tracking-[-0.01em]", size === "lg" ? "text-[17px]" : "text-sm")}>{item.brand}</span>
     </span>
   );
 }

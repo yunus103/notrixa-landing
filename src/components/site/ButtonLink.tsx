@@ -2,7 +2,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import type { LinkButton } from "@/types";
 
-// Solid colour blocks, no shadow. Primary follows the band (yellow on ink, ink on yellow/white);
+// Solid colour blocks, no shadow. Primary follows the band (ink on paper/white, paper on ink);
 // secondary is a 2px outline in the text colour that fills on hover.
 const variants = {
   primary: "border-transparent bg-accent text-on-accent hover:bg-accent-hover",

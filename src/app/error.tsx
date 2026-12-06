@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { RotateCcw, TriangleAlert } from "lucide-react";
 import { Container } from "@/components/site/Container";
+import { Station } from "@/components/site/Station";
 import { Wordmark } from "@/components/site/Wordmark";
 import { buttonStyles } from "@/components/site/ButtonLink";
 
@@ -26,8 +27,9 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
       <main className="flex flex-1 items-center">
         <Container className="py-[clamp(64px,10vw,140px)]">
           <div className="max-w-[720px]">
-            <span className="grid size-12 place-items-center rounded-md border-2 border-bad bg-bad-soft text-bad">
-              <TriangleAlert aria-hidden className="size-6" strokeWidth={2.4} />
+            <span className="status-chip text-stage-3">
+              <Station stage={3} kind="call" size="sm" />
+              <TriangleAlert aria-hidden className="size-4" strokeWidth={2.4} />
             </span>
             <h1 className="type-h1 mt-8 max-w-[14ch] text-fg">Bu sayfa şu anda yüklenemedi</h1>
             <p className="type-lead mt-6 max-w-[46ch] text-fg-muted">
@@ -44,7 +46,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
             </div>
             {error.digest && <p className="mt-8 font-mono text-xs text-fg-faint">Hata kodu: {error.digest}</p>}
             {process.env.NODE_ENV === "development" && (
-              <pre className="mt-6 max-w-full overflow-auto rounded-lg border border-line bg-surface-2 p-4 text-left font-mono text-xs text-fg-muted">
+              <pre className="mt-6 max-w-full overflow-auto rounded-sm border border-line bg-surface-2 p-4 text-left font-mono text-xs text-fg-muted">
                 {error.message}
               </pre>
             )}

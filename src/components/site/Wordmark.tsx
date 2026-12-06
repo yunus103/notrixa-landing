@@ -15,7 +15,7 @@ export function Wordmark({ siteName, logo, priority }: WordmarkProps) {
   return (
     <span className="flex items-center gap-2.5">
       <NotrixaStamp size={28} />
-      <span className="text-[19px] font-extrabold tracking-[-0.02em] text-fg [font-stretch:112%]">{siteName}</span>
+      <span className="text-[19px] font-extrabold tracking-[-0.02em] text-fg">{siteName}</span>
     </span>
   );
 }

@@ -1,8 +1,8 @@
-import { SectionHeading } from "@/components/ui/SectionHeading";
-import { FadeIn } from "@/components/ui/FadeIn";
+import { Section } from "@/components/site/Section";
+import { SectionHeader } from "@/components/site/SectionHeader";
+import { buttonStyles } from "@/components/site/ButtonLink";
 import { SanityImage } from "@/components/ui/SanityImage";
 import { RichText } from "@/components/ui/RichText";
-import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { SanityImage as SanityImageType } from "@/types";
 import type { PortableTextBlock } from "@portabletext/react";
@@ -16,65 +16,30 @@ interface AboutSectionProps {
   ctaLink?: string;
 }
 
-export function AboutSection({
-  title,
-  subtitle,
-  text,
-  image,
-  ctaLabel,
-  ctaLink,
-}: AboutSectionProps) {
-  // Graceful fallback values
+export function AboutSection({ title, subtitle, text, image, ctaLabel, ctaLink }: AboutSectionProps) {
   const displayTitle = title || "Hakkımızda";
   const displayCtaLabel = ctaLabel || "Devamını Oku";
   const displayCtaLink = ctaLink || "/hakkimizda";
 
   return (
-    <section className="py-20 md:py-28 overflow-hidden bg-background">
-      <div className="container mx-auto px-4">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          
-          {/* Sol Kolon: Metinler */}
-          <div className="lg:col-span-7 space-y-6">
-            <SectionHeading
-              title={displayTitle}
-              subtitle={subtitle}
-              align="left"
-            />
-
-            {text && text.length > 0 && (
-              <FadeIn delay={0.15}>
-                <RichText value={text} className="text-muted-foreground" />
-              </FadeIn>
-            )}
-
-            <FadeIn delay={0.25} className="pt-4">
-              <Button size="lg" render={<Link href={displayCtaLink} prefetch={false} />}>
-                {displayCtaLabel}
-              </Button>
-            </FadeIn>
-          </div>
-
-          {/* Sağ Kolon: Görsel */}
-          {image && (
-            <div className="lg:col-span-5 relative">
-              <FadeIn direction="left" delay={0.3} className="relative">
-                {/* Decorative Elements for premium look */}
-                <div className="absolute -inset-4 rounded-3xl bg-gradient-to-tr from-primary/20 to-transparent blur-2xl z-0" />
-                <div className="relative aspect-[4/3] sm:aspect-[3/2] lg:aspect-[3/4] rounded-2xl overflow-hidden shadow-2xl z-10 border bg-card">
-                  <SanityImage
-                    image={image}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 40vw"
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                </div>
-              </FadeIn>
-            </div>
-          )}
-
+    <Section containerClassName="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
+      <div className="lg:col-span-7">
+        <SectionHeader title={displayTitle} lead={subtitle} className="mb-8" />
+        {text && text.length > 0 && <RichText value={text} className="text-fg-muted" />}
+        <div className="pt-8">
+          <Link href={displayCtaLink} prefetch={false} className={buttonStyles({ size: "lg" })}>
+            {displayCtaLabel}
+          </Link>
         </div>
       </div>
-    </section>
+
+      {image && (
+        <div className="relative lg:col-span-5">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-line bg-surface-2 sm:aspect-[3/2] lg:aspect-[3/4]">
+            <SanityImage image={image} fill sizes="(max-width: 1024px) 100vw, 40vw" className="object-cover" />
+          </div>
+        </div>
+      )}
+    </Section>
   );
 }

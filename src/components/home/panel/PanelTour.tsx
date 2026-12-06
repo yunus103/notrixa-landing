@@ -83,18 +83,18 @@ export function PanelTour({ items, label, workspace, period }: PanelTourProps) {
             "flex shrink-0 items-center whitespace-nowrap transition-colors duration-200",
             focusRing,
             set === "chips"
-              ? "h-10 snap-start gap-2 rounded-md border-2 px-3.5 text-sm font-semibold"
-              : "h-9 w-full gap-2.5 rounded-[4px] px-2.5 text-left text-[13.5px] font-medium",
-            // Chips: the selected one is a solid signal block, like the primary button on ink.
+              ? "h-10 snap-start gap-2 rounded-sm border px-3.5 text-sm font-semibold"
+              : "h-9 w-full gap-2.5 rounded-sm px-2.5 text-left text-[13.5px] font-medium",
+            // Chips: the selected one is a solid paper block, like the primary button on ink.
             set === "chips" &&
               (selected ? "border-accent bg-accent text-on-accent" : "border-line-strong text-fg-muted hover:border-fg hover:text-fg"),
-            // Sidebar on the white sheet: the selected screen is an ink block with signal type, like the sheet's header strip.
-            set === "side" && (selected ? "bg-ink font-semibold text-signal" : "text-fg-muted hover:bg-surface-3 hover:text-fg")
+            // Sidebar: the selected screen is a flat raised row marked by a stage-1 rule.
+            set === "side" && (selected ? "bg-surface-3 font-semibold text-fg shadow-[inset_3px_0_0_var(--stage-1)]" : "text-fg-muted hover:bg-surface-2 hover:text-fg")
           )}
         >
           <span
             aria-hidden
-            className={cn("[&>svg]:size-4", set === "chips" ? (selected ? "text-on-accent" : "text-fg-faint") : selected ? "text-signal" : "text-fg-faint")}
+            className={cn("[&>svg]:size-4", set === "chips" ? (selected ? "text-on-accent" : "text-fg-faint") : selected ? "text-stage-1" : "text-fg-faint")}
           >
             {item.icon}
           </span>
@@ -117,19 +117,19 @@ export function PanelTour({ items, label, workspace, period }: PanelTourProps) {
         </div>
       </div>
 
-      {/* The panel printed as a white sheet on the ink band: ink header strip, hard signal offset shadow, no blur. */}
-      <div className="band-label overflow-hidden rounded-[4px] border-[1.5px] border-ink bg-surface-2 text-fg shadow-[8px_8px_0_0_var(--signal)]">
-        <div aria-hidden className="flex h-10 items-center justify-between gap-3 bg-ink px-4 sm:px-5">
+      {/* The panel as a flat product window on the ink band: hairline border, title strip, no shadow. */}
+      <div className="overflow-hidden rounded-sm border border-line-strong bg-surface-1 text-fg">
+        <div aria-hidden className="flex h-10 items-center justify-between gap-3 border-b border-line bg-surface-2 px-4 sm:px-5">
           <span className="flex min-w-0 items-center gap-2.5">
-            <span className="grid size-6 flex-none place-items-center rounded-[3px] bg-signal text-[12px] font-extrabold text-ink">
+            <span className="grid size-6 flex-none place-items-center rounded-sm bg-accent text-[12px] font-extrabold text-on-accent">
               {workspace.charAt(0).toLocaleUpperCase("tr-TR")}
             </span>
-            <span className="type-stamp truncate text-[12.5px] text-signal sm:text-[13.5px]">{workspace}</span>
+            <span className="truncate text-[13.5px] font-bold text-fg">{workspace}</span>
           </span>
-          <span className="flex-none font-mono text-[12.5px] text-label tabular-nums">{period}</span>
+          <span className="flex-none text-[12.5px] text-fg-muted tabular-nums">{period}</span>
         </div>
         <div className="lg:grid lg:grid-cols-[208px_minmax(0,1fr)]">
-          <aside className="hidden flex-col border-r-[1.5px] border-ink bg-bg lg:flex">
+          <aside className="hidden flex-col border-r border-line bg-surface-1 lg:flex">
             <div role="tablist" aria-label={label} aria-orientation="vertical" onKeyDown={onKeyDown("side")} className="flex flex-col gap-1 p-2.5">
               {renderTabs("side")}
             </div>

@@ -1,14 +1,15 @@
 import { Check, ChevronDown, CircleAlert, CircleCheck, Loader2 } from "lucide-react";
+import { Station } from "@/components/site/Station";
 import { cn } from "@/lib/utils";
 import { buttonStyles } from "@/components/site/ButtonLink";
 import { HONEYPOT_FIELD } from "@/lib/forms/validation";
 import { safeHref } from "@/lib/safe-href";
 import type { LinkButton } from "@/types";
 
-// Forms sit on label paper (band-label): white fields with a visible ink rule, 6px corners, ink focus.
+// Forms sit on a white sheet: white fields with a visible hairline, 2px corners, ring-token focus.
 // Shared by inputs, selects and textareas; merged over the shadcn defaults.
 export const controlSurface =
-  "rounded-md border-[1.5px] border-fg/45 bg-surface-2 text-fg hover:border-fg focus-visible:border-accent aria-invalid:border-bad";
+  "rounded-sm border border-line-strong bg-white text-fg hover:border-fg focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-bad";
 
 // 16px text on every control: smaller sizes make iOS Safari zoom in on focus.
 export const controlClass = cn("h-12 text-base md:text-base", controlSurface);
@@ -77,7 +78,7 @@ export function SelectField({ id, label, hint, error, className, value, placehol
           className={cn(
             controlClass,
             "w-full appearance-none pr-10 pl-3.5 transition-colors outline-none",
-            "aria-invalid:ring-3 aria-invalid:ring-bad/20 [&>option]:bg-surface-2 [&>option]:text-fg",
+            "aria-invalid:ring-2 aria-invalid:ring-bad/25 [&>option]:bg-white [&>option]:text-fg",
             value ? "text-fg" : "text-fg-faint"
           )}
         >
@@ -120,12 +121,12 @@ export function ChipGroup({ id, label, hint, error, options, value, onChange, cl
           <label
             key={option}
             className={cn(
-              "relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border-[1.5px] bg-surface-2 px-3.5 text-[15px] font-medium text-fg transition-colors select-none",
+              "relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-sm border bg-white px-3.5 text-[15px] font-medium text-fg transition-colors select-none",
               "hover:border-fg",
               // Checked chips print solid, like a filled-in tag: accent fill with the accent's text colour.
               "has-checked:border-accent has-checked:bg-accent has-checked:text-on-accent",
               "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring",
-              error ? "border-bad" : "border-fg/45"
+              error ? "border-bad" : "border-line-strong"
             )}
           >
             <input
@@ -195,9 +196,9 @@ export function ConsentField({ id, text, link, checked, error, onChange }: Conse
             checked={checked}
             onChange={(event) => onChange(event.target.checked)}
             className={cn(
-              "peer size-5 cursor-pointer appearance-none rounded-sm border-[1.5px] bg-surface-2 transition-colors",
+              "peer size-5 cursor-pointer appearance-none rounded-sm border bg-white transition-colors focus-visible:ring-2 focus-visible:ring-ring/40",
               "checked:border-accent checked:bg-accent",
-              error ? "border-bad" : "border-fg/45 hover:border-fg"
+              error ? "border-bad" : "border-line-strong hover:border-fg"
             )}
           />
           <Check aria-hidden strokeWidth={3} className="pointer-events-none absolute hidden size-3.5 text-on-accent peer-checked:block" />
@@ -264,7 +265,7 @@ export function FormAlert({ message, retryLabel, onRetry }: FormAlertProps) {
   return (
     <div
       role="alert"
-      className="flex flex-col gap-3 rounded-[4px] border-[1.5px] border-bad bg-bad-soft p-4 text-sm leading-relaxed text-fg sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-3 rounded-sm border border-bad bg-bad-soft p-4 text-sm leading-relaxed text-fg sm:flex-row sm:items-center sm:justify-between"
     >
       <p className="flex items-start gap-2">
         <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-bad" />
@@ -282,8 +283,9 @@ export function FormAlert({ message, retryLabel, onRetry }: FormAlertProps) {
 export function FormSuccess({ title, message }: { title: string; message?: string }) {
   return (
     <div role="status" className="flex flex-col items-start gap-5 py-6 sm:py-10">
-      <span className="grid size-12 place-items-center rounded-md border-[1.5px] border-ok bg-ok-soft text-ok">
-        <CircleCheck aria-hidden className="size-7" />
+      <span className="status-chip h-7 gap-2 px-3 text-[13px] font-semibold text-stage-1">
+        <Station stage={1} kind="call" size="sm" />
+        <CircleCheck aria-hidden className="size-4" />
       </span>
       <div className="flex flex-col gap-2">
         {/* Focused on mount so keyboard and screen-reader users land on the result. */}

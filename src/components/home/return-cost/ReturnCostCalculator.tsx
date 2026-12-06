@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import { ButtonLink } from "@/components/site/ButtonLink";
-import { RubberStamp } from "@/components/site/RubberStamp";
+import { Station } from "@/components/site/Station";
 import { saveCalcResult } from "@/lib/calc-handoff";
 import { cn } from "@/lib/utils";
 import type { CalculatorCostKey, CalculatorInputKey, CalculatorSection } from "@/types";
@@ -12,12 +12,12 @@ import { withUnit } from "./format";
 
 const costKeys: CalculatorCostKey[] = ["outboundShipping", "returnShipping", "codFee", "adCost", "operations"];
 
-// Ink at falling strengths plus one signal block: status colours stay reserved for outcomes.
+// Ink at falling strengths plus one stage-3 block (the COD fee): carmine is the colour of trouble, so it marks the loss.
 // The two shipping legs share ink at two strengths.
 const segmentColors: Record<CalculatorCostKey, string> = {
   outboundShipping: "bg-fg",
   returnShipping: "bg-fg/55",
-  codFee: "bg-signal",
+  codFee: "bg-stage-3",
   adCost: "bg-fg/30",
   operations: "bg-fg/12",
 };
@@ -69,15 +69,15 @@ export function ReturnCostCalculator({ data }: { data: CalculatorSection }) {
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-5">
       {/* Mobile leads with the result; the cost inputs follow under a disclosure. */}
-      {/* Inputs sit in one plain ruled panel; only the result is drawn as a shipping label. */}
-      <div className="order-last flex flex-col rounded-[4px] border-[1.5px] border-ink bg-surface-2 lg:order-none">
+      {/* Inputs sit in one flat ruled panel; the result panel beside it carries the stage-3 colour. */}
+      <div className="order-last flex flex-col rounded-sm border border-line-strong bg-surface-2 lg:order-none">
         {collapsible && (
           <button
             type="button"
             aria-expanded={detailsOpen}
             aria-controls={detailsId}
             onClick={() => setDetailsOpen((open) => !open)}
-            className="flex min-h-14 items-center justify-between gap-4 rounded-[4px] px-5 text-left text-[15px] font-semibold text-fg outline-none focus-visible:ring-2 focus-visible:ring-accent/50 lg:hidden"
+            className="flex min-h-14 items-center justify-between gap-4 rounded-sm px-5 text-left text-[15px] font-semibold text-fg outline-none focus-visible:ring-2 focus-visible:ring-accent/50 lg:hidden"
           >
             {data.detailsLabel}
             <span className="flex items-center gap-3 text-sm text-fg-muted tabular-nums">
@@ -118,40 +118,36 @@ export function ReturnCostCalculator({ data }: { data: CalculatorSection }) {
         </div>
       </div>
 
-      {/* The result as a shipping label: ink header strip, hard offset shadow, the return stamped on the cost. */}
-      <div className="flex flex-col rounded-[4px] border-[1.5px] border-ink bg-surface-2 shadow-[8px_8px_0_0_var(--ink)]">
-        <p className="flex h-10 flex-none items-center rounded-t-[2px] bg-ink px-5 sm:px-[clamp(20px,2.4vw,32px)] [@media(max-height:800px)]:h-9 [@media(max-height:800px)]:sm:px-5">
-          <span className="type-stamp truncate text-[12.5px] text-signal sm:text-[13.5px]">{data.perReturnLabel}</span>
-        </p>
+      {/* The result: flat panel under a stage-3 rule, a call station before the label (the team phones to rescue the return). */}
+      <div className="flex flex-col rounded-sm border border-line-strong border-t-[3px] border-t-stage-3 bg-surface-2">
+        <div className="flex min-h-10 flex-none items-center justify-between gap-3 border-b border-line px-5 sm:px-[clamp(20px,2.4vw,32px)] [@media(max-height:800px)]:min-h-9 [@media(max-height:800px)]:sm:px-5">
+          <p className="flex min-w-0 items-center gap-2.5 text-[13.5px] font-semibold text-fg">
+            <Station stage={3} kind="call" size="sm" />
+            <span className="truncate">{data.perReturnLabel}</span>
+          </p>
+          {data.resultStamp && <span className="status-chip flex-none text-[12px] font-semibold text-stage-3">{data.resultStamp}</span>}
+        </div>
         <div
           className={cn(
             "flex flex-1 flex-col gap-6 p-5 sm:p-[clamp(20px,2.4vw,32px)]",
             "[@media(max-height:800px)]:gap-4 [@media(max-height:800px)]:sm:p-5"
           )}
         >
-          <div className="relative">
+          <div>
             <p
               className={cn(
-                "text-[clamp(44px,5.6vw,72px)] leading-none font-extrabold tracking-[-0.03em] whitespace-nowrap tabular-nums [font-stretch:108%]",
+                "text-[clamp(44px,5.6vw,72px)] leading-none font-extrabold tracking-[-0.03em] whitespace-nowrap text-stage-3 tabular-nums",
                 "[@media(max-height:800px)]:text-[clamp(40px,4.4vw,56px)]"
               )}
             >
               <AnimatedNumber value={perReturn} />
               <span className="ml-1.5 text-[0.42em] font-semibold tracking-normal text-fg-muted">{currency}</span>
             </p>
-            {/* Decorative ink on the result; the figure and the sr-only status carry the meaning. */}
-            {data.resultStamp && (
-              <span aria-hidden className="pointer-events-none absolute top-1/2 right-0 -translate-y-1/2 mix-blend-multiply sm:right-2">
-                <RubberStamp tone="bad" rotate={8}>
-                  {data.resultStamp}
-                </RubberStamp>
-              </span>
-            )}
           </div>
 
           <figure>
             <figcaption className="mb-2.5 text-[13px] text-fg-muted">{data.breakdownLabel}</figcaption>
-            <div aria-hidden="true" className="flex h-3.5 gap-0.5 overflow-hidden rounded-[2px] border-[1.5px] border-ink bg-surface-2">
+            <div aria-hidden="true" className="flex h-3.5 gap-0.5 overflow-hidden rounded-[2px] bg-surface-3">
               {costs.map(({ key, value }) => (
                 <span
                   key={key}
@@ -164,7 +160,7 @@ export function ReturnCostCalculator({ data }: { data: CalculatorSection }) {
               {costs.map(({ key, input, value }) => (
                 <li key={key} className="flex min-w-0 items-center justify-between gap-3 text-fg-muted">
                   <span className="flex min-w-0 items-center gap-2">
-                    <span aria-hidden="true" className={`${segmentColors[key]} size-2.5 shrink-0 rounded-[2px] ring-1 ring-ink/40`} />
+                    <span aria-hidden="true" className={`${segmentColors[key]} size-2.5 shrink-0 rounded-[2px]`} />
                     <span className="truncate">{input.legendLabel}</span>
                   </span>
                   <span className="shrink-0 font-semibold text-fg tabular-nums">{withUnit(value, input.unit)}</span>
@@ -174,12 +170,12 @@ export function ReturnCostCalculator({ data }: { data: CalculatorSection }) {
           </figure>
 
           {/* Side by side on wide screens: saves a full row of height on 14" laptops. */}
-          <div className="divide-y divide-line border-t-[1.5px] border-dashed border-line-strong pt-4 xl:grid xl:grid-cols-2 xl:items-end xl:gap-x-6 xl:divide-y-0 [@media(max-height:800px)]:pt-3">
+          <div className="divide-y divide-line border-t border-line pt-4 xl:grid xl:grid-cols-2 xl:items-end xl:gap-x-6 xl:divide-y-0 [@media(max-height:800px)]:pt-3">
             <CalculatorField input={data.monthlyOrders} value={values.monthlyOrders} onChange={set("monthlyOrders")} className="xl:py-0!" />
             <CalculatorField input={data.returnRate} value={values.returnRate} onChange={set("returnRate")} className="xl:py-0!" />
           </div>
 
-          <div className="grid grid-cols-2 gap-6 border-t-[1.5px] border-dashed border-line-strong pt-4 [@media(max-height:800px)]:pt-3">
+          <div className="grid grid-cols-2 gap-6 border-t border-line pt-4 [@media(max-height:800px)]:pt-3">
             <LossFigure label={data.monthlyLabel} value={monthly} unit={currency} />
             <LossFigure label={data.yearlyLabel} value={yearly} unit={currency} highlight />
           </div>
@@ -205,7 +201,7 @@ export function ReturnCostCalculator({ data }: { data: CalculatorSection }) {
   );
 }
 
-// Plain figures on the label, no inner boxes; the yearly total is the loss, so it carries the bad colour.
+// Plain figures, no inner boxes; the yearly total is the loss, so it carries stage-3.
 function LossFigure({ label, value, unit, highlight }: { label: string; value: number; unit?: string; highlight?: boolean }) {
   return (
     <div className="@container min-w-0">
@@ -214,7 +210,7 @@ function LossFigure({ label, value, unit, highlight }: { label: string; value: n
       <p
         className={cn(
           "mt-1 leading-tight font-extrabold tracking-[-0.025em] whitespace-nowrap tabular-nums",
-          highlight ? "text-[clamp(18px,12.5cqi,36px)] text-bad" : "text-[clamp(16px,10cqi,28px)] text-fg"
+          highlight ? "text-[clamp(18px,12.5cqi,36px)] text-stage-3" : "text-[clamp(16px,10cqi,28px)] text-fg"
         )}
       >
         <AnimatedNumber value={value} unit={unit} />

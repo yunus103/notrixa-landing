@@ -2,37 +2,34 @@
 
 import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { StatusTag, type StatusTone } from "@/components/site/StatusTag";
+import { Station, stageBg } from "@/components/site/Station";
 import { mockLabels } from "@/content/scenarios";
 import { cn } from "@/lib/utils";
+import { chipColor, isStoreWrite } from "./tones";
 import type { ScenarioEvent } from "@/types";
-
-const dotTones: Record<StatusTone, string> = {
-  ok: "bg-ok",
-  warn: "bg-warn",
-  bad: "bg-bad",
-  accent: "bg-accent",
-  neutral: "bg-fg-faint",
-};
-
-export const isStoreWrite = (tag?: string) => tag?.startsWith("Notrixa:") ?? false;
 
 const rowContent = "grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1 sm:grid-cols-[7rem_minmax(0,1fr)_auto]";
 const rowText = "col-span-2 row-start-2 text-[13.5px] leading-snug sm:col-span-1 sm:col-start-2 sm:row-start-1";
+// Station column stretches to the row height; the line runs from this disc's centre to the next row's
+// (row padding 8 + next row padding 8 + half the 20px disc box = 26px below the column).
+const railLine = "absolute top-[10px] -bottom-[26px] left-1/2 w-[3px] -translate-x-1/2";
+const discBox = "relative flex h-5 items-center justify-center";
 
 interface TimelineProps {
   events: ScenarioEvent[];
   /** Number of events revealed so far. */
   step: number;
+  calls: Set<string>;
   reduceMotion: boolean;
 }
 
-// From lg up: fixed-height history that scrolls internally and follows the newest step, so the
-// whole player stays within one screen. Below lg it grows with the steps instead of leaving a gap. Only played steps are listed, plus the next one as a placeholder.
-export function Timeline({ events, step, reduceMotion }: TimelineProps) {
+// The route read top to bottom: played steps on a vertical line in their stage colours, plus the next one as a faint stop.
+// From lg up: fixed height that scrolls internally and follows the newest step, so the whole player stays within one
+// screen. Below lg it grows with the steps instead of leaving a gap.
+export function Timeline({ events, step, calls, reduceMotion }: TimelineProps) {
   const viewport = useRef<HTMLDivElement>(null);
   const played = events.slice(0, step);
-  const hasNext = step < events.length;
+  const next = events[step];
 
   useEffect(() => {
     const el = viewport.current;
@@ -45,40 +42,43 @@ export function Timeline({ events, step, reduceMotion }: TimelineProps) {
       ref={viewport}
       tabIndex={0}
       aria-label={mockLabels.history}
-      className="min-h-[220px] px-4 [scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin] sm:px-5 lg:h-[248px] lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:[mask-image:linear-gradient(transparent,black_14px,black_calc(100%-22px),transparent)] lg:[@media(max-height:800px)]:h-[200px]"
+      className="scroll-thin min-h-[220px] px-4 sm:px-5 lg:h-[248px] lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:[mask-image:linear-gradient(transparent,black_14px,black_calc(100%-22px),transparent)] lg:[@media(max-height:800px)]:h-[200px]"
     >
-      {/* Rows divided by hairlines like a log; the accent dot marks the step Notrixa wrote back to the store. */}
-      <ol className="divide-y divide-line py-1.5">
-        {played.map((event) => {
-          const tone = event.tone ?? "neutral";
+      <ol className="py-2">
+        {played.map((event, i) => {
           const storeWrite = isStoreWrite(event.tag);
+          const following = events[i + 1];
+          const call = calls.has(event._key);
           return (
             <motion.li
               key={event._key}
               initial={reduceMotion ? false : { opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35, ease: [0.2, 0.7, 0.2, 1] }}
-              className="grid grid-cols-[12px_minmax(0,1fr)] gap-x-3 py-2.5"
+              className="grid grid-cols-[20px_minmax(0,1fr)] gap-x-3 py-2"
             >
-              <span aria-hidden className="grid h-4 place-items-center">
-                <span className={cn("size-2 rounded-full", storeWrite ? "bg-accent" : dotTones[tone])} />
+              <span aria-hidden className="relative">
+                {following && <span className={cn(railLine, i + 1 < step ? stageBg[following.stage] : "bg-line-strong")} />}
+                <span className={discBox}>
+                  {call ? <Station stage={event.stage} kind="call" /> : <Station stage={event.stage} size="sm" className="bg-surface-2" />}
+                </span>
               </span>
               <div className={rowContent}>
-                <p className="font-mono text-[11px] text-fg-faint tabular-nums">{event.time}</p>
+                <p className="text-[11px] text-fg-faint tabular-nums">{event.time}</p>
                 <p className={cn(rowText, "text-fg")}>{event.text}</p>
                 {event.tag && (
-                  <StatusTag tone={tone} stamp={storeWrite} className="justify-self-end">
+                  <span className={cn("status-chip justify-self-end", chipColor(event.stage, event.tone), storeWrite && "bg-current/10")}>
                     {event.tag}
-                  </StatusTag>
+                  </span>
                 )}
               </div>
             </motion.li>
           );
         })}
-        {hasNext && (
-          <li className="grid grid-cols-[12px_minmax(0,1fr)] gap-x-3 py-2.5">
-            <span aria-hidden className="grid h-4 place-items-center">
-              <span className="size-2 rounded-full border border-line-strong" />
+        {next && (
+          <li className="grid grid-cols-[20px_minmax(0,1fr)] gap-x-3 py-2 opacity-50">
+            <span aria-hidden className={discBox}>
+              <Station stage={next.stage} size="sm" className="bg-surface-2" />
             </span>
             <div className={rowContent}>
               <p className="text-[11px] text-fg-faint">{mockLabels.upNext}</p>

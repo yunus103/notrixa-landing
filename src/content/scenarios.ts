@@ -62,6 +62,14 @@ export const scenarios: Scenario[] = [
   },
 ];
 
+// Events where the Notrixa team phones the customer, keyed by scenario and event _key.
+// The order player draws them as filled "call" stations.
+export const callEvents: Record<string, string[]> = {
+  recovered: ["e2", "e7"],
+  fake: ["e3"],
+  unreachable: ["e2", "e5"],
+};
+
 // Single store order shown beside the final call to action.
 export const ctaOrder = {
   orderNo: "#18480",
@@ -76,7 +84,6 @@ export const mockLabels = {
   order: "Sipariş",
   total: "Tutar",
   carrier: "Kargo",
-  stage: "Aşama",
   inProgress: "İşlemde",
   history: "İşlem geçmişi",
   upNext: "Sırada",
@@ -90,10 +97,6 @@ export const mockLabels = {
   sample: "Örnek verilerle gösterilmektedir",
   result: "Sonuç",
   resultPending: "Sonuç bekleniyor",
-  legend: [
-    { tone: "ok", label: "Olumlu sonuç" },
-    { tone: "warn", label: "Takipte" },
-    { tone: "bad", label: "Kargoya çıkmadı" },
-    { tone: "accent", label: "Mağazaya yazıldı" },
-  ],
+  stage: "aşama",
+  legend: { call: "Ekibimiz müşteriyi arar", stop: "Durak" },
 } as const;

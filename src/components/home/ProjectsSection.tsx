@@ -1,8 +1,7 @@
-import { FadeIn } from "@/components/ui/FadeIn";
-import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Section } from "@/components/site/Section";
+import { SectionHeader } from "@/components/site/SectionHeader";
+import { buttonStyles } from "@/components/site/ButtonLink";
 import { SanityImage } from "@/components/ui/SanityImage";
-import { AnimateGroup } from "@/components/ui/AnimateGroup";
-import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Project } from "@/types";
 
@@ -12,76 +11,51 @@ interface ProjectsSectionProps {
   projects?: Project[];
 }
 
-export function ProjectsSection({
-  title,
-  subtitle,
-  projects = [],
-}: ProjectsSectionProps) {
+export function ProjectsSection({ title, subtitle, projects = [] }: ProjectsSectionProps) {
   const displayTitle = title || "Öne Çıkan Projelerimiz";
   const displaySubtitle = subtitle || "Başarıyla tamamladığımız güncel projeler.";
 
   return (
-    <section className="py-20 md:py-28 bg-background">
-      <div className="container mx-auto px-4">
-        
-        {/* Header */}
-        <SectionHeading
-          title={displayTitle}
-          subtitle={displaySubtitle}
-          className="mb-16"
-        />
+    <Section>
+      <SectionHeader title={displayTitle} lead={displaySubtitle} />
 
-        {/* Content */}
-        {projects && projects.length > 0 ? (
-          <div className="space-y-12">
-            <AnimateGroup className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {projects.slice(0, 3).map((project: Project) => (
-                <Link key={project.slug?.current} href={`/projeler/${project.slug?.current}`} prefetch={false} className="group block relative overflow-hidden rounded-xl border aspect-[4/3]">
-                  {project.mainImage ? (
-                    <div className="absolute inset-0">
-                      <SanityImage
-                        image={project.mainImage}
-                        fill
-                        sizes="(max-width: 768px) 100vw, 33vw"
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                      {/* Black overlay that fades/darkens on hover */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/10 group-hover:via-black/50 group-hover:from-black/90 transition-all duration-300" />
-                    </div>
-                  ) : (
-                    <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-background flex items-center justify-center p-6 text-center">
-                      <h3 className="font-bold text-xl text-foreground line-clamp-2">{project.title}</h3>
+      {projects.length > 0 ? (
+        <div className="flex flex-col gap-12">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {projects.slice(0, 3).map((project: Project) => (
+              <Link
+                key={project.slug?.current}
+                href={`/projeler/${project.slug?.current}`}
+                prefetch={false}
+                className="group block rounded-lg outline-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring"
+              >
+                <article className="flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface-2 transition-colors duration-150 group-hover:border-fg">
+                  {project.mainImage && (
+                    <div className="relative aspect-[4/3] overflow-hidden border-b border-line bg-surface-3">
+                      <SanityImage image={project.mainImage} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" />
                     </div>
                   )}
-
-                  {/* Dynamic absolute text over the image */}
-                  <div className="absolute bottom-0 inset-x-0 p-6 z-10 flex flex-col justify-end h-full">
-                    <h3 className="font-bold text-lg md:text-xl text-white line-clamp-2 group-hover:text-primary transition-colors duration-300">
-                      {project.title}
-                    </h3>
-                    <div className="mt-2 overflow-hidden max-h-0 group-hover:max-h-12 transition-all duration-500 ease-in-out">
-                      <span className="text-white/80 font-medium text-xs tracking-wider uppercase flex items-center">
-                        Projeyi İncele <span className="ml-1">→</span>
-                      </span>
-                    </div>
+                  <div className="flex flex-1 flex-col justify-between gap-6 p-5 sm:p-6">
+                    <h3 className="type-h3 line-clamp-2 text-fg">{project.title}</h3>
+                    <span className="flex items-center text-[15px] font-semibold text-fg underline decoration-transparent decoration-2 underline-offset-4 group-hover:decoration-current">
+                      Projeyi İncele
+                      <span aria-hidden className="ml-1.5">→</span>
+                    </span>
                   </div>
-                </Link>
-              ))}
-            </AnimateGroup>
-            
-            <FadeIn delay={0.2} className="text-center pt-4">
-              <Button variant="outline" size="lg" render={<Link href="/projeler" prefetch={false} />}>
-                Tüm Projeleri Gör
-              </Button>
-            </FadeIn>
+                </article>
+              </Link>
+            ))}
           </div>
-        ) : (
-          <FadeIn>
-            <p className="text-muted-foreground text-center py-12">Henüz öne çıkarılmış bir proje bulunmuyor.</p>
-          </FadeIn>
-        )}
 
-      </div>
-    </section>
+          <div>
+            <Link href="/projeler" prefetch={false} className={buttonStyles({ variant: "secondary", size: "lg" })}>
+              Tüm Projeleri Gör
+            </Link>
+          </div>
+        </div>
+      ) : (
+        <p className="py-12 text-fg-muted">Henüz öne çıkarılmış bir proje bulunmuyor.</p>
+      )}
+    </Section>
   );
 }

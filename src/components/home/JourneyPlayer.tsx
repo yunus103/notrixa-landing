@@ -26,13 +26,25 @@ const STEP_MS = 1600;
 const NEXT_SCENARIO_MS = 4200;
 
 const controlClass =
-  "grid size-10 flex-none place-items-center rounded-md border-[1.5px] border-ink bg-surface-2 text-fg transition-colors hover:bg-ink hover:text-signal active:translate-y-px disabled:pointer-events-none disabled:opacity-35 lg:size-9";
+  "grid size-10 flex-none place-items-center rounded-[2px] border border-line-strong bg-surface-2 text-fg transition-colors hover:bg-accent hover:text-on-accent active:translate-y-px disabled:pointer-events-none disabled:opacity-35 lg:size-9";
+
+// Playback also stops in a hidden tab, not only offscreen.
+function usePageVisible() {
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    const update = () => setVisible(document.visibilityState === "visible");
+    document.addEventListener("visibilitychange", update);
+    return () => document.removeEventListener("visibilitychange", update);
+  }, []);
+  return visible;
+}
 
 export function JourneyPlayer({ stages, scenarios, scenariosTitle, scenariosIntro, storeTitle, storeText, storeTags = [] }: JourneyPlayerProps) {
   const idBase = useId();
   const ref = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: 0.3 });
+  const pageVisible = usePageVisible();
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -41,7 +53,7 @@ export function JourneyPlayer({ stages, scenarios, scenariosTitle, scenariosIntr
 
   const scenario = scenarios[active];
   const events = scenario.events ?? [];
-  const playing = inView && !paused && !hovered;
+  const playing = inView && pageVisible && !paused && !hovered;
   const { step, setStep, reduceMotion } = useJourney(events.length, { playing, stepMs: STEP_MS });
   const finished = step >= events.length;
 
@@ -94,10 +106,7 @@ export function JourneyPlayer({ stages, scenarios, scenariosTitle, scenariosIntr
       <button type="button" onClick={() => goTo(step + 1)} disabled={finished} aria-label="Sonraki adım" className={controlClass}>
         <ChevronRight size={16} />
       </button>
-      <span aria-hidden className="ml-2 hidden h-1.5 flex-1 overflow-hidden rounded-[2px] bg-surface-4 sm:block">
-        <span className="block h-full bg-fg transition-[width] duration-500 ease-out" style={{ width: `${(step / events.length) * 100}%` }} />
-      </span>
-      <p className="ml-auto font-mono text-xs text-fg-muted tabular-nums sm:ml-2">
+      <p className="ml-auto text-xs font-semibold text-fg-muted tabular-nums">
         {step} / {events.length}
       </p>
     </div>
@@ -121,7 +130,6 @@ export function JourneyPlayer({ stages, scenarios, scenariosTitle, scenariosIntr
           <ScenarioTabs
             scenarios={scenarios}
             active={active}
-            progress={step / events.length}
             idBase={idBase}
             reduceMotion={!!reduceMotion}
             onSelect={selectScenario}

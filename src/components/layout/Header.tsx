@@ -116,7 +116,7 @@ export function Header({ siteName, logo, links = [], loginButton, cta, skipLinkL
       {skipLinkLabel && (
         <a
           href="#icerik"
-          className="fixed top-3 left-3 z-[60] inline-flex min-h-11 -translate-y-[200%] items-center rounded-md bg-signal px-5 text-sm font-semibold text-ink focus:translate-y-0"
+          className="fixed top-3 left-3 z-[60] inline-flex min-h-11 -translate-y-[200%] items-center rounded-md bg-accent px-5 text-sm font-semibold text-on-accent focus:translate-y-0"
         >
           {skipLinkLabel}
         </a>
@@ -146,7 +146,7 @@ export function Header({ siteName, logo, links = [], loginButton, cta, skipLinkL
                     target={item.openInNewTab ? "_blank" : undefined}
                     aria-current={isActive(item.href) ? "page" : undefined}
                     className={cn(
-                      "rounded-sm text-[14.5px] font-medium text-fg-muted decoration-signal decoration-2 underline-offset-[7px] transition-colors hover:text-fg",
+                      "rounded-sm text-[14.5px] font-medium text-fg-muted decoration-stage-1 decoration-2 underline-offset-[7px] transition-colors hover:text-fg",
                       isActive(item.href) && "text-fg underline"
                     )}
                   >
@@ -192,10 +192,10 @@ export function Header({ siteName, logo, links = [], loginButton, cta, skipLinkL
                       target={item.openInNewTab ? "_blank" : undefined}
                       aria-current={isActive(item.href) ? "page" : undefined}
                       onClick={closeMenu}
-                      className="flex items-center justify-between py-4 text-2xl font-extrabold tracking-[-0.02em] text-fg [font-stretch:108%]"
+                      className="flex items-center justify-between py-4 text-2xl font-extrabold tracking-[-0.02em] text-fg"
                     >
                       {item.label}
-                      <span aria-hidden className="text-base text-signal">
+                      <span aria-hidden className="text-base text-stage-1">
                         →
                       </span>
                     </Link>

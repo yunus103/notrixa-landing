@@ -1,10 +1,10 @@
 import { cn } from "@/lib/utils";
 
-/** Page header inside the mock sheet: screen name in heavy type and its description. The period sits in the ink strip. */
+/** Page header inside the mock window: screen name in heavy type and its description. The period sits in the title strip. */
 export function ScreenHeader({ title, description }: { title: string; description?: string }) {
   return (
     <div className="min-w-0">
-      <p className="text-[17px] leading-tight font-extrabold tracking-[-0.02em] text-fg [font-stretch:108%] @3xl:text-[20px]">{title}</p>
+      <p className="text-[17px] leading-tight font-extrabold tracking-[-0.02em] text-fg @3xl:text-[20px]">{title}</p>
       {description && <p className="mt-1 max-w-[62ch] text-[12.5px] leading-normal text-fg-muted @3xl:text-[13px]">{description}</p>}
     </div>
   );
@@ -19,14 +19,14 @@ interface MockCardProps {
 }
 
 /**
- * A titled block inside the panel sheet. Flat on purpose: the sheet is the only box; each block
- * hangs from a heavy ink rule with a printed (type-stamp) caption, like a section of a shipping form.
+ * A titled block inside the panel window. Flat on purpose: the window is the only box; each block
+ * hangs from a thin rule with its caption above.
  */
 export function MockCard({ title, meta, children, className, bodyClassName }: MockCardProps) {
   return (
     <div className={cn("min-w-0", className)}>
-      <div className="flex items-center justify-between gap-3 border-b-[1.5px] border-fg pb-2 text-[12.5px]">
-        <span className="type-stamp truncate text-[11.5px] text-fg">{title}</span>
+      <div className="flex items-center justify-between gap-3 border-b border-line-strong pb-2 text-[12.5px]">
+        <span className="truncate text-[12.5px] font-bold text-fg">{title}</span>
         {meta && <span className="shrink-0 text-[11px] text-fg-faint">{meta}</span>}
       </div>
       <div className={cn("pt-3.5", bodyClassName)}>{children}</div>
@@ -36,9 +36,9 @@ export function MockCard({ title, meta, children, className, bodyClassName }: Mo
 
 const meterTones = {
   accent: "bg-accent",
-  ok: "bg-ok",
+  ok: "bg-stage-1",
   warn: "bg-warn",
-  bad: "bg-bad",
+  bad: "bg-stage-3",
   muted: "bg-fg-faint",
 };
 
@@ -55,4 +55,11 @@ export function Meter({ value, tone = "accent", className }: { value: number; to
 export const thClass = "px-3 py-2 text-left text-[11px] font-semibold whitespace-nowrap text-fg-muted first:pl-0 last:pr-0";
 export const tdClass = "px-3 py-2.5 align-middle whitespace-nowrap first:pl-0 last:pr-0";
 
-export const toneDot = { ok: "bg-ok", warn: "bg-warn", bad: "bg-bad", accent: "bg-accent", neutral: "bg-fg-faint" };
+export const toneDot = { ok: "bg-stage-1", warn: "bg-warn", bad: "bg-stage-3", accent: "bg-accent", neutral: "bg-fg-faint", transit: "bg-stage-2" };
+
+// Outcomes as outlined chips, coloured by the line they belong to: confirmed stage-1, in transit stage-2, failed/returned stage-3.
+const tagTones = { ok: "text-stage-1", transit: "text-stage-2", bad: "text-stage-3", warn: "text-warn", accent: "text-fg", neutral: "text-fg-muted" };
+
+export function PanelTag({ children, tone = "neutral", className }: { children: React.ReactNode; tone?: keyof typeof tagTones; className?: string }) {
+  return <span className={cn("status-chip text-[11.5px] leading-none font-semibold whitespace-nowrap", tagTones[tone], className)}>{children}</span>;
+}

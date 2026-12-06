@@ -36,11 +36,11 @@ export default async function AboutPage() {
     <>
       <PageHero title={noBreak(data?.heroTitle || data?.pageTitle) ?? ""} subtitle={noBreak(data?.heroSubtitle)} backgroundImage={data?.heroImage} />
 
-      {/* Bands: yellow hero, ink mission statement, raised story, label values, ink team, yellow CTA. */}
+      {/* Bands: paper hero, mission, raised story, white values, paper team. */}
       {data?.missionText && (
         <Section containerClassName="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)] md:gap-12">
           {data.missionTitle && <h2 className="type-h3 max-w-[16ch] text-fg-muted md:pt-2">{noBreak(data.missionTitle)}</h2>}
-          <p className="max-w-[30ch] text-[clamp(26px,3.2vw,46px)] leading-[1.12] font-bold tracking-[-0.02em] text-pretty text-fg [font-stretch:104%] md:col-start-2">
+          <p className="max-w-[30ch] text-[clamp(26px,3.2vw,46px)] leading-[1.12] font-bold tracking-[-0.02em] text-pretty text-fg md:col-start-2">
             {noBreak(data.missionText)}
           </p>
         </Section>
@@ -51,7 +51,7 @@ export default async function AboutPage() {
           <div className="flex flex-col gap-8 lg:sticky lg:top-[calc(var(--header-offset)+32px)] lg:transition-[top] lg:duration-300 lg:ease-out motion-reduce:transition-none lg:self-start">
             {data?.storyTitle && <h2 className="type-h2 max-w-[16ch] text-fg">{noBreak(data.storyTitle)}</h2>}
             {data?.mainImage?.asset && (
-              <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-surface-2 shadow-window">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-surface-2 border border-line">
                 <SanityImage image={data.mainImage} fill sizes="(max-width: 1024px) 100vw, 40vw" className="object-cover" />
               </div>
             )}
@@ -61,8 +61,7 @@ export default async function AboutPage() {
       )}
 
       {values.length > 0 && (
-        // Label band only when the ink team section follows; otherwise it would sit right against the yellow CTA.
-        <Section background={team.length > 0 ? "label" : "default"}>
+        <Section background="white">
           {data?.valuesTitle && <SectionHeader title={noBreak(data.valuesTitle) ?? ""} align="left" />}
           <ul className="grid gap-x-8 gap-y-10 sm:grid-cols-2 xl:grid-cols-4">
             {values.map((value) => (
@@ -81,11 +80,11 @@ export default async function AboutPage() {
           <ul className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
             {team.map((member) => (
               <li key={member._key} className="flex flex-col gap-3">
-                <div className="relative grid aspect-[4/5] place-items-center overflow-hidden rounded-lg bg-surface-2 shadow-window">
+                <div className="relative grid aspect-[4/5] place-items-center overflow-hidden rounded-lg bg-surface-2 border border-line">
                   {member.photo?.asset ? (
                     <SanityImage image={member.photo} alt={member.name} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover" />
                   ) : (
-                    <span aria-hidden className="text-[clamp(56px,8vw,96px)] leading-none font-extrabold text-fg-faint [font-stretch:112%]">
+                    <span aria-hidden className="text-[clamp(56px,8vw,96px)] leading-none font-extrabold text-fg-faint">
                       {member.name.charAt(0).toLocaleUpperCase("tr-TR")}
                     </span>
                   )}

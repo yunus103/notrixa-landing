@@ -43,22 +43,22 @@ export function CalcCard({ labels }: { labels: CalcCardLabels }) {
       <div className="mt-4 flex flex-wrap items-end gap-x-8 gap-y-4">
         <div className="flex min-w-0 flex-col gap-1">
           <span className="text-[13px] text-fg-muted">{labels.yearlyLabel}</span>
-          <span className="font-mono text-[clamp(32px,3.6vw,44px)] leading-none font-semibold tracking-[-0.03em] text-bad tabular-nums">
+          <span className="text-[clamp(32px,3.6vw,44px)] leading-none font-extrabold tracking-[-0.03em] text-bad tabular-nums">
             {formatNumber(result.yearlyLoss)} ₺
           </span>
         </div>
         <div className="flex min-w-0 flex-col gap-1">
           <span className="text-[13px] text-fg-muted">{labels.monthlyLabel}</span>
-          <span className="font-mono text-xl leading-none font-medium text-fg tabular-nums">{formatNumber(result.monthlyLoss)} ₺</span>
+          <span className="text-xl leading-none font-bold text-fg tabular-nums">{formatNumber(result.monthlyLoss)} ₺</span>
         </div>
       </div>
 
       <ul className="mt-5 flex flex-wrap gap-2 text-[13px]">
-        <li className="rounded-sm bg-surface-3 px-2.5 py-1.5 text-fg-muted">
-          <span className="font-mono text-fg tabular-nums">{formatNumber(result.monthlyOrders)}</span> {labels.ordersLabel}
+        <li className="rounded-sm border border-line px-2.5 py-1.5 text-fg-muted">
+          <span className="font-semibold text-fg tabular-nums">{formatNumber(result.monthlyOrders)}</span> {labels.ordersLabel}
         </li>
-        <li className="rounded-sm bg-surface-3 px-2.5 py-1.5 text-fg-muted">
-          <span className="font-mono text-fg tabular-nums">%{result.returnRate.toLocaleString("tr-TR")}</span> {labels.returnRateLabel}
+        <li className="rounded-sm border border-line px-2.5 py-1.5 text-fg-muted">
+          <span className="font-semibold text-fg tabular-nums">%{result.returnRate.toLocaleString("tr-TR")}</span> {labels.returnRateLabel}
         </li>
       </ul>
 

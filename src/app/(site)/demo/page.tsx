@@ -25,9 +25,8 @@ export default async function DemoPage() {
   const hasPreview = Boolean(data.previewItems?.length);
 
   return (
-    // One yellow band for the whole page: the form is a white label with a hard shadow, the proof column an ink panel.
-    // Contact (/iletisim) is the calm counterpart: yellow header, form on the ink band below.
-    <section className="band-signal overflow-x-clip bg-bg text-fg">
+    // Paper page: the form is a white sheet with a hairline, the proof column the page's one ink panel.
+    <section className="overflow-x-clip bg-bg text-fg">
       {/* Mobile order: heading, form, proof panel. Desktop: heading over the form on the left, proof panel on the right. */}
       <Container className="grid gap-10 pt-[clamp(28px,4.5vw,56px)] pb-[clamp(72px,10vw,140px)] lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-10 xl:gap-x-16">
         <div className="lg:col-start-1 lg:row-start-1">
@@ -39,12 +38,12 @@ export default async function DemoPage() {
         </div>
 
         {data.form && (
-          <div className="band-label rounded-[4px] border-[1.5px] border-ink bg-bg p-5 text-fg shadow-[8px_8px_0_0_var(--ink)] sm:p-8 lg:col-start-1 lg:row-start-2 lg:self-start xl:p-10">
+          <div className="band-white rounded-lg border border-line-strong bg-bg p-5 text-fg sm:p-8 lg:col-start-1 lg:row-start-2 lg:self-start xl:p-10">
             <DemoForm labels={data.form} labelledBy="demo-title" responseNote={data.responseNote} />
           </div>
         )}
 
-        <div className="band-ink flex flex-col divide-y-[1.5px] divide-dashed divide-line-strong rounded-lg bg-bg text-fg lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
+        <div className="band-ink flex flex-col divide-y divide-line rounded-lg bg-bg text-fg lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
           {data.calcCard && <CalcCard labels={data.calcCard} />}
           <OrderFlow title={data.flowTitle} />
           {hasPreview && <DemoPreview title={data.previewTitle} items={data.previewItems ?? []} />}

@@ -1,14 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { stageBg, type Stage } from "@/components/site/Station";
 import { cn } from "@/lib/utils";
 import type { Scenario } from "@/types";
 
 interface ScenarioTabsProps {
   scenarios: Scenario[];
   active: number;
-  /** Share of the active scenario already played (0–1). */
-  progress: number;
   idBase: string;
   reduceMotion: boolean;
   /** source tells apart pointer clicks from keyboard navigation. */
@@ -24,8 +23,11 @@ const KEY_STEPS: Record<string, (i: number, n: number) => number> = {
   End: (_, n) => n - 1,
 };
 
+// Stage lines a scenario's route runs on, e.g. 1-2-3 for a parcel rescued from the branch.
+const stagesOf = (scenario: Scenario) => [...new Set((scenario.events ?? []).map((event) => event.stage))].sort() as Stage[];
+
 // Horizontal chips below lg, a vertical list with summaries beside the player on desktop.
-export function ScenarioTabs({ scenarios, active, progress, idBase, reduceMotion, onSelect }: ScenarioTabsProps) {
+export function ScenarioTabs({ scenarios, active, idBase, reduceMotion, onSelect }: ScenarioTabsProps) {
   const list = useRef<HTMLDivElement>(null);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -73,8 +75,8 @@ export function ScenarioTabs({ scenarios, active, progress, idBase, reduceMotion
               tabIndex={selected ? 0 : -1}
               onClick={() => onSelect(i, "click")}
               className={cn(
-                "flex min-h-10 flex-none flex-col justify-center rounded-[4px] border-[1.5px] px-3.5 py-2 text-left transition-colors duration-150 lg:px-4 lg:py-3",
-                selected ? "border-ink bg-surface-2 lg:shadow-[4px_4px_0_0_var(--ink)]" : "border-ink/25 bg-transparent hover:border-ink hover:bg-surface-1"
+                "flex min-h-10 flex-none flex-col justify-center rounded-[2px] border px-3.5 py-2 text-left transition-colors duration-150 lg:px-4 lg:py-3",
+                selected ? "border-line-strong bg-surface-2" : "border-line bg-transparent hover:border-line-strong hover:bg-surface-1"
               )}
             >
               <span className="flex items-center justify-between gap-3">
@@ -89,8 +91,10 @@ export function ScenarioTabs({ scenarios, active, progress, idBase, reduceMotion
                 <span className="hidden flex-none font-mono text-xs text-fg-faint lg:inline">{scenario.orderNo}</span>
               </span>
               {selected && scenario.summary && <span className="mt-1 hidden text-sm leading-snug text-fg-muted lg:block">{scenario.summary}</span>}
-              <span aria-hidden className={cn("mt-2.5 hidden h-1 overflow-hidden rounded-[2px] bg-surface-4", selected && "lg:block")}>
-                <span className="block h-full bg-fg transition-[width] duration-500 ease-out" style={{ width: `${selected ? progress * 100 : 0}%` }} />
+              <span aria-hidden className={cn("mt-2.5 hidden gap-1 lg:flex", !selected && "opacity-50")}>
+                {stagesOf(scenario).map((stage) => (
+                  <span key={stage} className={cn("h-1.5 w-6 rounded-full", stageBg[stage])} />
+                ))}
               </span>
             </button>
           );

@@ -20,7 +20,7 @@ export function PanelSection({ data }: { data: PanelSectionData }) {
       hasImage && screen.image ? (
         <div className="flex flex-col gap-4">
           <ScreenHeader title={screen.title} description={screen.description} />
-          <div className="relative aspect-[16/10] overflow-hidden rounded-md border border-line bg-surface-2">
+          <div className="relative aspect-[16/10] overflow-hidden rounded-sm border border-line bg-surface-2">
             <SanityImage
               image={screen.image}
               alt={screen.title}
@@ -43,7 +43,7 @@ export function PanelSection({ data }: { data: PanelSectionData }) {
   const hasStrip = Boolean(data.metricsTitle || metrics.length > 0 || data.metricsFootnote || data.sampleNote);
 
   return (
-    <Section id="panel" className="pb-[clamp(48px,6vw,88px)]">
+    <Section id="panel" background="ink" className="pb-[clamp(48px,6vw,88px)]">
       <SectionHeader title={data.title} lead={data.intro} />
 
       {items.length > 0 && <PanelTour items={items} label={data.title} workspace={panelChrome.workspace} period={panelChrome.period} />}

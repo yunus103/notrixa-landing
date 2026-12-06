@@ -5,7 +5,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Container } from "@/components/site/Container";
 import { ButtonLink, buttonStyles } from "@/components/site/ButtonLink";
-import { RubberStamp } from "@/components/site/RubberStamp";
+import { Station } from "@/components/site/Station";
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildMetadata({ title: "Sayfa bulunamadı", noIndex: true });
@@ -26,7 +26,7 @@ export default async function NotFound() {
         loginButton={settings?.loginButton}
         cta={settings?.headerCta}
       />
-      <main className="band-signal flex flex-1 items-center overflow-x-clip bg-bg text-fg">
+      <main className="flex flex-1 items-center overflow-x-clip bg-bg text-fg">
         <Container className="grid gap-14 py-[clamp(56px,9vw,128px)] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-16">
           <div>
             <h1 className="type-h1 max-w-[14ch] text-fg">Aradığınız sayfayı bulamadık</h1>
@@ -58,23 +58,30 @@ export default async function NotFound() {
             )}
           </div>
 
-          {/* The undeliverable parcel: a shipping label for the missing page, stamped "Bulunamadı" in ink. Decorative. */}
-          <div aria-hidden className="relative mr-2 max-w-[520px] rotate-[-1.5deg] rounded-[4px] border-[1.5px] border-ink bg-surface-2 shadow-[8px_8px_0_0_var(--ink)] lg:justify-self-end">
-            <div className="flex h-11 items-center justify-between rounded-t-[2px] bg-ink px-5">
-              <span className="type-stamp text-[13px] text-signal">Kargo etiketi</span>
-              <span className="font-mono text-[13px] text-label tabular-nums">#404</span>
+          {/* The missing page as a route that ends nowhere: a carmine line stopping at an unreachable station. Decorative. */}
+          <div aria-hidden className="max-w-[520px] rounded-lg border border-line-strong bg-surface-2 lg:justify-self-end">
+            <div className="flex h-11 items-center justify-between border-b border-line px-5">
+              <span className="text-[13px] font-semibold text-fg-muted">Kargo etiketi</span>
+              <span className="font-mono text-[13px] text-fg-muted tabular-nums">#404</span>
             </div>
-            <div className="border-b-[1.5px] border-dashed border-line-strong px-5 py-5">
-              <p className="text-[12px] text-fg-faint">Alıcı</p>
-              <p className="mt-1 text-[clamp(24px,2.4vw,32px)] leading-none font-extrabold tracking-[-0.02em] [font-stretch:108%]">Aradığınız sayfa</p>
+            <div className="grid grid-cols-[20px_minmax(0,1fr)] gap-x-4 px-5 py-6">
+              <div className="flex flex-col items-center">
+                <Station stage={3} kind="stop" reached />
+                <span className="my-1 w-[2px] flex-1 bg-stage-3" />
+                <Station stage={3} kind="terminal" />
+              </div>
+              <div className="flex flex-col gap-6">
+                <div>
+                  <p className="text-[12px] text-fg-faint">Alıcı</p>
+                  <p className="mt-1 text-[clamp(24px,2.4vw,32px)] leading-none font-extrabold tracking-[-0.02em]">Aradığınız sayfa</p>
+                </div>
+                <div>
+                  <p className="text-[12px] text-fg-faint">Adres</p>
+                  <p className="mt-1 text-[clamp(56px,9vw,104px)] leading-none font-extrabold tracking-[-0.04em] text-fg-faint tabular-nums">404</p>
+                  <span className="status-chip mt-3 text-stage-3">Bulunamadı</span>
+                </div>
+              </div>
             </div>
-            <div className="px-5 py-5">
-              <p className="text-[12px] text-fg-faint">Adres</p>
-              <p className="mt-1 font-mono text-[clamp(56px,9vw,104px)] leading-none font-semibold tracking-[-0.04em] text-fg-faint tabular-nums">404</p>
-            </div>
-            <RubberStamp tone="ink" size="lg" rotate={-9} className="absolute -right-2.5 bottom-[22%] border-[5px] px-3 py-1.5 text-[18px] mix-blend-multiply sm:right-[6%] sm:bottom-[18%] sm:border-[7px] sm:px-4 sm:py-2 sm:text-[clamp(26px,3vw,36px)]">
-              Bulunamadı
-            </RubberStamp>
           </div>
         </Container>
       </main>

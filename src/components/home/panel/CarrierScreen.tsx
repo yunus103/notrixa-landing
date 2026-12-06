@@ -41,10 +41,10 @@ export function CarrierScreen({ title, description }: ScreenProps) {
                       <span className="flex items-center gap-2.5">
                         {/* Scale from 80% so the differences between carriers are visible. */}
                         <Meter value={((c.delivery - 80) / 20) * 100} tone={c.delivery === best ? "ok" : "accent"} className="flex-1" />
-                        <span className="w-[46px] text-right font-mono font-semibold text-fg tabular-nums">{formatPercent(c.delivery)}</span>
+                        <span className="w-[46px] text-right font-semibold text-fg tabular-nums">{formatPercent(c.delivery)}</span>
                       </span>
                     </td>
-                    <td className={cn(tdClass, "text-right font-mono tabular-nums", returns >= 10 ? "text-warn" : "text-fg-muted")}>{formatPercent(returns)}</td>
+                    <td className={cn(tdClass, "text-right tabular-nums", returns >= 10 ? "text-warn" : "text-fg-muted")}>{formatPercent(returns)}</td>
                     <td className={cn(tdClass, "hidden text-right text-fg-muted tabular-nums @2xl:table-cell")}>
                       {formatDecimal(c.days)} <span className="text-fg-faint">{m.daysSuffix}</span>
                     </td>

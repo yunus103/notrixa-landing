@@ -64,7 +64,7 @@ export function Footer({ settings, navigation }: { settings?: SiteSettings; navi
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={social.platform}
-                      className="grid size-10 place-items-center rounded-md border-2 border-line-strong text-fg-muted transition-colors hover:border-fg hover:bg-fg hover:text-bg"
+                      className="grid size-10 place-items-center rounded-md border border-line-strong text-fg-muted transition-colors hover:border-fg hover:bg-fg hover:text-bg"
                     >
                       <Icon size={15} />
                     </a>

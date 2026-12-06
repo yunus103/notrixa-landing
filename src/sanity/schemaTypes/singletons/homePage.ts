@@ -163,14 +163,14 @@ export const homePageType = defineType({
           rows: 2,
           description: "Sayfanın en büyük başlığı. Kısa ve net tutun.",
           validation: (Rule) => Rule.required(),
-          initialValue: "Kapıda ödemeli siparişlerinizi biz arıyoruz, iadeleriniz azalsın.",
+          initialValue: "Kapıda ödemeli siparişlerinizde iadeleri azaltıyoruz.",
         }),
         defineField({
           name: "titleHighlight",
           title: "Başlıkta vurgulanacak kısım",
           type: "string",
           description: "Ana başlıkta öne çıkarmak istediğiniz kelimeleri başlıkta yazdığınız şekliyle aynen girin. Boş bırakabilirsiniz.",
-          initialValue: "iadeleriniz azalsın",
+          initialValue: "iadeleri azaltıyoruz",
         }),
         defineField({
           name: "subtitle",

@@ -1,11 +1,11 @@
-import { MessageCircle, Phone, Store, Truck } from "lucide-react";
-import { StatusTag } from "@/components/site/StatusTag";
+import { Station, type Stage } from "@/components/site/Station";
 import { orderMock as m, type OrderEventKind } from "@/content/panel";
 import { cn } from "@/lib/utils";
-import { MockCard, ScreenHeader } from "./parts";
+import { MockCard, PanelTag, ScreenHeader } from "./parts";
 import type { ScreenProps } from "./screens";
 
-const kindIcons: Record<OrderEventKind, typeof Phone> = { call: Phone, message: MessageCircle, cargo: Truck, store: Store };
+// The timeline reads as the line: calls are filled call stations, the rest plain stops. Cargo events belong to stage 2.
+const eventStage = (kind: OrderEventKind): Stage => (kind === "cargo" ? 2 : 1);
 
 // Events hidden on narrow screens so the mobile mock stays short.
 const NARROW_HIDDEN = 3;
@@ -16,12 +16,10 @@ export function OrderScreen({ title, description }: ScreenProps) {
       <ScreenHeader title={title} description={description} />
       <div className="grid gap-x-8 gap-y-6 @2xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.3fr)]">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2 border-b-[1.5px] border-fg pb-2">
+          <div className="flex flex-wrap items-center gap-2 border-b border-line-strong pb-2">
             <span className="mr-auto font-mono text-[16px] font-semibold text-fg">{m.orderNo}</span>
-            <StatusTag tone={m.status.tone} dot>
-              {m.status.label}
-            </StatusTag>
-            <StatusTag>{m.stage}</StatusTag>
+            <PanelTag tone={m.status.tone}>{m.status.label}</PanelTag>
+            <PanelTag>{m.stage}</PanelTag>
           </div>
           <dl className="grid gap-2.5 py-3 text-[12.5px]">
             {m.customer.map((row, i) => (
@@ -45,20 +43,18 @@ export function OrderScreen({ title, description }: ScreenProps) {
                   <span className="truncate text-fg">
                     {item.name} <span className="text-fg-faint">{item.variant}</span>
                   </span>
-                  <span className="font-mono text-fg-muted tabular-nums">{item.price}</span>
+                  <span className="text-fg-muted tabular-nums">{item.price}</span>
                 </li>
               ))}
             </ul>
           </div>
           <div className="flex items-center justify-between gap-3 border-t border-line py-3">
             <span className="text-[12px] text-fg-muted">{m.totalLabel}</span>
-            <span className="font-mono text-[16px] font-semibold text-fg tabular-nums">{m.total}</span>
+            <span className="text-[16px] font-bold text-fg tabular-nums">{m.total}</span>
           </div>
           <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
-            <StatusTag tone={m.risk.tone}>{m.risk.label}</StatusTag>
-            <StatusTag tone="ok" stamp>
-              {m.storeTag}
-            </StatusTag>
+            <PanelTag tone={m.risk.tone}>{m.risk.label}</PanelTag>
+            <PanelTag tone="ok">{m.storeTag}</PanelTag>
           </div>
         </div>
 
@@ -67,7 +63,7 @@ export function OrderScreen({ title, description }: ScreenProps) {
           meta={
             <span className="hidden gap-1 @xl:flex">
               {m.filters.map((f, i) => (
-                <span key={f} className={cn("rounded-sm px-2 py-0.5", i === 0 ? "bg-surface-4 text-fg" : "text-fg-faint")}>
+                <span key={f} className={cn("rounded-sm px-2 py-0.5", i === 0 ? "bg-surface-3 text-fg" : "text-fg-faint")}>
                   {f}
                 </span>
               ))}
@@ -76,28 +72,20 @@ export function OrderScreen({ title, description }: ScreenProps) {
         >
           <ol className="relative">
             {m.events.map((event, i) => {
-              const Icon = kindIcons[event.kind];
+              const stage = eventStage(event.kind);
               const last = i === m.events.length - 1;
               return (
-                <li key={`${event.time}-${event.text}`} className={cn("relative grid grid-cols-[26px_minmax(0,1fr)] gap-3 pb-3 last:pb-0", i < NARROW_HIDDEN && "hidden @xl:grid")}>
-                  {!last && <span aria-hidden className="absolute top-[26px] bottom-0 left-[12.5px] w-px bg-line-strong" />}
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "relative grid size-[26px] place-items-center rounded-[4px] border-[1.5px]",
-                      last ? "border-ink bg-ink text-signal" : "border-line-strong bg-surface-2 text-fg-muted"
-                    )}
-                  >
-                    <Icon className="size-3" strokeWidth={2} />
-                  </span>
+                <li key={`${event.time}-${event.text}`} className={cn("relative grid grid-cols-[20px_minmax(0,1fr)] gap-3 pb-3 last:pb-0", i < NARROW_HIDDEN && "hidden @xl:grid")}>
+                  {!last && <span aria-hidden className="absolute top-[22px] bottom-0 left-[9.5px] w-px bg-line-strong" />}
+                  <Station stage={stage} kind={event.kind === "call" ? "call" : "stop"} size="md" className="relative mt-px" />
                   <div className="min-w-0 pt-0.5">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span className="text-[12.5px] leading-snug text-fg">{event.text}</span>
-                      <StatusTag tone={event.tone} stamp={"stamp" in event} className="hidden @md:inline-flex">
+                      <PanelTag tone={event.tone} className="hidden @md:inline-flex">
                         {event.tag}
-                      </StatusTag>
+                      </PanelTag>
                     </div>
-                    <span className="mt-0.5 block font-mono text-[11px] text-fg-faint">{event.time}</span>
+                    <span className="mt-0.5 block text-[11px] text-fg-faint tabular-nums">{event.time}</span>
                   </div>
                 </li>
               );

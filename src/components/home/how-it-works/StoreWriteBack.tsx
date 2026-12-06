@@ -1,22 +1,21 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
 import { Store } from "lucide-react";
-import { NotrixaStamp } from "@/components/site/NotrixaStamp";
-import { StatusTag } from "@/components/site/StatusTag";
+import { type Stage } from "@/components/site/Station";
 import { mockLabels } from "@/content/scenarios";
 import { cn } from "@/lib/utils";
-import type { Scenario, ScenarioEvent } from "@/types";
+import { chipColor } from "./tones";
+import type { Scenario, ScenarioEvent, Tone } from "@/types";
 
 // Latest store tag written for these events: either an explicit "Notrixa: ..." tag,
 // or a status whose prefixed form is one of the store tags shown in Sanity.
-// The tone comes from the event, so a cancellation stamp reads red and a confirmation green.
-function storeTagFor(events: ScenarioEvent[], storeTags: string[]) {
+// Stage and tone come from the event, so the tag reads in the same colour as the step that wrote it.
+function storeTagFor(events: ScenarioEvent[], storeTags: string[]): { label: string; stage: Stage; tone?: Tone } | undefined {
   for (let i = events.length - 1; i >= 0; i--) {
-    const { tag, tone = "neutral" } = events[i];
+    const { tag, stage, tone } = events[i];
     if (!tag) continue;
-    if (tag.startsWith("Notrixa:")) return { label: tag, tone };
-    if (storeTags.includes(`Notrixa: ${tag}`)) return { label: `Notrixa: ${tag}`, tone };
+    if (tag.startsWith("Notrixa:")) return { label: tag, stage, tone };
+    if (storeTags.includes(`Notrixa: ${tag}`)) return { label: `Notrixa: ${tag}`, stage, tone };
   }
   return undefined;
 }
@@ -44,18 +43,15 @@ export function StoreWriteBack({ title, text, storeTags, scenarios, active, step
         {text && <p className="mt-3 max-w-[54ch] text-[15px] leading-relaxed text-fg-muted">{text}</p>}
       </div>
 
-      {/* The merchant's order list as a white label sheet; stamps stay on the order panel above (one per view). */}
-      <div aria-hidden className="overflow-hidden rounded-[4px] border-[1.5px] border-ink bg-surface-2 shadow-[8px_8px_0_0_var(--ink)]">
-        <div className="flex h-10 items-center gap-2.5 bg-ink px-4 sm:px-5">
-          <Store size={15} className="flex-none text-signal" />
-          <span className="type-stamp truncate text-[12.5px] text-signal">{mockLabels.store}</span>
-          <span className="ml-auto flex flex-none items-center gap-1.5 text-xs text-label/75">
-            <NotrixaStamp size={16} className="rounded-[3px] ring-1 ring-label/35" />
-            {mockLabels.writtenByNotrixa}
-          </span>
+      {/* The merchant's order list. The active order's tag is written in as playback reaches the step that sets it. */}
+      <div aria-hidden className="overflow-hidden rounded-[2px] border border-line bg-surface-2">
+        <div className="flex h-10 items-center gap-2.5 border-b border-line bg-surface-3 px-4 sm:px-5">
+          <Store size={15} className="flex-none text-fg-muted" />
+          <span className="truncate text-[13px] font-bold text-fg">{mockLabels.store}</span>
+          <span className="ml-auto flex-none text-xs text-fg-faint">{mockLabels.writtenByNotrixa}</span>
         </div>
 
-        <div className={cn(rowGrid, "hidden border-b-[1.5px] border-ink px-4 py-2 text-xs font-semibold text-fg-muted sm:grid sm:px-5")}>
+        <div className={cn(rowGrid, "hidden border-b border-line px-4 py-2 text-xs font-semibold text-fg-muted sm:grid sm:px-5")}>
           <span>{mockLabels.order}</span>
           <span>{mockLabels.total}</span>
           <span>{mockLabels.payment}</span>
@@ -69,30 +65,23 @@ export function StoreWriteBack({ title, text, storeTags, scenarios, active, step
             return (
               <li
                 key={scenario._key}
-                className={cn(rowGrid, "border-b border-line px-4 py-2.5 transition-colors duration-300 sm:px-5", isActive && "bg-signal/35")}
+                className={cn(rowGrid, "border-b border-line px-4 py-2.5 transition-colors duration-300 sm:px-5", isActive && "bg-accent-soft")}
               >
                 <span className={cn("font-mono text-[13px]", isActive ? "font-semibold text-fg" : "text-fg-muted")}>{scenario.orderNo}</span>
-                <span className="text-right font-mono text-[13px] text-fg-muted tabular-nums sm:text-left">{scenario.orderTotal}</span>
+                <span className="text-right text-[13px] text-fg-muted tabular-nums sm:text-left">{scenario.orderTotal}</span>
                 <span className="hidden text-[13px] text-fg-muted sm:block">{mockLabels.cod}</span>
-                <span className="col-span-2 flex min-h-[24px] items-center sm:col-span-1">
-                  <AnimatePresence mode="wait" initial={false}>
-                    {tag ? (
-                      <motion.span
-                        key={tag.label}
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.2 }}
-                        className="inline-flex"
-                      >
-                        <StatusTag tone={tag.tone} stamp className={cn(!isActive && "opacity-70")}>
-                          {tag.label}
-                        </StatusTag>
-                      </motion.span>
-                    ) : (
-                      <motion.span key="empty" exit={{ opacity: 0 }} className="h-6 w-28 rounded-sm bg-surface-3" />
-                    )}
-                  </AnimatePresence>
+                <span className="col-span-2 flex min-h-[28px] items-center sm:col-span-1">
+                  {tag ? (
+                    // Keyed by label: a newly written tag remounts and types itself in; older rows stay still.
+                    <span
+                      key={tag.label}
+                      className={cn("status-chip bg-current/10", chipColor(tag.stage, tag.tone), isActive ? "animate-write" : "opacity-70")}
+                    >
+                      {tag.label}
+                    </span>
+                  ) : (
+                    <span className="h-6 w-28 rounded-full bg-surface-3" />
+                  )}
                 </span>
               </li>
             );
@@ -101,15 +90,14 @@ export function StoreWriteBack({ title, text, storeTags, scenarios, active, step
 
         <div className="grid gap-4 px-4 py-4 sm:px-5">
           <div>
-            <p className="flex items-center gap-1.5 text-xs text-fg-faint">
-              <NotrixaStamp size={14} />
+            <p className="text-xs text-fg-faint">
               {mockLabels.note} <span className="font-mono">{scenarios[active].orderNo}</span>
             </p>
             {/* Fixed height: only the latest lines, so the panel never grows during playback. */}
-            <ol className="mt-2 h-[6.5rem] space-y-1 overflow-hidden rounded-[4px] border-[1.5px] border-dashed border-line-strong bg-surface-3 px-3 py-2.5 text-xs leading-relaxed">
+            <ol className="mt-2 h-[6.5rem] space-y-1 overflow-hidden rounded-[2px] border border-line bg-surface-3 px-3 py-2.5 text-xs leading-relaxed">
               {printed.slice(-NOTE_LINES).map((event) => (
                 <li key={event._key} className="animate-slide-in truncate">
-                  <span className="font-mono text-fg-faint tabular-nums">{event.time}</span> <span className="text-fg-muted">{event.text}</span>
+                  <span className="text-fg-faint tabular-nums">{event.time}</span> <span className="text-fg-muted">{event.text}</span>
                 </li>
               ))}
             </ol>
@@ -120,9 +108,14 @@ export function StoreWriteBack({ title, text, storeTags, scenarios, active, step
               <ul className="mt-2 flex flex-wrap gap-1.5">
                 {storeTags.map((tag) => (
                   <li key={tag}>
-                    <StatusTag tone={tag === activeTag?.label ? "accent" : "neutral"} className="h-[22px] text-xs transition-colors duration-300">
+                    <span
+                      className={cn(
+                        "status-chip transition-colors duration-300",
+                        tag === activeTag?.label ? cn("bg-current/10", chipColor(activeTag.stage, activeTag.tone)) : "text-fg-faint"
+                      )}
+                    >
                       {tag}
-                    </StatusTag>
+                    </span>
                   </li>
                 ))}
               </ul>

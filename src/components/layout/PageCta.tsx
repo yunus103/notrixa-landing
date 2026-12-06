@@ -2,12 +2,12 @@ import { ButtonLink } from "@/components/site/ButtonLink";
 import { Section } from "@/components/site/Section";
 import type { FinalCtaSection } from "@/types";
 
-/** Closing demo call-to-action for inner pages, a yellow band like the home FinalCta; copy comes from the homepage "Son çağrı" group. */
+/** Closing demo call-to-action for inner pages, an ink band like the home FinalCta; copy comes from the homepage "Son çağrı" group. */
 export function PageCta({ cta }: { cta?: Pick<FinalCtaSection, "title" | "text" | "primaryButton" | "secondaryButton"> | null }) {
   if (!cta?.title) return null;
 
   return (
-    <Section background="signal" className="overflow-x-clip">
+    <Section background="ink" className="overflow-x-clip">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-16">
         <div>
           <h2 className="type-h2 max-w-[18ch] text-fg">{cta.title}</h2>

@@ -20,7 +20,7 @@ interface SectionHeaderProps {
 export function SectionHeader({ title, lead, align = "left", children, className }: SectionHeaderProps) {
   return (
     <div className={cn("mb-[clamp(36px,5vw,64px)]", layouts[align], className)}>
-      <h2 className="type-h2 max-w-[20ch] text-fg">{title}</h2>
+      <h2 className="type-h2 max-w-[24ch] text-fg">{title}</h2>
       {(lead || children) && (
         <div className={cn("flex flex-col gap-6", align === "center" && "items-center")}>
           {lead && <p className="type-lead max-w-[60ch] text-fg-muted">{lead}</p>}

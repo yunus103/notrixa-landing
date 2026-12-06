@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { SanityImage } from "@/components/ui/SanityImage";
 import { BlogMeta } from "@/components/blog/BlogMeta";
-import { NotrixaStamp } from "@/components/site/NotrixaStamp";
+import { Station } from "@/components/site/Station";
 import { cn } from "@/lib/utils";
 import type { BlogPost } from "@/types";
 
@@ -15,14 +15,14 @@ interface BlogCardProps {
   priority?: boolean;
 }
 
-// Shown when a post has no cover: a solid accent block (signal on ink, ink on light bands) with the logo tile
+// Shown when a post has no cover: a flat block with a call-station disc
 // and the category set large, so a cover-less post still reads as a poster rather than an empty box.
 function CoverFallback({ category, large }: { category?: string; large?: boolean }) {
   return (
-    <div aria-hidden className="absolute inset-0 flex flex-col justify-between bg-accent p-5 text-on-accent sm:p-6">
-      <NotrixaStamp size={large ? 36 : 28} />
+    <div aria-hidden className="absolute inset-0 flex flex-col justify-between bg-surface-3 p-5 text-fg sm:p-6">
+      <Station stage={1} kind="call" size="lg" />
       {category && (
-        <span className={cn("font-extrabold leading-none tracking-[-0.025em] [font-stretch:110%]", large ? "text-[clamp(32px,3.6vw,48px)]" : "text-[clamp(26px,2.4vw,32px)]")}>
+        <span className={cn("font-extrabold leading-none tracking-[-0.025em]", large ? "text-[clamp(32px,3.6vw,48px)]" : "text-[clamp(26px,2.4vw,32px)]")}>
           {category}
         </span>
       )}
@@ -60,7 +60,7 @@ export function BlogCard({ post, featured, readingTimeSuffix, headingLevel: Head
         <Heading
           className={cn(
             "text-balance text-fg",
-            featured ? "text-[clamp(24px,2.6vw,36px)] leading-[1.06] font-extrabold tracking-[-0.025em] [font-stretch:106%]" : "type-h3"
+            featured ? "text-[clamp(24px,2.6vw,36px)] leading-[1.06] font-extrabold tracking-[-0.025em]" : "type-h3"
           )}
         >
           {/* Stretched link: the whole card is clickable, the accessible name stays the title. */}

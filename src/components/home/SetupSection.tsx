@@ -1,5 +1,6 @@
 import { Section } from "@/components/site/Section";
 import { SectionHeader } from "@/components/site/SectionHeader";
+import { Station } from "@/components/site/Station";
 import { MonoLabel } from "@/components/site/MonoLabel";
 import { MarqueeTrack } from "@/components/site/MarqueeTrack";
 import { SanityImage } from "@/components/ui/SanityImage";
@@ -16,20 +17,24 @@ export function SetupSection({ data }: { data: SetupSectionData }) {
       <SectionHeader title={data.title} lead={data.intro} />
 
       {steps.length > 0 && (
-        // A real sequence, so it is numbered: each step hangs from a heavy rule with a signal number tile.
+        // A short branch line: three stations of stage 1, joined by the line. Vertical on mobile, horizontal from md.
         <ol className="grid gap-10 md:grid-cols-3 md:gap-8">
-          {steps.map((step, i) => (
-            <li key={step._key} className="min-w-0 border-t-2 border-fg pt-5">
-              <span
-                aria-hidden
-                className="grid size-10 place-items-center rounded-sm bg-accent text-[19px] font-extrabold text-on-accent tabular-nums [font-stretch:110%]"
-              >
-                {i + 1}
-              </span>
-              <h3 className="type-h3 mt-5 text-fg">{step.title}</h3>
-              {step.description && <p className="mt-2.5 max-w-[42ch] text-[15.5px] leading-relaxed text-fg-muted">{step.description}</p>}
-            </li>
-          ))}
+          {steps.map((step, i) => {
+            const last = i === steps.length - 1;
+            return (
+              <li key={step._key} className="relative min-w-0 pl-10 md:pt-12 md:pl-0">
+                <Station stage={1} kind={last ? "terminal" : "stop"} reached={!last} className="absolute top-1 left-0 md:top-0" />
+                {!last && (
+                  <span
+                    aria-hidden
+                    className="absolute top-6 bottom-[-44px] left-[8.5px] w-[3px] bg-stage-1 md:top-[8.5px] md:right-[-2rem] md:bottom-auto md:left-5 md:h-[3px] md:w-auto"
+                  />
+                )}
+                <h3 className="type-h3 text-fg">{step.title}</h3>
+                {step.description && <p className="mt-2.5 max-w-[42ch] text-[15.5px] leading-relaxed text-fg-muted">{step.description}</p>}
+              </li>
+            );
+          })}
         </ol>
       )}
 
@@ -41,7 +46,7 @@ export function SetupSection({ data }: { data: SetupSectionData }) {
           </div>
           {integrations.length > 0 && (
             // Hairline grid: every cell draws its left edge 1px outside itself; overflow-hidden clips the outer column's edge.
-            <ul className="grid grid-cols-2 overflow-hidden border-t-2 border-fg sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
+            <ul className="grid grid-cols-2 overflow-hidden border-t border-line-strong sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
               {integrations.map((item) => (
                 <IntegrationTile key={item._key} item={item} soonLabel={data.soonLabel} />
               ))}
@@ -55,8 +60,8 @@ export function SetupSection({ data }: { data: SetupSectionData }) {
   );
 }
 
-// Logos are flattened to one light tone so mixed brand colours read as a calm, even row on the dark surface.
-const monoLogo = "brightness-0 invert";
+// Logos are flattened to one ink tone so mixed brand colours read as a calm, even row.
+const monoLogo = "brightness-0";
 
 /**
  * Size a logo by visual area rather than height: a wide wordmark at a fixed
@@ -94,7 +99,7 @@ function IntegrationTile({ item, soonLabel }: { item: Integration; soonLabel?: s
       {item.logo?.asset ? (
         <MonoLogo logo={item.logo} alt={item.name} area={4800} className={soon ? "opacity-40" : "opacity-80"} />
       ) : (
-        <span className={cn("text-[clamp(17px,1.6vw,21px)] font-extrabold tracking-[-0.02em] [font-stretch:108%]", soon ? "text-fg-faint" : "text-fg")}>
+        <span className={cn("text-[clamp(17px,1.6vw,21px)] font-extrabold tracking-[-0.02em]", soon ? "text-fg-faint" : "text-fg")}>
           {item.name}
         </span>
       )}
@@ -105,7 +110,7 @@ function IntegrationTile({ item, soonLabel }: { item: Integration; soonLabel?: s
 
 function CarrierMarquee({ carriers, title, note }: { carriers: Carrier[]; title?: string; note?: string }) {
   return (
-    <div className="mt-[clamp(32px,4vw,48px)] flex flex-col gap-4 border-t-2 border-fg pt-6 lg:flex-row lg:items-center lg:gap-10">
+    <div className="mt-[clamp(32px,4vw,48px)] flex flex-col gap-4 border-t border-line-strong pt-6 lg:flex-row lg:items-center lg:gap-10">
       {(title || note) && (
         <div className="flex-none lg:w-[min(30%,320px)]">
           {title && <p className="text-[16px] font-bold text-fg">{title}</p>}
@@ -119,7 +124,7 @@ function CarrierMarquee({ carriers, title, note }: { carriers: Carrier[]; title?
               {carrier.logo?.asset ? (
                 <MonoLogo logo={carrier.logo} alt={carrier.name} area={3900} className="opacity-70" />
               ) : (
-                <span className="text-[17px] font-extrabold tracking-[-0.01em] whitespace-nowrap text-fg-muted [font-stretch:108%]">
+                <span className="text-[17px] font-extrabold tracking-[-0.01em] whitespace-nowrap text-fg-muted">
                   {carrier.name}
                 </span>
               )}

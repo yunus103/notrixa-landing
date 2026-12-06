@@ -16,21 +16,9 @@
   from { opacity: 0; transform: translateY(-12px); }
 }
 
-/* Rubber stamp hitting paper: drops from above at 1.9x, overshoots a touch, settles at its own rotation. */
-@keyframes stamp-slam {
-  0% { opacity: 0; transform: rotate(var(--stamp-rotate, -8deg)) scale(1.9); }
-  55% { opacity: 1; transform: rotate(var(--stamp-rotate, -8deg)) scale(0.96); }
-  100% { opacity: 1; transform: rotate(var(--stamp-rotate, -8deg)) scale(1); }
-}
-
-/* The surface under a stamp gives a little on impact. */
-@keyframes stamp-thud {
-  40% { transform: translateY(3px) scale(0.992); }
-}
-
-/* A new label dropped onto the stack from above. No "to": it lands on the element's own transform. */
-@keyframes label-drop {
-  from { opacity: 0; transform: translate(-28px, -56px) rotate(-8deg); }
+/* A station disc being reached: a short swell, then back. */
+@keyframes station-pulse {
+  40% { transform: scale(1.35); }
 }
 
 /* Text being written left to right (store tag write-back). */
@@ -39,71 +27,65 @@
   to { clip-path: inset(0 0 0 0); }
 }
 
-/* ─── Type scale (Archivo). Headings: weight 800, slightly expanded, tight. Body stays at normal width. ── */
+/* ─── Type scale (Hanken Grotesk). Headings: weight 800, tight. ── */
 
 /* Home hero only. Sized by width and height so the hero fits laptop screens. */
 @utility type-display {
-  font-size: clamp(40px, min(4.7vw, 9.6svh), 80px);
-  line-height: 0.96;
+  font-size: clamp(40px, min(5vw, 9.4svh), 84px);
+  line-height: 0.98;
   font-weight: 800;
-  font-stretch: 104%;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
 }
 
 /* Inner page heroes (PageHero). */
 @utility type-h1 {
   font-size: clamp(38px, calc(3.4vw + 14px), 68px);
-  line-height: 0.98;
+  line-height: 1;
   font-weight: 800;
-  font-stretch: 106%;
-  letter-spacing: -0.028em;
+  letter-spacing: -0.032em;
 }
 
 /* Section titles (SectionHeader). */
 @utility type-h2 {
   font-size: clamp(32px, calc(2.6vw + 14px), 56px);
-  line-height: 1;
+  line-height: 1.02;
   font-weight: 800;
-  font-stretch: 106%;
-  letter-spacing: -0.026em;
+  letter-spacing: -0.03em;
 }
 
 /* Item titles inside a section (steps, cards, FAQ questions). */
 @utility type-h3 {
   font-size: clamp(19px, calc(0.5vw + 15px), 23px);
-  line-height: 1.18;
+  line-height: 1.2;
   font-weight: 700;
-  font-stretch: 104%;
-  letter-spacing: -0.012em;
+  letter-spacing: -0.015em;
 }
 
 /* Section and hero intro paragraphs. */
 @utility type-lead {
   font-size: clamp(16px, calc(0.3vw + 14.5px), 19px);
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
-/* Stamp lettering: the only all-caps text on the site (stamps, label headers). */
-@utility type-stamp {
-  font-weight: 800;
-  font-stretch: 118%;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  line-height: 1;
+/* Outcome / status chip: a pill outlined in its own colour. Set the colour with text-* (text-stage-1, text-bad ...).
+   Filled variant: add bg-current and a contrasting text colour on an inner span, or use bg-stage-*-soft. */
+@utility status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 /* ─── Motion ───────────────────────────────────────────────────────────── */
 
-@utility animate-stamp {
-  animation: stamp-slam 0.42s cubic-bezier(0.55, 0, 0.2, 1) both;
-}
-
-@utility animate-thud {
-  animation: stamp-thud 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) 0.18s;
-}
-
-@utility animate-label-drop {
-  animation: label-drop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+@utility animate-station {
+  animation: station-pulse 0.5s ease-out;
 }
 
 @utility animate-write {
@@ -241,9 +223,7 @@
   .marquee-track,
   .animate-wave,
   .animate-slide-in,
-  .animate-stamp,
-  .animate-thud,
-  .animate-label-drop,
+  .animate-station,
   .animate-write {
     animation: none !important;
   }

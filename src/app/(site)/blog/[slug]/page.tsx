@@ -107,7 +107,7 @@ export default async function BlogPostPage({ params }: Props) {
 
         <Container className="pt-[clamp(32px,5vw,64px)] pb-[clamp(56px,8vw,112px)]">
           {post.mainImage?.asset && (
-            <div className="relative mx-auto mb-[clamp(36px,5vw,64px)] aspect-[16/9] max-w-[1120px] overflow-hidden rounded-lg bg-surface-2 shadow-window">
+            <div className="relative mx-auto mb-[clamp(36px,5vw,64px)] aspect-[16/9] max-w-[1120px] overflow-hidden rounded-lg bg-surface-2 border border-line">
               <SanityImage image={post.mainImage} fill sizes="(max-width: 1200px) 100vw, 1120px" className="object-cover" priority />
             </div>
           )}

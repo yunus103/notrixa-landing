@@ -5,8 +5,7 @@ import { projectBySlugQuery, projectSlugsQuery } from "@/sanity/lib/queries";
 import { buildMetadata, portableTextToPlainText } from "@/lib/seo";
 import { RichText } from "@/components/ui/RichText";
 import { SanityImage } from "@/components/ui/SanityImage";
-import { FadeIn } from "@/components/ui/FadeIn";
-import { Button } from "@/components/ui/button";
+import { Container } from "@/components/site/Container";
 import Link from "next/link";
 
 import { Project } from "@/types";
@@ -44,32 +43,26 @@ export default async function ProjectPage({ params }: Props) {
   return (
     <>
       <JsonLd data={projectJsonLd(project)} />
-      <article className="container mx-auto px-4 py-16 max-w-3xl break-words overflow-x-hidden">
-      <FadeIn direction="up">
-        <Button variant="ghost" className="mb-8 -ml-2" render={<Link href="/projeler" prefetch={false} />}>
-          ← Projelere Dön
-        </Button>
-        <h1 className="text-4xl font-bold mb-8">{project.title}</h1>
-      </FadeIn>
+      <Container className="py-[clamp(40px,6vw,96px)]">
+        <article className="mx-auto max-w-3xl break-words">
+          <Link
+            href="/projeler"
+            prefetch={false}
+            className="mb-8 inline-flex min-h-11 items-center rounded-sm text-[15px] font-semibold text-fg underline decoration-transparent decoration-2 underline-offset-4 hover:decoration-current"
+          >
+            ← Projelere Dön
+          </Link>
+          <h1 className="type-h2 mb-8 text-fg">{project.title}</h1>
 
-      {project.mainImage && (
-        <FadeIn delay={0.15}>
-          <div className="relative h-64 md:h-96 rounded-xl overflow-hidden mb-12">
-            <SanityImage
-              image={project.mainImage}
-              fill
-              sizes="(max-width: 768px) 100vw, 800px"
-              className="object-cover"
-              priority
-            />
-          </div>
-        </FadeIn>
-      )}
+          {project.mainImage && (
+            <div className="relative mb-12 h-64 overflow-hidden rounded-lg border border-line bg-surface-2 md:h-96">
+              <SanityImage image={project.mainImage} fill sizes="(max-width: 768px) 100vw, 800px" className="object-cover" priority />
+            </div>
+          )}
 
-      <FadeIn delay={0.25}>
-        <RichText value={project.body} />
-      </FadeIn>
-    </article>
+          <RichText value={project.body} />
+        </article>
+      </Container>
     </>
   );
 }

@@ -1,10 +1,10 @@
 @theme inline {
-  /* Archivo draws the lira sign (U+20BA) correctly, so no separate ₺ face is needed. */
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  /* Data only: order ids, times, tracking numbers. Never for labels or UI copy. */
+  /* Hanken Grotesk for everything; Archivo only supplies the lira sign (see layout.tsx). */
+  --font-sans: var(--font-hanken), var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  /* Data only: order ids and tracking numbers. Figures elsewhere use tabular-nums on the sans. */
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
-  /* Kaşe palette: use these names in components */
+  /* Semantic palette: components use only these names, so a palette change happens in this file alone. */
   --color-bg: var(--bg);
   --color-surface-1: var(--surface-1);
   --color-surface-2: var(--surface-2);
@@ -26,6 +26,17 @@
   --color-ok-soft: var(--ok-soft);
   --color-warn-soft: var(--warn-soft);
   --color-bad-soft: var(--bad-soft);
+
+  /* The three service stages = the three lines of the "Hat" map. Every stage-related element (route lines,
+     station discs, outcome chips, step numbers) takes its stage colour, so the stage is readable from colour
+     alone across the whole site: bg-stage-1, text-stage-2, border-stage-3, stroke-stage-1 ... */
+  --color-stage-1: var(--stage-1);
+  --color-stage-2: var(--stage-2);
+  --color-stage-3: var(--stage-3);
+  --color-stage-1-soft: var(--stage-1-soft);
+  --color-stage-2-soft: var(--stage-2-soft);
+  --color-stage-3-soft: var(--stage-3-soft);
+  --color-whatsapp: var(--whatsapp);
 
   /* shadcn/ui semantic names */
   --color-background: var(--background);
@@ -59,42 +70,31 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Three radii only: 4px tags/small chips/labels, 6px controls (buttons, inputs), 8px cards/panels.
-     rounded-full is for tags-as-pills and dots only. */
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 8px;
-  --radius-2xl: 8px;
-  --radius-3xl: 8px;
-  --radius-4xl: 8px;
+  /* Near-square corners: 2px controls and tags, 4px cards and panels. rounded-full only for pills and discs. */
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+  --radius-3xl: 4px;
+  --radius-4xl: 4px;
 
   --shadow-window: var(--elev-window);
   --shadow-float: var(--elev-float);
   --shadow-glow: var(--elev-glow);
-
-  /* Brand constants as utilities: bg-signal, text-ink, bg-label, text-stamp-ok ... */
-  --color-signal: var(--signal);
-  --color-signal-deep: var(--signal-deep);
-  --color-ink: var(--ink);
-  --color-label: var(--label);
-  --color-stamp-ok: var(--stamp-ok);
-  --color-stamp-bad: var(--stamp-bad);
-  --color-whatsapp: var(--whatsapp);
 }
 
-/* "Kaşe" direction: ink, signal yellow and label white as colour blocks; stamp green / cancel red carry meaning.
-   :root is the ink band. Other bands (.band-signal, .band-label, .band-ink) re-declare the same tokens, so every utility
-   (bg-bg, text-fg, border-line, bg-accent ...) re-themes itself inside them. Use <Section background="signal|label">.
-   Contrast on ink: fg-muted 8.6:1, fg-faint 5.6:1; on signal and label every text token is >= 4.6:1. */
+/* "Hat" direction, "Durum ışığı" palette: the site speaks the seller's own status colours. Green is the brand and
+   means confirmed / delivered / money kept; red appears only for returns and failed deliveries (the enemy); amber
+   only for waiting states. Colour carries the order's state, stage numbers and names carry the stage.
+   :root is the paper band, the page default. .band-ink is the dark band, .band-white the dense-reading band;
+   both re-declare the same tokens, so every utility (bg-bg, text-fg, border-line, bg-accent ...) re-themes
+   inside them. Use <Section background="ink|white">.
+   To change the palette: edit the brand constants and the three band blocks below; nothing else. */
 :root {
-  /* Brand constants: fixed in every band (logo stroke, stamps, the hero). */
-  --signal: #ffd21a;
-  --signal-deep: #f2c200;
-  --ink: #111110;
-  --label: #f4f4f1;
-  --stamp-ok: #0b7a45;
-  --stamp-bad: #c8251d;
+  /* Brand constants */
+  --paper: #f5f6f2;
+  --ink: #0f1d17;
   --whatsapp: #1fa855;
 
   --header-h: 68px;
@@ -102,103 +102,106 @@
   --header-offset: var(--header-h);
 }
 
-/* Ink band = the page default. .band-ink restores it inside a light band (e.g. a dark bar on the yellow hero). */
+/* Paper band: the page default. Contrast on paper: fg 16.9:1, fg-muted 9.2:1, fg-faint 5.2:1. */
 :root,
-.band-ink {
-  color-scheme: dark;
+.band-paper {
+  color-scheme: light;
 
-  --bg: #111110;
-  --surface-1: #181817; /* raised band, footer */
-  --surface-2: #1e1e1c; /* cards, product UI */
-  --surface-3: #272725; /* raised rows, neutral tags, hover */
-  --surface-4: #31312e; /* tracks, pressed */
-  --line: #2c2c2a;
-  --line-strong: #44443f;
-  --fg: #f4f4f1;
-  --fg-muted: #b3b3ab;
-  --fg-faint: #8f8f88;
-  /* Primary action fill. Signal yellow on ink; ink on yellow and white bands. */
-  --accent: var(--signal);
-  --accent-hover: #ffde55;
-  --accent-soft: #2a2510;
-  --on-accent: var(--ink);
-  /* Inline links and accent text. */
-  --link: var(--signal);
-  /* Focus ring and shadcn ring. */
-  --ring: var(--signal);
-  --ok: #3fd68c;
-  --warn: #f4b740;
-  --bad: #ff6b57;
-  --ok-soft: #15291e;
-  --warn-soft: #2d2412;
-  --bad-soft: #321a16;
+  --bg: var(--paper);
+  --surface-1: #eaece6; /* raised band, footer */
+  --surface-2: #ffffff; /* cards, product UI */
+  --surface-3: #eceee8; /* rows, neutral tags, hover */
+  --surface-4: #dde0d8; /* tracks, pressed */
+  --line: rgba(15, 29, 23, 0.14);
+  --line-strong: rgba(15, 29, 23, 0.32);
+  --fg: var(--ink);
+  --fg-muted: #3e4d45;
+  --fg-faint: #637068;
+  /* Primary action: brand green fill, white text (5.4:1). */
+  --accent: #0a7a4b;
+  --accent-hover: #086640;
+  --accent-soft: rgba(10, 122, 75, 0.08);
+  --on-accent: #ffffff;
+  --link: var(--ink);
+  --ring: #0a7a4b;
 
-  /* Map dots (canvas). */
-  --dot: rgba(244, 244, 241, 0.22);
-  /* Hard offset shadow: labels and mocks sit on the band like paper on a desk. No blur. */
+  /* Stage lines. 1 Onay & Çıkış and 2 Teslimat & İletişim are the healthy route (two greens of one family);
+     3 Süpervizör is the failure / rescue branch in red. All >= 4.5:1 on paper and white. */
+  --stage-1: #0a7a4b;
+  --stage-2: #3d6b55;
+  --stage-3: #c9271f;
+  --stage-1-soft: #dcefe5;
+  --stage-2-soft: #e3ece7;
+  --stage-3-soft: #f9dedc;
+
+  --ok: var(--stage-1);
+  --warn: #9a6a00;
+  --bad: var(--stage-3);
+  --ok-soft: var(--stage-1-soft);
+  --warn-soft: #f6eacb;
+  --bad-soft: var(--stage-3-soft);
+
+  --dot: rgba(15, 29, 23, 0.2);
   --elev-window: 0 0 0 1px var(--line);
-  --elev-float: 6px 6px 0 0 var(--ink);
+  --elev-float: 0 0 0 1px var(--line-strong);
   --elev-glow: 0 0 #0000;
 }
 
-/* Shared by the two light bands: ink is the action colour, status colours darken for light ground. */
-.band-signal,
-.band-label {
-  color-scheme: light;
-  --fg: var(--ink);
-  --accent: var(--ink);
-  --accent-hover: #2e2e2b;
-  --on-accent: var(--signal);
-  --link: var(--ink);
-  --ring: var(--ink);
-  --ok: #06683a;
-  --warn: #7a5200;
-  --bad: #b02019;
-  --dot: rgba(17, 17, 16, 0.22);
-  --elev-window: 0 0 0 1.5px var(--ink);
-  --elev-float: 6px 6px 0 0 var(--ink);
+/* Ink band: at most two per page (panel, final CTA). Signal green carries the "live" feeling on ink. */
+.band-ink {
+  color-scheme: dark;
+
+  --bg: var(--ink);
+  --surface-1: #16271f;
+  --surface-2: #1b2e25;
+  --surface-3: #22382d;
+  --surface-4: #2a4336;
+  --line: rgba(245, 246, 242, 0.14);
+  --line-strong: rgba(245, 246, 242, 0.32);
+  --fg: var(--paper);
+  --fg-muted: #c9d2cc;
+  --fg-faint: #98a69e;
+  --accent: #2bd07f;
+  --accent-hover: #4fdb95;
+  --accent-soft: rgba(43, 208, 127, 0.12);
+  --on-accent: var(--ink);
+  --link: var(--paper);
+  --ring: #2bd07f;
+
+  --stage-1: #2bd07f;
+  --stage-2: #8fb8a2;
+  --stage-3: #ff5a4f;
+  --stage-1-soft: rgba(43, 208, 127, 0.14);
+  --stage-2-soft: rgba(143, 184, 162, 0.16);
+  --stage-3-soft: rgba(255, 90, 79, 0.16);
+
+  --ok: var(--stage-1);
+  --warn: #e8b33a;
+  --bad: var(--stage-3);
+  --ok-soft: var(--stage-1-soft);
+  --warn-soft: rgba(232, 179, 58, 0.16);
+  --bad-soft: var(--stage-3-soft);
+
+  --dot: rgba(245, 246, 242, 0.22);
+  --elev-window: 0 0 0 1px var(--line);
+  --elev-float: 0 0 0 1px var(--line-strong);
 }
 
-/* Drenched yellow. White label cards sit on it; lines are ink at low alpha so they work on both. */
-.band-signal {
-  --bg: var(--signal);
-  --surface-1: var(--signal-deep);
-  --surface-2: #fbfbf8;
-  --surface-3: #efefea;
-  --surface-4: #e0e0da;
-  --line: rgba(17, 17, 16, 0.16);
-  --line-strong: rgba(17, 17, 16, 0.4);
-  --fg-muted: rgba(17, 17, 16, 0.76);
-  --fg-faint: rgba(17, 17, 16, 0.66);
-  --accent-soft: rgba(17, 17, 16, 0.08);
-  --ok-soft: #d9efdf;
-  --warn-soft: #fbe7b5;
-  --bad-soft: #fadad6;
-}
-
-/* Label white (chroma 0, not cream). For dense reading: comparison tables, pricing, FAQ, legal. */
-.band-label {
-  --bg: var(--label);
-  --surface-1: #eaeae6;
-  --surface-2: #ffffff;
-  --surface-3: #ecece8;
-  --surface-4: #dcdcd6;
-  --line: #d8d8d2;
-  --line-strong: #a9a9a2;
-  --fg-muted: #4a4a46;
-  --fg-faint: #63635e;
-  --accent-soft: #fff4c2;
-  --ok-soft: #dcefe2;
-  --warn-soft: #fbedc6;
-  --bad-soft: #f9dfdb;
+/* White band: dense reading (comparison, pricing, FAQ, legal). Stage colours stay as on paper. */
+.band-white {
+  --bg: #ffffff;
+  --surface-1: #f5f6f2;
+  --surface-2: #fafbf8;
+  --surface-3: #eef0ea;
+  --surface-4: #e1e4dc;
 }
 
 /* shadcn/ui names mapped onto the palette. Declared on every band so they resolve against that band's tokens
    (a custom property referencing another is computed where it is declared, then inherited as a fixed value). */
 :root,
+.band-paper,
 .band-ink,
-.band-signal,
-.band-label {
+.band-white {
   --background: var(--bg);
   --foreground: var(--fg);
   --card: var(--surface-2);
