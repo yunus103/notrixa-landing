@@ -218,7 +218,8 @@ export const homePageType = defineType({
       type: "object",
       group: "stats",
       fields: [
-        enabled(),
+        // Off by default: the starter figures are placeholders until real, verifiable numbers are entered.
+        enabled(false),
         defineField({
           name: "items",
           title: "Rakamlar",
@@ -642,6 +643,14 @@ export const homePageType = defineType({
                   description: "Şeffaf arka planlı SVG veya PNG. Boş bırakılırsa platform adı yazı olarak görünür.",
                   fields: [defineField({ name: "alt", title: "Görsel açıklaması", type: "string" })],
                 }),
+                defineField({
+                  name: "keepWhiteDetails",
+                  title: "Logodaki beyaz detayları koru",
+                  type: "boolean",
+                  description:
+                    "Logolar sitede tek renge çevrilir. Logonun içinde beyaz çizilmiş bir şekil varsa (ör. Shopify çantasındaki S harfi) açın; bu şekil kaybolmaz.",
+                  initialValue: false,
+                }),
               ],
               preview: {
                 select: { title: "name", status: "status", media: "logo" },
@@ -860,9 +869,51 @@ export const homePageType = defineType({
         enabled(),
         sectionTitle("Yalnızca kapıda ödemeli siparişleriniz için ödersiniz."),
         sectionIntro("Ücretlendirme sipariş başınadır. Ön ödemeli siparişler panele alınmaz ve ücretlendirilmez."),
-        defineField({ name: "priceLabel", title: "Fiyat etiketi", type: "string", description: "Fiyatın üstündeki küçük yazı.", initialValue: "Sipariş başı" }),
-        defineField({ name: "price", title: "Fiyat", type: "string", description: "Ör. 25 ₺", initialValue: "XX ₺" }),
-        defineField({ name: "priceNote", title: "Fiyat notu", type: "string", description: "Fiyatın yanındaki not. Ör. + KDV" }),
+        defineField({
+          name: "showPrice",
+          title: "Fiyatı göster",
+          type: "boolean",
+          description: "Kapalıyken fiyat yerine aşağıdaki \"fiyat teklifle belirlenir\" metni görünür. Dahil olanlar listesi ve buton her iki durumda da görünür.",
+          initialValue: false,
+        }),
+        defineField({
+          name: "priceLabel",
+          title: "Fiyat etiketi",
+          type: "string",
+          description: "Fiyatın üstündeki küçük yazı.",
+          initialValue: "Sipariş başı",
+          hidden: ({ parent }) => !parent?.showPrice,
+        }),
+        defineField({
+          name: "price",
+          title: "Fiyat",
+          type: "string",
+          description: "Ör. 25 ₺",
+          initialValue: "XX ₺",
+          hidden: ({ parent }) => !parent?.showPrice,
+        }),
+        defineField({
+          name: "priceNote",
+          title: "Fiyat notu",
+          type: "string",
+          description: "Fiyatın yanındaki not. Ör. + KDV",
+          hidden: ({ parent }) => !parent?.showPrice,
+        }),
+        defineField({
+          name: "hiddenPriceTitle",
+          title: "Fiyat gizliyken başlık",
+          type: "string",
+          initialValue: "Fiyat, sipariş hacminize göre belirlenir",
+          hidden: ({ parent }) => !!parent?.showPrice,
+        }),
+        defineField({
+          name: "hiddenPriceText",
+          title: "Fiyat gizliyken açıklama",
+          type: "text",
+          rows: 2,
+          initialValue: "Aylık sipariş adedinizi paylaşın, size uygun teklifi hazırlayalım.",
+          hidden: ({ parent }) => !!parent?.showPrice,
+        }),
         defineField({
           name: "includes",
           title: "Fiyata dahil olanlar",

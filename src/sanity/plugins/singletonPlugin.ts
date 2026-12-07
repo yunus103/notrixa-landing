@@ -1,18 +1,12 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-export const singletonPlugin = (types: string[]) => ({
+import { definePlugin } from "sanity";
+
+/** Hides singleton types from the global "create" menu and removes their duplicate/delete actions. */
+export const singletonPlugin = definePlugin<string[]>((types) => ({
   name: "singletonPlugin",
   document: {
-    newDocumentOptions: (prev: any, { creationContext }: any) => {
-      if (creationContext.type === "global") {
-        return prev.filter((templateItem: any) => !types.includes(templateItem.templateId));
-      }
-      return prev;
-    },
-    actions: (prev: any, { schemaType }: any) => {
-      if (types.includes(schemaType)) {
-        return prev.filter(({ action }: any) => action !== "duplicate" && action !== "delete");
-      }
-      return prev;
-    },
+    newDocumentOptions: (prev, { creationContext }) =>
+      creationContext.type === "global" ? prev.filter((template) => !types.includes(template.templateId)) : prev,
+    actions: (prev, { schemaType }) =>
+      types.includes(schemaType) ? prev.filter(({ action }) => action !== "duplicate" && action !== "delete") : prev,
   },
-});
+}));

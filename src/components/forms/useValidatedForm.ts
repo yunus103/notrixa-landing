@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import type { z } from "zod";
 import { HONEYPOT_FIELD, toFieldErrors, type FieldErrors } from "@/lib/forms/validation";
 
@@ -23,12 +23,22 @@ export function useValidatedForm<T extends Record<string, unknown>>({ schema, en
   const [errors, setErrors] = useState<FieldErrors<T>>({});
   const [status, setStatus] = useState<SubmitStatus>("idle");
   const [honeypot, setHoneypot] = useState("");
+  // Fields the visitor has edited; only these are validated on blur, so tabbing through an empty form stays quiet.
+  const touched = useRef(new Set<string>());
 
   const fieldId = (field: keyof T & string) => `${idPrefix}-${field}`;
 
   function setValue<K extends keyof T & string>(field: K, value: T[K]) {
+    touched.current.add(field);
     setValues((prev) => ({ ...prev, [field]: value }));
     setErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
+  }
+
+  function validateField(field: keyof T & string) {
+    if (!touched.current.has(field)) return;
+    const parsed = schema.safeParse({ ...values, ...extraValues });
+    const error = parsed.success ? undefined : (toFieldErrors(parsed.error) as FieldErrors<T>)[field];
+    setErrors((prev) => (prev[field] === error ? prev : { ...prev, [field]: error }));
   }
 
   function showErrors(next: FieldErrors<T>) {
@@ -71,5 +81,5 @@ export function useValidatedForm<T extends Record<string, unknown>>({ schema, en
     if (status !== "submitting") void submit();
   }
 
-  return { values, errors, status, setValue, fieldId, onSubmit, retry: submit, honeypot, setHoneypot };
+  return { values, errors, status, setValue, validateField, fieldId, onSubmit, retry: submit, honeypot, setHoneypot };
 }

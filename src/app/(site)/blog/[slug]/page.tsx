@@ -19,7 +19,7 @@ import type { BlogPage, BlogPost, FinalCtaSection } from "@/types";
 type Props = { params: Promise<{ slug: string }> };
 
 // Hero text and body share one reading column so their left edges line up.
-const articleColumn = "mx-auto max-w-[68ch]";
+const articleColumn = "mx-auto max-w-[80ch]";
 
 export async function generateStaticParams() {
   const posts = await cachedFetch<Array<{ slug: string }>>(blogSlugsQuery, {}, { next: { tags: ["blog:list"] } });
@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     { slug },
     { next: { tags: [`blog:detail:${slug}`, "blog:categories"] } }
   );
-  if (!post) return {};
+  if (!post) notFound();
 
   const baseSeo = await buildMetadata({
     title: post.title,
@@ -41,6 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ogImage: post.mainImage,
     canonicalPath: `/blog/${slug}`,
     pageSeo: post.seo,
+    article: { publishedTime: post.publishedAt, modifiedTime: post._updatedAt },
   });
 
   if (post.seoTags?.length) {

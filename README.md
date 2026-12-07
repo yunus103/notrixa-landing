@@ -82,8 +82,7 @@ _type in [
   "blogCategory",
   "service",
   "project",
-  "legalPage",
-  "faq"
+  "legalPage"
 ]
 ```
 
@@ -111,6 +110,7 @@ _type in [
     _type == "blogPost" => delta::changedAny((title, slug.current, excerpt, publishedAt, category, mainImage, seo.noIndex)),
     _type == "service" => delta::changedAny((title, slug.current, mainImage, seo.noIndex)),
     _type == "project" => delta::changedAny((title, slug.current, mainImage, seo.noIndex)),
+    _type == "legalPage" => delta::changedAny((title, slug.current, order, seo.noIndex)),
     false
   )
 }

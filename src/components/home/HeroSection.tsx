@@ -1,6 +1,8 @@
 import { ButtonLink } from "@/components/site/ButtonLink";
 import { Container } from "@/components/site/Container";
 import { MonoLabel } from "@/components/site/MonoLabel";
+import { monoLogoClass } from "@/components/site/monoLogo";
+import { cn } from "@/lib/utils";
 import { SanityImage } from "@/components/ui/SanityImage";
 import { HeroNetwork } from "./hero/HeroNetwork";
 import type { HeroSection as HeroData, Integration } from "@/types";
@@ -26,6 +28,7 @@ function HeroTitle({ title, highlight }: { title: string; highlight?: string }) 
 }
 
 // Logos render as single-colour silhouettes; a missing logo falls back to a wordmark of the same height.
+// Above the fold on desktop, so loaded eagerly.
 function IntegrationLogo({ item }: { item: Integration }) {
   return item.logo?.asset ? (
     <SanityImage
@@ -37,7 +40,8 @@ function IntegrationLogo({ item }: { item: Integration }) {
       fit="max"
       sizes="140px"
       noBlur
-      className="h-6 w-auto max-w-[140px] object-contain brightness-0"
+      priority
+      className={cn("h-6 w-auto max-w-[140px] object-contain", monoLogoClass(item.keepWhiteDetails))}
     />
   ) : (
     <span className="flex h-6 items-center text-[16px] font-extrabold tracking-[-0.01em]">{item.name}</span>

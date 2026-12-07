@@ -19,7 +19,6 @@ export const layoutQuery = groq`{
   "settings": *[_type == "siteSettings"][0] {
     siteName, siteTagline,
     logo ${imageFields},
-    logoHeight,
     favicon { asset->{ _id, url } },
     contactInfo { phone, email, address, whatsappNumber, mapIframe },
     socialLinks[] { platform, url },
@@ -114,8 +113,8 @@ export const projectsPageQuery = groq`*[_type == "projectsPage"][0] {
 
 // ─── Blog ──────────────────────────────────────────────────────────────────────
 
-// ~1300 characters of Turkish prose per minute of reading; the UI rounds up to at least 1.
-const readingMinutes = /* groq */ `"readingMinutes": round(length(pt::text(body)) / 1300)`;
+// ~1300 characters of Turkish prose per minute of reading, never below 1.
+const readingMinutes = /* groq */ `"readingMinutes": math::max([1, round(length(pt::text(body)) / 1300)])`;
 
 export const blogListQuery = groq`*[_type == "blogPost"] | order(publishedAt desc) {
   _id, title, slug, excerpt, publishedAt, category->{title, slug}, ${readingMinutes},
@@ -206,13 +205,9 @@ export const allSlugsForSitemapQuery = groq`{
     "demo": *[_type == "demoPage"][0] { _updatedAt, "noIndex": seo.noIndex },
     "about": *[_type == "aboutPage"][0] { _updatedAt, "noIndex": seo.noIndex },
     "contact": *[_type == "contactPage"][0] { _updatedAt, "noIndex": seo.noIndex },
-    "blog": *[_type == "blogPage"][0] { _updatedAt, "noIndex": seo.noIndex },
-    "services": *[_type == "servicesPage"][0] { _updatedAt, "noIndex": seo.noIndex },
-    "projects": *[_type == "projectsPage"][0] { _updatedAt, "noIndex": seo.noIndex }
+    "blog": *[_type == "blogPage"][0] { _updatedAt, "noIndex": seo.noIndex }
   },
   "blogPosts": *[_type == "blogPost" && defined(slug.current) && !(seo.noIndex == true)] { "slug": slug.current, _updatedAt },
-  "services": *[_type == "service" && defined(slug.current) && !(seo.noIndex == true)] { "slug": slug.current, _updatedAt },
-  "projects": *[_type == "project" && defined(slug.current) && !(seo.noIndex == true)] { "slug": slug.current, _updatedAt },
   "legalPages": *[_type == "legalPage" && defined(slug.current) && !(seo.noIndex == true)] { "slug": slug.current, _updatedAt }
 }`;
 

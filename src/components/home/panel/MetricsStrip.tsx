@@ -15,8 +15,8 @@ export function MetricsStrip({ title, metrics, footnote, sampleNote }: MetricsSt
   return (
     <div className="mt-8 border-t border-line-strong pt-5 lg:grid lg:grid-cols-[minmax(0,0.75fr)_minmax(0,3fr)] lg:gap-8">
       <div className="flex flex-col gap-1.5">
-        {title && <h3 className="text-[16px] leading-snug font-bold tracking-[-0.012em] text-fg">{title}</h3>}
-        {sampleNote && <p className="text-xs text-fg-faint">{sampleNote}</p>}
+        {title && <h3 className="type-h3 text-balance text-fg">{title}</h3>}
+        {sampleNote && <p className="text-[13px] text-fg-faint">{sampleNote}</p>}
       </div>
 
       {metrics.length > 0 && (
@@ -27,16 +27,16 @@ export function MetricsStrip({ title, metrics, footnote, sampleNote }: MetricsSt
             return (
               <div key={metric._key} className="min-w-0 border-line sm:not-first:border-l sm:not-first:pl-5 lg:border-l lg:pl-5">
                 {/* Descriptions are left out on purpose: the formula is the compact form and keeps the strip short. */}
-                <dt className="text-[13.5px] font-semibold text-fg">{metric.title}</dt>
-                {metric.formula && <dd className="mt-1 text-[13px] leading-relaxed text-fg-muted">{metric.formula}</dd>}
-                {example && <dd className="mt-0.5 text-[12px] leading-relaxed text-fg-faint tabular-nums">{example.example}</dd>}
+                <dt className="text-[15px] font-semibold text-fg">{metric.title}</dt>
+                {metric.formula && <dd className="mt-1 text-[14px] leading-relaxed text-fg-muted">{metric.formula}</dd>}
+                {example && <dd className="mt-0.5 text-[13px] leading-relaxed text-fg-faint tabular-nums">{example.example}</dd>}
               </div>
             );
           })}
         </dl>
       )}
 
-      {footnote && <p className="mt-4 border-t border-line pt-3 text-[12.5px] leading-relaxed text-fg-faint lg:col-span-2 lg:mt-4">{footnote}</p>}
+      {footnote && <p className="mt-4 border-t border-line pt-3 text-[13.5px] leading-relaxed text-fg-faint lg:col-span-2 lg:mt-4">{footnote}</p>}
     </div>
   );
 }

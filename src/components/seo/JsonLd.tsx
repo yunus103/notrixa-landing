@@ -1,5 +1,6 @@
 import { getSiteUrl } from "@/lib/utils";
-import { SiteSettings, BlogPost, SocialLink, Service, Project } from "@/types";
+import { urlForImage } from "@/sanity/lib/image";
+import type { SiteSettings, BlogPost, SocialLink, Service, Project, PricingSection } from "@/types";
 
 export function JsonLd({ data }: { data: Record<string, unknown> }) {
   return (
@@ -11,12 +12,21 @@ export function JsonLd({ data }: { data: Record<string, unknown> }) {
   );
 }
 
+const organizationId = () => `${getSiteUrl()}/#organization`;
+
+// The Sanity logo when set, otherwise the bundled brand file. Both are absolute URLs.
+function logoUrl(settings?: SiteSettings) {
+  return settings?.logo?.asset?.url || `${getSiteUrl()}/brand/logo-full.png`;
+}
+
 export function organizationJsonLd(settings?: SiteSettings) {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": organizationId(),
     name: settings?.siteName,
     url: getSiteUrl(),
+    logo: logoUrl(settings),
     ...(settings?.contactInfo?.phone && { telephone: settings.contactInfo.phone }),
     ...(settings?.contactInfo?.email && { email: settings.contactInfo.email }),
     ...(settings?.contactInfo?.address && {
@@ -30,15 +40,49 @@ export function websiteJsonLd(settings?: SiteSettings) {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: settings?.siteName || "Site Adı",
+    name: settings?.siteName,
     url: getSiteUrl(),
+    publisher: { "@id": organizationId() },
     ...(settings?.siteTagline && { alternateName: settings.siteTagline }),
+  };
+}
+
+// "1.250,50 ₺" -> 1250.5; anything non-numeric (e.g. a placeholder) yields undefined.
+function parseTryPrice(value?: string) {
+  const normalized = value?.replace(/[^\d.,]/g, "").replace(/\./g, "").replace(",", ".");
+  const price = normalized ? Number(normalized) : NaN;
+  return Number.isFinite(price) && price > 0 ? price : undefined;
+}
+
+/** The company's own service on the home page. Offers appear only when the price is shown on the page. */
+export function homeServiceJsonLd(settings?: SiteSettings, pricing?: PricingSection, description?: string) {
+  const price = pricing?.showPrice ? parseTryPrice(pricing.price) : undefined;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: settings?.siteTagline || settings?.siteName,
+    ...(settings?.siteTagline && { serviceType: settings.siteTagline }),
+    ...(description && { description }),
+    url: getSiteUrl(),
+    provider: { "@id": organizationId() },
+    areaServed: { "@type": "Country", name: "TR" },
+    ...(price && {
+      offers: {
+        "@type": "Offer",
+        price,
+        priceCurrency: "TRY",
+        ...(pricing?.priceLabel && {
+          priceSpecification: { "@type": "UnitPriceSpecification", price, priceCurrency: "TRY", unitText: pricing.priceLabel },
+        }),
+      },
+    }),
   };
 }
 
 export function articleJsonLd(post?: BlogPost, settings?: SiteSettings) {
   const url = `${getSiteUrl()}/blog/${post?.slug?.current}`;
-  const publisherName = settings?.siteName || "Site Adı";
+  const image = urlForImage(post?.mainImage)?.width(1200).height(630).url();
 
   return {
     "@context": "https://schema.org",
@@ -51,20 +95,13 @@ export function articleJsonLd(post?: BlogPost, settings?: SiteSettings) {
       "@type": "WebPage",
       "@id": url,
     },
-    ...(post?.mainImage?.asset?.url && { image: [post.mainImage.asset.url] }),
-    author: {
-      "@type": "Organization",
-      name: publisherName,
-    },
+    ...(image && { image: [image] }),
+    author: { "@id": organizationId() },
     publisher: {
       "@type": "Organization",
-      name: publisherName,
-      ...(settings?.logo?.asset?.url && {
-        logo: {
-          "@type": "ImageObject",
-          url: settings.logo.asset.url,
-        },
-      }),
+      "@id": organizationId(),
+      name: settings?.siteName,
+      logo: { "@type": "ImageObject", url: logoUrl(settings) },
     },
     description: post?.excerpt,
   };
@@ -87,10 +124,7 @@ export function faqPageJsonLd(faqs: { question: string; answer: string }[]) {
 
 export function breadcrumbListJsonLd(items: { label: string; href: string }[]) {
   const siteUrl = getSiteUrl();
-  const allItems = [
-    { label: "Ana Sayfa", href: "/" },
-    ...items.filter((item) => item.href !== "/"),
-  ];
+  const allItems = items.filter((item) => item.href !== "/");
 
   return {
     "@context": "https://schema.org",

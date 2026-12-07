@@ -102,7 +102,7 @@
   --header-offset: var(--header-h);
 }
 
-/* Paper band: the page default. Contrast on paper: fg 16.9:1, fg-muted 9.2:1, fg-faint 5.2:1. */
+/* Paper band: the page default. Contrast on paper: fg 16.9:1, fg-muted 8.2:1, fg-faint 5.1:1. */
 :root,
 .band-paper {
   color-scheme: light;
@@ -116,7 +116,7 @@
   --line-strong: rgba(15, 29, 23, 0.32);
   --fg: var(--ink);
   --fg-muted: #3e4d45;
-  --fg-faint: #637068;
+  --fg-faint: #5f6c64; /* 4.6:1 on surface-1 (footer) */
   /* Primary action: brand green fill, white text (5.4:1). */
   --accent: #0a7a4b;
   --accent-hover: #086640;

@@ -1,6 +1,7 @@
 "use client";
 
-import { memo, useEffect, useRef } from "react";
+import { memo, useEffect, useRef, useState } from "react";
+import { ArrowRight } from "lucide-react";
 import { useInView, useReducedMotion } from "framer-motion";
 import { heroLines, heroNetwork, heroOutcomes, heroStations, type HeroCounterId, type HeroStationId } from "@/content/hero";
 import { usePageVisible } from "./usePageVisible";
@@ -146,6 +147,7 @@ export const NetworkMap = memo(function NetworkMap({ onArrive, sampleNote }: Net
   const visible = usePageVisible();
   const reduced = useReducedMotion();
   const running = inView && visible && reduced === false;
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
     onArriveRef.current = onArrive;
@@ -286,95 +288,109 @@ export const NetworkMap = memo(function NetworkMap({ onArrive, sampleNote }: Net
   }, [running, reduced]);
 
   return (
-    // Below lg the map keeps a readable size and scrolls sideways rather than shrinking its labels.
-    <div ref={wrapRef} className="scroll-thin -mx-5 overflow-x-auto px-5 sm:-mx-8 sm:px-8 lg:mx-0 lg:overflow-visible lg:px-0">
-      <svg viewBox="0 0 1400 340" role="img" aria-label={heroNetwork.mapLabel} className="block h-auto w-full min-w-[1000px] overflow-visible">
-        <g fontSize="15" fontWeight="700">
-          {heroLines.map((line, i) => (
-            <g key={line.stage}>
-              <rect x={LEGEND_POS[i].x} y={LEGEND_POS[i].y} width="30" height="8" rx="4" style={{ fill: `var(--stage-${line.stage})` }} />
-              <text x={LEGEND_POS[i].x + 40} y={LEGEND_POS[i].y + 9} className="fill-fg">
-                {line.label}
-                <tspan dx="8" fontWeight="500">
-                  {line.name}
-                </tspan>
+    // Below lg the map keeps a readable size and scrolls sideways rather than shrinking its labels. The right edge
+    // fades out and a hint points along the line until the visitor scrolls, so the cut-off reads as "more this way".
+    <div className="relative">
+      <div
+        ref={wrapRef}
+        onScroll={scrolled ? undefined : () => setScrolled(true)}
+        className="scroll-thin -mx-5 overflow-x-auto px-5 max-lg:[mask-image:linear-gradient(to_right,#000_calc(100%-56px),transparent)] sm:-mx-8 sm:px-8 lg:mx-0 lg:overflow-visible lg:px-0"
+      >
+        <svg viewBox="0 0 1400 340" role="img" aria-label={heroNetwork.mapLabel} className="block h-auto w-full min-w-[1000px] overflow-visible">
+          <g fontSize="15" fontWeight="700">
+            {heroLines.map((line, i) => (
+              <g key={line.stage}>
+                <rect x={LEGEND_POS[i].x} y={LEGEND_POS[i].y} width="30" height="8" rx="4" style={{ fill: `var(--stage-${line.stage})` }} />
+                <text x={LEGEND_POS[i].x + 40} y={LEGEND_POS[i].y + 9} className="fill-fg">
+                  {line.label}
+                  <tspan dx="8" fontWeight="500">
+                    {line.name}
+                  </tspan>
+                </text>
+              </g>
+            ))}
+            {sampleNote && (
+              <text x="1380" y="25" textAnchor="end" fontSize="13" fontWeight="500" className="fill-fg-faint">
+                {sampleNote}
               </text>
-            </g>
-          ))}
-          {sampleNote && (
-            <text x="1380" y="25" textAnchor="end" fontSize="13" fontWeight="500" className="fill-fg-faint">
-              {sampleNote}
-            </text>
-          )}
-        </g>
+            )}
+          </g>
 
-        <g fill="none" strokeWidth="12" strokeLinecap="round">
-          <path d="M260 150 C300 150 300 70 340 70 H400" strokeWidth="8" className="stroke-stage-1" />
-          <path d="M800 150 C860 150 860 270 920 270 H1120 C1180 270 1180 150 1240 150" className="stroke-stage-3" />
-          <path d="M440 150 H1360" className="stroke-stage-2" />
-          <path d="M40 150 H440" className="stroke-stage-1" />
-        </g>
-        <rect x="398" y="58" width="8" height="24" rx="3" className="fill-stage-1" />
+          <g fill="none" strokeWidth="12" strokeLinecap="round">
+            <path d="M260 150 C300 150 300 70 340 70 H400" strokeWidth="8" className="stroke-stage-1" />
+            <path d="M800 150 C860 150 860 270 920 270 H1120 C1180 270 1180 150 1240 150" className="stroke-stage-3" />
+            <path d="M440 150 H1360" className="stroke-stage-2" />
+            <path d="M40 150 H440" className="stroke-stage-1" />
+          </g>
+          <rect x="398" y="58" width="8" height="24" rx="3" className="fill-stage-1" />
 
-        <g fill="none" stroke="none">
-          {ROUTE_IDS.map((id) => (
-            <path key={id} d={ROUTES[id]} ref={(el) => void (routeRefs.current[id] = el)} />
-          ))}
-        </g>
+          <g fill="none" stroke="none">
+            {ROUTE_IDS.map((id) => (
+              <path key={id} d={ROUTES[id]} ref={(el) => void (routeRefs.current[id] = el)} />
+            ))}
+          </g>
 
-        {(Object.keys(STATIONS) as (keyof typeof STATIONS)[]).map((id) => {
-          const s = STATIONS[id];
-          return (
-            <circle
-              key={id}
-              ref={(el) => void (stationRefs.current[id] = el)}
-              cx={s.x}
-              cy={s.y}
-              r={s.r}
-              strokeWidth={s.terminal ? 7 : 5}
-              className={`${s.call ? "fill-fg" : "fill-bg"} origin-center stroke-fg [transform-box:fill-box]`}
-            />
-          );
-        })}
-
-        <g>
-          {Array.from({ length: MAX_DOTS }, (_, i) => (
-            <circle key={i} ref={(el) => void (dotRefs.current[i] = el)} r="6" visibility="hidden" className="fill-fg" />
-          ))}
-        </g>
-
-        <g fontSize="17" fontWeight="700" className="fill-fg">
-          {(Object.keys(LABELS) as HeroStationId[]).map((id) => (
-            <text key={id} x={LABELS[id].x} y={LABELS[id].y} textAnchor={LABELS[id].anchor}>
-              {heroStations[id].label}
-            </text>
-          ))}
-        </g>
-        <g fontSize="14" className="fill-fg-muted">
-          {(Object.keys(LABELS) as HeroStationId[]).map((id) => {
-            const note = heroStations[id].note;
-            if (!note) return null;
-            const l = LABELS[id];
+          {(Object.keys(STATIONS) as (keyof typeof STATIONS)[]).map((id) => {
+            const s = STATIONS[id];
             return (
-              <text key={id} x={l.x} y={l.y + (l.noteDy ?? 20)} textAnchor={l.anchor}>
-                {note}
-              </text>
+              <circle
+                key={id}
+                ref={(el) => void (stationRefs.current[id] = el)}
+                cx={s.x}
+                cy={s.y}
+                r={s.r}
+                strokeWidth={s.terminal ? 7 : 5}
+                className={`${s.call ? "fill-fg" : "fill-bg"} origin-center stroke-fg [transform-box:fill-box]`}
+              />
             );
           })}
-        </g>
 
-        {(["onay", "sup"] as const).map((id) => (
-          <g
-            key={id}
-            ref={(el) => void (bubbleRefs.current[id] = el)}
-            aria-hidden
-            className="translate-y-1.5 opacity-0 transition-[opacity,translate] duration-250 data-[show]:translate-y-0 data-[show]:opacity-100"
-          >
-            <rect rx="16" height="32" className="fill-fg" />
-            <text fontSize="15" fontWeight="700" className="fill-bg" />
+          <g>
+            {Array.from({ length: MAX_DOTS }, (_, i) => (
+              <circle key={i} ref={(el) => void (dotRefs.current[i] = el)} r="6" visibility="hidden" className="fill-fg" />
+            ))}
           </g>
-        ))}
-      </svg>
+
+          <g fontSize="17" fontWeight="700" className="fill-fg">
+            {(Object.keys(LABELS) as HeroStationId[]).map((id) => (
+              <text key={id} x={LABELS[id].x} y={LABELS[id].y} textAnchor={LABELS[id].anchor}>
+                {heroStations[id].label}
+              </text>
+            ))}
+          </g>
+          <g fontSize="14" className="fill-fg-muted">
+            {(Object.keys(LABELS) as HeroStationId[]).map((id) => {
+              const note = heroStations[id].note;
+              if (!note) return null;
+              const l = LABELS[id];
+              return (
+                <text key={id} x={l.x} y={l.y + (l.noteDy ?? 20)} textAnchor={l.anchor}>
+                  {note}
+                </text>
+              );
+            })}
+          </g>
+
+          {(["onay", "sup"] as const).map((id) => (
+            <g
+              key={id}
+              ref={(el) => void (bubbleRefs.current[id] = el)}
+              aria-hidden
+              className="translate-y-1.5 opacity-0 transition-[opacity,translate] duration-250 data-[show]:translate-y-0 data-[show]:opacity-100"
+            >
+              <rect rx="16" height="32" className="fill-fg" />
+              <text fontSize="15" fontWeight="700" className="fill-bg" />
+            </g>
+          ))}
+        </svg>
+      </div>
+      <span
+        aria-hidden
+        className={`pointer-events-none absolute right-0 bottom-3 flex items-center gap-1.5 rounded-full bg-fg py-1.5 pr-2.5 pl-3 text-[13px] font-semibold text-bg transition-opacity duration-300 lg:hidden ${scrolled ? "opacity-0" : "opacity-100"}`}
+      >
+        {heroNetwork.scrollHint}
+        <ArrowRight size={14} strokeWidth={2.5} className="motion-safe:animate-[nudge-x_1.6s_ease-in-out_infinite]" />
+      </span>
     </div>
   );
 });

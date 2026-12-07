@@ -42,6 +42,8 @@ export const heroCounters: { id: HeroCounterId; stage: Stage; label: string }[] 
 
 export const heroNetwork = {
   mapLabel: "Siparişlerin hattaki akışı",
+  /** Below lg the map scrolls sideways; shown until the visitor scrolls it. */
+  scrollHint: "Hattın devamı",
   since: "Bu sayfayı açtığınızdan beri, temsili akış",
   /** Shown next to a filled call disc. */
   callLegend: "Ekibimizin müşterinizi aradığı noktalar",

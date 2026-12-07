@@ -22,12 +22,17 @@
 }
 
 /* Text being written left to right (store tag write-back). */
+@keyframes nudge-x {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(3px); }
+}
 @keyframes write-in {
   from { clip-path: inset(0 100% 0 0); }
   to { clip-path: inset(0 0 0 0); }
 }
 
-/* ─── Type scale (Hanken Grotesk). Headings: weight 800, tight. ── */
+/* ─── Type scale (Hanken Grotesk). Headings: weight 800, tight. ──
+   Each step caps at laptop/desktop widths, then grows a little more from 1920px so 27–32" screens don't feel small. */
 
 /* Home hero only. Sized by width and height so the hero fits laptop screens. */
 @utility type-display {
@@ -35,6 +40,9 @@
   line-height: 0.98;
   font-weight: 800;
   letter-spacing: -0.035em;
+  @media (width >= 1920px) {
+    font-size: clamp(84px, min(calc(2.5vw + 36px), 9.4svh), 100px);
+  }
 }
 
 /* Inner page heroes (PageHero). */
@@ -43,6 +51,9 @@
   line-height: 1;
   font-weight: 800;
   letter-spacing: -0.032em;
+  @media (width >= 1920px) {
+    font-size: clamp(68px, calc(1.6vw + 37px), 80px);
+  }
 }
 
 /* Section titles (SectionHeader). */
@@ -51,6 +62,20 @@
   line-height: 1.02;
   font-weight: 800;
   letter-spacing: -0.03em;
+  @media (width >= 1920px) {
+    font-size: clamp(56px, calc(1.5vw + 27px), 66px);
+  }
+}
+
+/* Sub-block titles inside a section (a second idea under the section title, e.g. "store write-back"). */
+@utility type-sub {
+  font-size: clamp(24px, calc(1.1vw + 14px), 32px);
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -0.024em;
+  @media (width >= 1920px) {
+    font-size: clamp(32px, calc(0.6vw + 20.5px), 36px);
+  }
 }
 
 /* Item titles inside a section (steps, cards, FAQ questions). */
@@ -59,12 +84,18 @@
   line-height: 1.2;
   font-weight: 700;
   letter-spacing: -0.015em;
+  @media (width >= 1920px) {
+    font-size: clamp(23px, calc(0.4vw + 15.3px), 26px);
+  }
 }
 
 /* Section and hero intro paragraphs. */
 @utility type-lead {
   font-size: clamp(16px, calc(0.3vw + 14.5px), 19px);
   line-height: 1.55;
+  @media (width >= 1920px) {
+    font-size: clamp(19px, calc(0.25vw + 14.2px), 21px);
+  }
 }
 
 /* Outcome / status chip: a pill outlined in its own colour. Set the colour with text-* (text-stage-1, text-bad ...).

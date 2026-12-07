@@ -48,7 +48,7 @@ interface DemoFormProps {
 export function DemoForm({ labels, labelledBy, responseNote }: DemoFormProps) {
   // The homepage calculator result travels with the request so the team sees the visitor's numbers.
   const calc = useCalcResult() ?? undefined;
-  const { values, errors, status, setValue, fieldId, onSubmit, retry, honeypot, setHoneypot } = useValidatedForm({
+  const { values, errors, status, setValue, validateField, fieldId, onSubmit, retry, honeypot, setHoneypot } = useValidatedForm({
     schema: demoSchema,
     endpoint: "/api/demo",
     initialValues,
@@ -73,6 +73,7 @@ export function DemoForm({ labels, labelledBy, responseNote }: DemoFormProps) {
           placeholder={labels.namePlaceholder}
           value={values.name}
           onChange={(e) => setValue("name", e.target.value)}
+          onBlur={() => validateField("name")}
         />
       </Field>
 
@@ -84,6 +85,7 @@ export function DemoForm({ labels, labelledBy, responseNote }: DemoFormProps) {
           placeholder={labels.companyPlaceholder}
           value={values.company}
           onChange={(e) => setValue("company", e.target.value)}
+          onBlur={() => validateField("company")}
         />
       </Field>
 
@@ -97,6 +99,7 @@ export function DemoForm({ labels, labelledBy, responseNote }: DemoFormProps) {
           placeholder={labels.phonePlaceholder}
           value={values.phone}
           onChange={(e) => setValue("phone", e.target.value)}
+          onBlur={() => validateField("phone")}
         />
       </Field>
 
@@ -112,6 +115,7 @@ export function DemoForm({ labels, labelledBy, responseNote }: DemoFormProps) {
           placeholder={labels.emailPlaceholder}
           value={values.email}
           onChange={(e) => setValue("email", e.target.value)}
+          onBlur={() => validateField("email")}
         />
       </Field>
 
@@ -123,6 +127,7 @@ export function DemoForm({ labels, labelledBy, responseNote }: DemoFormProps) {
         options={labels.platformOptions ?? []}
         value={values.platform}
         onChange={(value) => setValue("platform", value)}
+        onBlur={() => validateField("platform")}
       />
 
       <SelectField
@@ -133,6 +138,7 @@ export function DemoForm({ labels, labelledBy, responseNote }: DemoFormProps) {
         options={labels.ordersOptions ?? []}
         value={values.orders}
         onChange={(value) => setValue("orders", value)}
+        onBlur={() => validateField("orders")}
       />
 
       <ChipGroup
@@ -154,6 +160,7 @@ export function DemoForm({ labels, labelledBy, responseNote }: DemoFormProps) {
           placeholder={labels.messagePlaceholder}
           value={values.message}
           onChange={(e) => setValue("message", e.target.value)}
+          onBlur={() => validateField("message")}
         />
       </Field>
 

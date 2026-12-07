@@ -38,9 +38,10 @@ export default async function AboutPage() {
 
       {/* Bands: paper hero, mission, raised story, white values, paper team. */}
       {data?.missionText && (
-        <Section containerClassName="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)] md:gap-12">
-          {data.missionTitle && <h2 className="type-h3 max-w-[16ch] text-fg-muted md:pt-2">{noBreak(data.missionTitle)}</h2>}
-          <p className="max-w-[30ch] text-[clamp(26px,3.2vw,46px)] leading-[1.12] font-bold tracking-[-0.02em] text-pretty text-fg md:col-start-2">
+        <Section containerClassName="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-12">
+          {data.missionTitle && <h2 className="type-h2 max-w-[16ch] text-fg">{noBreak(data.missionTitle)}</h2>}
+          {/* Stays a step below the h2 so the page keeps one heading scale. */}
+          <p className="max-w-[34ch] text-[clamp(22px,calc(1.4vw+12px),34px)] leading-[1.25] font-semibold tracking-[-0.015em] text-pretty text-fg md:col-start-2 md:pt-1">
             {noBreak(data.missionText)}
           </p>
         </Section>

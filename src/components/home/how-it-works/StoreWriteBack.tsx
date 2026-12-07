@@ -39,8 +39,8 @@ export function StoreWriteBack({ title, text, storeTags, scenarios, active, step
   return (
     <div className="mt-[clamp(40px,5vw,72px)] grid gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-12">
       <div>
-        <h3 className="type-h3 max-w-[28ch] text-balance">{title}</h3>
-        {text && <p className="mt-3 max-w-[54ch] text-[15px] leading-relaxed text-fg-muted">{text}</p>}
+        <h3 className="type-sub max-w-[22ch] text-balance">{title}</h3>
+        {text && <p className="type-lead mt-4 max-w-[54ch] text-fg-muted">{text}</p>}
       </div>
 
       {/* The merchant's order list. The active order's tag is written in as playback reaches the step that sets it. */}

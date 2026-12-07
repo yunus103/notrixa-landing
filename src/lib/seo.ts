@@ -13,6 +13,8 @@ type BuildMetadataParams = {
   canonicalPath?: string;
   noIndex?: boolean;
   pageSeo?: SeoSettings;
+  /** Turns og:type into "article" with publish/modify dates. */
+  article?: { publishedTime?: string; modifiedTime?: string };
 };
 
 import { toPlainText, type PortableTextBlock } from "@portabletext/react";
@@ -37,7 +39,7 @@ export const getLayoutData = cache(
 export async function buildMetadata(params: BuildMetadataParams = {}): Promise<Metadata> {
   const { settings } = await getLayoutData();
 
-  const siteName = settings?.siteName || "Site Adı";
+  const siteName = settings?.siteName;
   const siteTagline = settings?.siteTagline || "";
   const defaultMetaTitle = settings?.defaultSeo?.metaTitle || "";
   const isHomePage = params.canonicalPath === "/";
@@ -71,33 +73,38 @@ export async function buildMetadata(params: BuildMetadataParams = {}): Promise<M
     (params.canonicalPath ? `${siteUrl}${params.canonicalPath}` : undefined);
   const noIndex = params.pageSeo?.noIndex || params.noIndex || false;
 
-  const faviconUrl = settings?.favicon?.asset?.url || "/favicon.ico";
-  const ogImageUrl = ogImageSource
-    ? urlForImage(ogImageSource)?.width(1200).height(630).url()
-    : undefined;
+  const faviconUrl = settings?.favicon?.asset?.url;
+  // Without a Sanity override, fall back to the generated app/opengraph-image route. It has to be named
+  // explicitly: a page-level openGraph object replaces the root segment's file-based image.
+  const sanityOgUrl = urlForImage(ogImageSource)?.width(1200).height(630).url();
+  const ogImage = sanityOgUrl
+    ? { url: sanityOgUrl, width: 1200, height: 630 }
+    : { url: "/opengraph-image", width: 1200, height: 630, alt: siteName };
 
   return {
+    metadataBase: new URL(siteUrl),
     title,
     description,
-    icons: {
-      icon: faviconUrl,
-      shortcut: faviconUrl,
-      apple: faviconUrl,
-    },
+    // File-based app/icon.png, apple-icon.png and favicon.ico are the default; Sanity can override them.
+    ...(faviconUrl && { icons: { icon: faviconUrl, shortcut: faviconUrl, apple: faviconUrl } }),
     robots: noIndex ? "noindex, nofollow" : "index, follow",
     ...(canonicalUrl && { alternates: { canonical: canonicalUrl } }),
     openGraph: {
-      title: title || "",
+      title,
       description: description || "",
-      ...(ogImageUrl && { images: [{ url: ogImageUrl, width: 1200, height: 630 }] }),
+      siteName,
+      ...(canonicalUrl && { url: canonicalUrl }),
+      images: [ogImage],
       locale: "tr_TR",
-      type: "website",
+      ...(params.article
+        ? { type: "article", publishedTime: params.article.publishedTime, modifiedTime: params.article.modifiedTime }
+        : { type: "website" }),
     },
     twitter: {
       card: "summary_large_image",
-      title: title || "",
+      title,
       description: description || "",
-      ...(ogImageUrl && { images: [ogImageUrl] }),
+      images: [ogImage.url],
     },
     verification: {
       google: settings?.googleSearchConsoleId || undefined,

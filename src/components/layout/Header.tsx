@@ -146,7 +146,7 @@ export function Header({ siteName, logo, links = [], loginButton, cta, skipLinkL
                     target={item.openInNewTab ? "_blank" : undefined}
                     aria-current={isActive(item.href) ? "page" : undefined}
                     className={cn(
-                      "rounded-sm text-[14.5px] font-medium text-fg-muted decoration-stage-1 decoration-2 underline-offset-[7px] transition-colors hover:text-fg",
+                      "inline-flex min-h-11 items-center whitespace-nowrap rounded-sm text-[14.5px] font-medium text-fg-muted decoration-stage-1 decoration-2 underline-offset-[7px] transition-colors hover:text-fg",
                       isActive(item.href) && "text-fg underline"
                     )}
                   >
@@ -159,7 +159,7 @@ export function Header({ siteName, logo, links = [], loginButton, cta, skipLinkL
 
           <div className="flex items-center gap-2.5">
             {loginButton && <ButtonLink button={loginButton} variant="secondary" size="sm" className="hidden lg:inline-flex" current={pathname === loginButton.href} />}
-            {cta && <ButtonLink button={cta} variant="primary" size="sm" className="max-lg:h-10" current={pathname === cta.href} />}
+            {cta && <ButtonLink button={cta} variant="primary" size="sm" className="max-lg:h-11" current={pathname === cta.href} />}
             <button
               ref={toggleRef}
               type="button"
@@ -167,7 +167,7 @@ export function Header({ siteName, logo, links = [], loginButton, cta, skipLinkL
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
               aria-label={menuOpen ? "Menüyü kapat" : "Menüyü aç"}
-              className="grid size-10 place-items-center rounded-md border-2 border-line-strong text-fg transition-colors hover:border-fg lg:hidden"
+              className="grid size-11 place-items-center rounded-md border-2 border-line-strong text-fg transition-colors hover:border-fg lg:hidden"
             >
               {menuOpen ? <X size={18} /> : <Menu size={18} />}
             </button>

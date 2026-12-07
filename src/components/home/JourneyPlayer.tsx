@@ -8,6 +8,7 @@ import { OrderPanel } from "./how-it-works/OrderPanel";
 import { ScenarioOutcome } from "./how-it-works/ScenarioOutcome";
 import { ScenarioTabs } from "./how-it-works/ScenarioTabs";
 import { StoreWriteBack } from "./how-it-works/StoreWriteBack";
+import { usePageVisible } from "./hero/usePageVisible";
 import { useJourney } from "./useJourney";
 import type { Scenario, TitleDescription } from "@/types";
 
@@ -21,23 +22,12 @@ interface JourneyPlayerProps {
   storeTags?: string[];
 }
 
-const STEP_MS = 1600;
+const STEP_MS = 1300;
 // Pause on a finished scenario before autoplay moves to the next one.
-const NEXT_SCENARIO_MS = 4200;
+const NEXT_SCENARIO_MS = 3000;
 
 const controlClass =
-  "grid size-10 flex-none place-items-center rounded-[2px] border border-line-strong bg-surface-2 text-fg transition-colors hover:bg-accent hover:text-on-accent active:translate-y-px disabled:pointer-events-none disabled:opacity-35 lg:size-9";
-
-// Playback also stops in a hidden tab, not only offscreen.
-function usePageVisible() {
-  const [visible, setVisible] = useState(true);
-  useEffect(() => {
-    const update = () => setVisible(document.visibilityState === "visible");
-    document.addEventListener("visibilitychange", update);
-    return () => document.removeEventListener("visibilitychange", update);
-  }, []);
-  return visible;
-}
+  "grid size-11 flex-none place-items-center rounded-[2px] border border-line-strong bg-surface-2 text-fg transition-colors hover:bg-accent hover:text-on-accent active:translate-y-px disabled:pointer-events-none disabled:opacity-35 lg:size-9";
 
 export function JourneyPlayer({ stages, scenarios, scenariosTitle, scenariosIntro, storeTitle, storeText, storeTags = [] }: JourneyPlayerProps) {
   const idBase = useId();
@@ -47,13 +37,13 @@ export function JourneyPlayer({ stages, scenarios, scenariosTitle, scenariosIntr
   const pageVisible = usePageVisible();
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [hovered, setHovered] = useState(false);
   // Once the visitor picks a scenario or steps manually, autoplay stays on that scenario.
   const [interacted, setInteracted] = useState(false);
 
   const scenario = scenarios[active];
   const events = scenario.events ?? [];
-  const playing = inView && pageVisible && !paused && !hovered;
+  // No hover pause: the pointer rests on the tabs after a click, which would stall playback. Pause is explicit.
+  const playing = inView && pageVisible && !paused;
   const { step, setStep, reduceMotion } = useJourney(events.length, { playing, stepMs: STEP_MS });
   const finished = step >= events.length;
 
@@ -116,8 +106,6 @@ export function JourneyPlayer({ stages, scenarios, scenariosTitle, scenariosIntr
     <MotionConfig reducedMotion="user">
       <div
         ref={ref}
-        onPointerEnter={(event) => event.pointerType === "mouse" && setHovered(true)}
-        onPointerLeave={() => setHovered(false)}
         className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-10"
       >
         <div className="flex min-w-0 flex-col gap-3 lg:gap-4">

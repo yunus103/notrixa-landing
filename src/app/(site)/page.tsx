@@ -1,7 +1,8 @@
 import { Metadata } from "next";
 import { cachedFetch } from "@/sanity/lib/client";
 import { blogFallbackQuery, homePageQuery } from "@/sanity/lib/queries";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, getLayoutData } from "@/lib/seo";
+import { JsonLd, homeServiceJsonLd } from "@/components/seo/JsonLd";
 import { HeroSection } from "@/components/home/HeroSection";
 import { StatsSection } from "@/components/home/StatsSection";
 import { ReturnCostSection } from "@/components/home/ReturnCostSection";
@@ -28,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const data = await getHomePage();
+  const [data, { settings }] = await Promise.all([getHomePage(), getLayoutData()]);
   const { stats, problem, howItWorks, panel, setup, comparison, references, security, pricing, faq, finalCta, blog } = data ?? {};
 
   // Hand-picked posts win; otherwise the latest 3, fetched only when the section is on.
@@ -42,6 +43,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <JsonLd data={homeServiceJsonLd(settings, pricing, data?.seo?.metaDescription || settings?.defaultSeo?.metaDescription)} />
       <HeroSection hero={data?.hero} integrations={setup?.integrations} soonLabel={setup?.soonLabel} />
       {problem?.enabled && <ReturnCostSection data={problem} />}
       {/* Ink stats strip sits between the calculator and the story: never two light bands in a row. */}

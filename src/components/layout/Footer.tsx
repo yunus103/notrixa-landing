@@ -18,8 +18,8 @@ const socialIconMap: Record<string, React.ElementType> = {
   whatsapp: FaWhatsapp,
 };
 
-// min-h keeps mobile touch targets at 40px; desktop rows shrink back to text height.
-const linkClass = "inline-flex min-h-10 items-center rounded-sm text-[14.5px] text-fg-muted transition-colors hover:text-fg lg:min-h-0";
+// min-h keeps mobile touch targets at 44px; desktop rows shrink back to text height.
+const linkClass = "inline-flex min-h-11 items-center rounded-sm text-[14.5px] text-fg-muted transition-colors hover:text-fg lg:min-h-0";
 
 function FooterLink({ item }: { item: NavItem }) {
   return (
@@ -64,7 +64,7 @@ export function Footer({ settings, navigation }: { settings?: SiteSettings; navi
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={social.platform}
-                      className="grid size-10 place-items-center rounded-md border border-line-strong text-fg-muted transition-colors hover:border-fg hover:bg-fg hover:text-bg"
+                      className="grid size-11 place-items-center rounded-md border border-line-strong text-fg-muted transition-colors hover:border-fg hover:bg-fg hover:text-bg"
                     >
                       <Icon size={15} />
                     </a>
@@ -138,10 +138,10 @@ export function Footer({ settings, navigation }: { settings?: SiteSettings; navi
             © {new Date().getFullYear()} {settings?.siteName}
           </p>
           {((navigation?.legalLinks?.length ?? 0) > 0 || settings?.cookieBanner?.settingsLabel) && (
-            <ul aria-label="Yasal metinler" className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            <ul aria-label="Yasal metinler" className="flex flex-wrap items-center gap-x-5">
               {navigation?.legalLinks?.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href || "#"} prefetch={false} className="-my-3 inline-block rounded-md py-3 text-xs text-fg-faint transition-colors hover:text-fg">
+                  <Link href={item.href || "#"} prefetch={false} className="inline-flex min-h-11 items-center rounded-md text-xs lg:min-h-8 text-fg-faint transition-colors hover:text-fg">
                     {item.label}
                   </Link>
                 </li>

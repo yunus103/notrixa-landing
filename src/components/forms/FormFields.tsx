@@ -27,7 +27,7 @@ export const fieldAria = (id: string, hint?: string, error?: string) => ({
 function FieldError({ id, error }: { id: string; error?: string }) {
   if (!error) return null;
   return (
-    <p id={`${id}-error`} className="flex items-start gap-1.5 text-[13.5px] leading-snug font-medium text-bad">
+    <p id={`${id}-error`} role="alert" className="flex items-start gap-1.5 text-[13.5px] leading-snug font-medium text-bad">
       <CircleAlert aria-hidden className="mt-px size-3.5 shrink-0" />
       {error}
     </p>
@@ -65,9 +65,10 @@ interface SelectFieldProps extends Omit<FieldProps, "children"> {
   placeholder: string;
   options: string[];
   onChange: (value: string) => void;
+  onBlur?: () => void;
 }
 
-export function SelectField({ id, label, hint, error, className, value, placeholder, options, onChange }: SelectFieldProps) {
+export function SelectField({ id, label, hint, error, className, value, placeholder, options, onChange, onBlur }: SelectFieldProps) {
   return (
     <Field id={id} label={label} hint={hint} error={error} className={className}>
       <div className="relative">
@@ -75,6 +76,7 @@ export function SelectField({ id, label, hint, error, className, value, placehol
           {...fieldAria(id, hint, error)}
           value={value}
           onChange={(event) => onChange(event.target.value)}
+          onBlur={onBlur}
           className={cn(
             controlClass,
             "w-full appearance-none pr-10 pl-3.5 transition-colors outline-none",

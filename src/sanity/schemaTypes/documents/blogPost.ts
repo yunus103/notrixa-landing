@@ -32,7 +32,7 @@ export const blogPostType = defineType({
       title: "Kapak Görseli",
       type: "image",
       options: { hotspot: true },
-      fields: [defineField({ name: "alt", title: "Alt Metni", type: "string", validation: (Rule) => Rule.required() })],
+      fields: [defineField({ name: "alt", title: "Alt Metni", type: "string", description: "Görseli kısaca tarif edin. Ekran okuyucular ve arama motorları için önerilir." })],
       validation: (Rule) => Rule.required(),
     }),
     defineField({
@@ -102,7 +102,7 @@ export const blogPostType = defineType({
           type: "image",
           options: { hotspot: true },
           fields: [
-            defineField({ name: "alt", title: "Alt Metni", type: "string", validation: (Rule) => Rule.required() }),
+            defineField({ name: "alt", title: "Alt Metni", type: "string", description: "Görseli kısaca tarif edin. Ekran okuyucular ve arama motorları için önerilir." }),
             defineField({
               name: "alignment",
               title: "Hizalama",

@@ -29,7 +29,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const page = await fetchPage(slug);
-  if (!page) return {};
+  if (!page) notFound();
   return buildMetadata({ title: page.title, description: page.summary, canonicalPath: `/${slug}`, pageSeo: page.seo });
 }
 

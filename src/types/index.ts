@@ -79,7 +79,6 @@ export interface SiteSettings {
   siteName: string;
   siteTagline?: string;
   logo?: SanityImage;
-  logoHeight?: number;
   favicon?: { asset: { url: string } };
   contactInfo?: ContactInfo;
   socialLinks?: SocialLink[];
@@ -348,6 +347,7 @@ export interface Integration {
   name: string;
   status?: "live" | "soon";
   logo?: SanityImage;
+  keepWhiteDetails?: boolean;
 }
 
 export interface Carrier {
@@ -390,6 +390,9 @@ export interface SecuritySection extends Section {
 }
 
 export interface PricingSection extends Section {
+  showPrice?: boolean;
+  hiddenPriceTitle?: string;
+  hiddenPriceText?: string;
   priceLabel?: string;
   price?: string;
   priceNote?: string;

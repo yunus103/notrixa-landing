@@ -22,7 +22,7 @@ export function SecuritySection({ data }: { data: SecuritySectionData }) {
               <span aria-hidden className="mt-0.5 grid size-8 place-items-center rounded-full bg-stage-1 text-bg sm:size-10 lg:mt-0">
                 <Check strokeWidth={3.5} className="size-5 sm:size-6" />
               </span>
-              <h3 className="text-[clamp(24px,3.4vw,46px)] leading-[1.02] font-extrabold tracking-[-0.03em] text-fg">{item.title}</h3>
+              <h3 className="text-[clamp(20px,calc(0.6vw+15px),26px)] leading-[1.15] font-extrabold tracking-[-0.02em] text-fg">{item.title}</h3>
               {item.description && (
                 <p className="col-start-2 mt-2 max-w-[52ch] text-[15.5px] leading-relaxed text-fg-muted lg:col-start-3 lg:mt-0">{item.description}</p>
               )}

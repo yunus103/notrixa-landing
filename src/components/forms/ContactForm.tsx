@@ -20,7 +20,7 @@ interface ContactFormProps {
 }
 
 export function ContactForm({ labels, successMessage, labelledBy }: ContactFormProps) {
-  const { values, errors, status, setValue, fieldId, onSubmit, retry, honeypot, setHoneypot } = useValidatedForm({
+  const { values, errors, status, setValue, validateField, fieldId, onSubmit, retry, honeypot, setHoneypot } = useValidatedForm({
     schema: contactSchema,
     endpoint: "/api/contact",
     initialValues,
@@ -44,6 +44,7 @@ export function ContactForm({ labels, successMessage, labelledBy }: ContactFormP
           placeholder={labels.namePlaceholder}
           value={values.name}
           onChange={(e) => setValue("name", e.target.value)}
+          onBlur={() => validateField("name")}
         />
       </Field>
 
@@ -59,6 +60,7 @@ export function ContactForm({ labels, successMessage, labelledBy }: ContactFormP
           placeholder={labels.emailPlaceholder}
           value={values.email}
           onChange={(e) => setValue("email", e.target.value)}
+          onBlur={() => validateField("email")}
         />
       </Field>
 
@@ -72,6 +74,7 @@ export function ContactForm({ labels, successMessage, labelledBy }: ContactFormP
           placeholder={labels.phonePlaceholder}
           value={values.phone}
           onChange={(e) => setValue("phone", e.target.value)}
+          onBlur={() => validateField("phone")}
         />
       </Field>
 
@@ -82,6 +85,7 @@ export function ContactForm({ labels, successMessage, labelledBy }: ContactFormP
           placeholder={labels.subjectPlaceholder}
           value={values.subject}
           onChange={(e) => setValue("subject", e.target.value)}
+          onBlur={() => validateField("subject")}
         />
       </Field>
 
@@ -93,6 +97,7 @@ export function ContactForm({ labels, successMessage, labelledBy }: ContactFormP
           placeholder={labels.messagePlaceholder}
           value={values.message}
           onChange={(e) => setValue("message", e.target.value)}
+          onBlur={() => validateField("message")}
         />
       </Field>
 

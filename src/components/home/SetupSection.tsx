@@ -5,6 +5,7 @@ import { MonoLabel } from "@/components/site/MonoLabel";
 import { MarqueeTrack } from "@/components/site/MarqueeTrack";
 import { SanityImage } from "@/components/ui/SanityImage";
 import { cn } from "@/lib/utils";
+import { monoLogoClass } from "@/components/site/monoLogo";
 import type { Carrier, Integration, SanityImage as SanityImageData, SetupSection as SetupSectionData } from "@/types";
 
 export function SetupSection({ data }: { data: SetupSectionData }) {
@@ -60,9 +61,6 @@ export function SetupSection({ data }: { data: SetupSectionData }) {
   );
 }
 
-// Logos are flattened to one ink tone so mixed brand colours read as a calm, even row.
-const monoLogo = "brightness-0";
-
 /**
  * Size a logo by visual area rather than height: a wide wordmark at a fixed
  * height dwarfs a compact one. Height is clamped so extreme ratios stay sane.
@@ -73,7 +71,15 @@ function logoSize(logo: SanityImageData, area: number, minH: number, maxH: numbe
   return { width: Math.round(height * ratio), height: Math.round(height) };
 }
 
-function MonoLogo({ logo, alt, area, className }: { logo: SanityImageData; alt: string; area: number; className?: string }) {
+interface MonoLogoProps {
+  logo: SanityImageData;
+  alt: string;
+  area: number;
+  keepWhiteDetails?: boolean;
+  className?: string;
+}
+
+function MonoLogo({ logo, alt, area, keepWhiteDetails, className }: MonoLogoProps) {
   const size = logoSize(logo, area, 22, 40);
   return (
     // max-w-full on the wrapper: a logo wider than its slot scales down instead of overflowing.
@@ -85,7 +91,7 @@ function MonoLogo({ logo, alt, area, className }: { logo: SanityImageData; alt: 
         height={size.height * 2}
         fit="max"
         noBlur
-        className={cn("block h-auto w-full object-contain", monoLogo, className)}
+        className={cn("block h-auto w-full object-contain", monoLogoClass(keepWhiteDetails), className)}
       />
     </span>
   );
@@ -97,7 +103,7 @@ function IntegrationTile({ item, soonLabel }: { item: Integration; soonLabel?: s
   return (
     <li className="relative -ml-px flex h-20 items-center justify-center border-b border-l border-line px-4 sm:h-24">
       {item.logo?.asset ? (
-        <MonoLogo logo={item.logo} alt={item.name} area={4800} className={soon ? "opacity-40" : "opacity-80"} />
+        <MonoLogo logo={item.logo} alt={item.name} area={4800} keepWhiteDetails={item.keepWhiteDetails} className={soon ? "opacity-40" : "opacity-80"} />
       ) : (
         <span className={cn("text-[clamp(17px,1.6vw,21px)] font-extrabold tracking-[-0.02em]", soon ? "text-fg-faint" : "text-fg")}>
           {item.name}
