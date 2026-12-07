@@ -116,7 +116,7 @@ export const siteSettingsType = defineType({
       group: "header",
       description: "Footer'da logonun altında görünen kısa tanıtım metni.",
       initialValue:
-        "Kapıda ödemeli siparişler için sipariş onayı, kargo takibi ve iade önleme hizmeti. Shopify, ikas ve Nestro mağazalarıyla entegre çalışır.",
+        "Kapıda ödemeyle satış yapan e-ticaret markaları için sipariş onayı, kargo takibi ve iade önleme hizmeti.",
     }),
 
     // ─── Cookies ───────────────────────────────────────────────────────────
@@ -185,7 +185,7 @@ export const siteSettingsType = defineType({
           rows: 3,
           validation: (Rule) => Rule.max(160),
           initialValue:
-            "Kapıda ödemeli siparişlerinizi arayıp onaylıyor, kargoyu takip ediyor ve şubeye dönen gönderileri kurtarıyoruz. Shopify, ikas ve Nestro ile entegre.",
+            "Kapıda ödemeli siparişleri kargoya vermeden önce arayıp onaylıyor, sahte ve mükerrer siparişleri ayıklıyor, şubede bekleyen kargoyu takip ediyoruz.",
         }),
       ],
     }),
