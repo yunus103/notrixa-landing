@@ -19,7 +19,7 @@ import type { BlogPage, BlogPost, FinalCtaSection } from "@/types";
 type Props = { params: Promise<{ slug: string }> };
 
 // Hero text and body share one reading column so their left edges line up.
-const articleColumn = "mx-auto max-w-[80ch]";
+const articleColumn = "mx-auto max-w-[52rem] 2xl:max-w-[58rem]";
 
 export async function generateStaticParams() {
   const posts = await cachedFetch<Array<{ slug: string }>>(blogSlugsQuery, {}, { next: { tags: ["blog:list"] } });

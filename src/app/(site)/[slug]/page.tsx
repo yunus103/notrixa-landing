@@ -13,7 +13,7 @@ import type { LegalPage } from "@/types";
 // so this only serves legal documents and 404s for any other slug.
 type Props = { params: Promise<{ slug: string }> };
 
-const column = "mx-auto max-w-[72ch]";
+const column = "mx-auto max-w-[52rem] 2xl:max-w-[58rem]";
 
 const fetchPage = (slug: string) =>
   cachedFetch<LegalPage | null>(legalPageBySlugQuery, { slug }, { next: { tags: [`legal:detail:${slug}`] } });

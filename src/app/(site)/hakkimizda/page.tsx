@@ -57,7 +57,7 @@ export default async function AboutPage() {
               </div>
             )}
           </div>
-          <RichText value={data?.body} className="max-w-[68ch]" />
+          <RichText value={data?.body} className="max-w-[52rem] 2xl:max-w-[58rem]" />
         </Section>
       )}
 
