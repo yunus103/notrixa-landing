@@ -163,14 +163,14 @@ export const homePageType = defineType({
           rows: 2,
           description: "Sayfanın en büyük başlığı. Kısa ve net tutun.",
           validation: (Rule) => Rule.required(),
-          initialValue: "Kapıda ödemeli siparişlerinizde iadeleri azaltıyoruz.",
+          initialValue: "Kapıda ödemeli iadeleriniz azalsın.",
         }),
         defineField({
           name: "titleHighlight",
           title: "Başlıkta vurgulanacak kısım",
           type: "string",
           description: "Ana başlıkta öne çıkarmak istediğiniz kelimeleri başlıkta yazdığınız şekliyle aynen girin. Boş bırakabilirsiniz.",
-          initialValue: "iadeleri azaltıyoruz",
+          initialValue: "iadeleriniz azalsın",
         }),
         defineField({
           name: "subtitle",
@@ -185,7 +185,7 @@ export const homePageType = defineType({
           name: "primaryButton",
           title: "Ana buton",
           type: "linkButton",
-          initialValue: { label: "Demo talep edin", href: "/demo" },
+          initialValue: { label: "Ön görüşme talep edin", href: "/demo" },
         }),
         defineField({
           name: "secondaryButton",

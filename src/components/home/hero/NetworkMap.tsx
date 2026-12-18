@@ -3,7 +3,7 @@
 import { memo, useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { useInView, useReducedMotion } from "framer-motion";
-import { heroLines, heroNetwork, heroOutcomes, heroStations, type HeroCounterId, type HeroStationId } from "@/content/hero";
+import { heroNetwork, heroOutcomes, heroStations, type HeroCounterId, type HeroStationId } from "@/content/hero";
 import { usePageVisible } from "./usePageVisible";
 
 // Geometry follows the approved specimen (docs/design/direction-v5b-hat.html), viewBox 1400x340.
@@ -48,11 +48,6 @@ const LABELS: Record<HeroStationId, { x: number; y: number; anchor?: "middle"; n
   sup: { x: 1080, y: 310, anchor: "middle" },
   end: { x: 1320, y: 192, anchor: "middle" },
 };
-const LEGEND_POS = [
-  { x: 150, y: 16 },
-  { x: 760, y: 16 },
-  { x: 920, y: 318 },
-];
 
 // Reduced motion: a calm still frame with a few orders on the line.
 const STILL_DOTS: { route: RouteId; at: number }[] = [
@@ -298,17 +293,6 @@ export const NetworkMap = memo(function NetworkMap({ onArrive, sampleNote }: Net
       >
         <svg viewBox="0 0 1400 340" role="img" aria-label={heroNetwork.mapLabel} className="block h-auto w-full min-w-[1000px] overflow-visible">
           <g fontSize="15" fontWeight="700">
-            {heroLines.map((line, i) => (
-              <g key={line.stage}>
-                <rect x={LEGEND_POS[i].x} y={LEGEND_POS[i].y} width="30" height="8" rx="4" style={{ fill: `var(--stage-${line.stage})` }} />
-                <text x={LEGEND_POS[i].x + 40} y={LEGEND_POS[i].y + 9} className="fill-fg">
-                  {line.label}
-                  <tspan dx="8" fontWeight="500">
-                    {line.name}
-                  </tspan>
-                </text>
-              </g>
-            ))}
             {sampleNote && (
               <text x="1380" y="25" textAnchor="end" fontSize="13" fontWeight="500" className="fill-fg-faint">
                 {sampleNote}
