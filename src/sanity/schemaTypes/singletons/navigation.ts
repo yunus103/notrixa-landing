@@ -34,7 +34,7 @@ export const navigationType = defineType({
       title: "Üst menü",
       type: "array",
       description:
-        "Sayfanın üstündeki menü. Sürükleyerek sıralayabilirsiniz. 'Giriş' ve 'Demo talep edin' butonları Site Ayarları'ndan yönetilir.",
+        "Sayfanın üstündeki menü. Sürükleyerek sıralayabilirsiniz. 'Giriş' ve 'Ön görüşme talep edin' butonları Site Ayarları'ndan yönetilir.",
       of: [navItem],
       initialValue: keyed("navItem", [
         { label: "Nasıl çalışır", href: "/#nasil-calisir" },

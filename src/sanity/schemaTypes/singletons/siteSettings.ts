@@ -98,7 +98,7 @@ export const siteSettingsType = defineType({
       type: "linkButton",
       group: "header",
       description: "Üst menünün sağındaki öne çıkan buton.",
-      initialValue: { label: "Demo talep edin", href: "/demo" },
+      initialValue: { label: "Ön görüşme talep edin", href: "/demo" },
     }),
     defineField({
       name: "skipLinkLabel",
