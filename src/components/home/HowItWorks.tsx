@@ -11,7 +11,7 @@ export function HowItWorks({ data, scenarios }: { data?: HowItWorksSection; scen
     <Section id="nasil-calisir" className="overflow-x-clip">
       <SectionHeader title={data.title} lead={data.intro} />
       {data.stages && data.stages.length > 0 && <StageLines stages={data.stages} />}
-      {scenarios.length > 0 && (
+      {data.showScenarios && scenarios.length > 0 && (
         <div className="mt-[clamp(56px,7vw,104px)]">
           <JourneyPlayer
             stages={data.stages ?? []}

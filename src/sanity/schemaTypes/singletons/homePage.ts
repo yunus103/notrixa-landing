@@ -432,6 +432,13 @@ export const homePageType = defineType({
           ]),
         }),
         defineField({
+          name: "showScenarios",
+          title: "Örnek sipariş senaryolarını göster",
+          type: "boolean",
+          description: "Kapatırsanız senaryo seçici, sipariş oynatıcısı ve mağazaya geri yazma bloğu sitede görünmez. Aşamalar görünmeye devam eder.",
+          initialValue: true,
+        }),
+        defineField({
           name: "scenariosTitle",
           title: "Senaryolar başlığı",
           type: "string",

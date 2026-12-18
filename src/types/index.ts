@@ -327,6 +327,7 @@ export interface Scenario {
 
 export interface HowItWorksSection extends Section {
   stages?: TitleDescription[];
+  showScenarios?: boolean;
   scenariosTitle?: string;
   scenariosIntro?: string;
   storeTitle?: string;
