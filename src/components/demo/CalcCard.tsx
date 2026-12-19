@@ -20,7 +20,7 @@ export function CalcCard({ labels }: { labels: CalcCardLabels }) {
       <div className="flex flex-col items-start gap-2 px-5 py-5 sm:px-7">
         {labels.promptText && <p className="text-[14px] leading-relaxed text-fg-muted">{labels.promptText}</p>}
         {labels.promptLabel && (
-          <Link href="/#iade-maliyeti" className="cursor-pointer text-[14px] font-semibold text-link underline decoration-[1.5px] underline-offset-4 hover:decoration-transparent">
+          <Link href="/#iade-maliyeti" prefetch={false} className="cursor-pointer text-[14px] font-semibold text-link underline decoration-[1.5px] underline-offset-4 hover:decoration-transparent">
             {labels.promptLabel} →
           </Link>
         )}

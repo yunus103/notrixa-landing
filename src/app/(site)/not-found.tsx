@@ -23,7 +23,7 @@ export default async function SiteNotFound() {
           Adres değişmiş ya da sayfa kaldırılmış olabilir. Ana sayfadan devam edebilir veya aşağıdaki bağlantılardan birini kullanabilirsiniz.
         </p>
         <div className="mt-9 flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap">
-          <Link href="/" className={buttonStyles({ size: "lg" })}>
+          <Link href="/" prefetch={false} className={buttonStyles({ size: "lg" })}>
             Ana sayfaya dönün
           </Link>
           {settings?.headerCta?.href && <ButtonLink button={settings.headerCta} variant="secondary" size="lg" />}
@@ -36,6 +36,7 @@ export default async function SiteNotFound() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
+                    prefetch={false}
                     className="inline-flex min-h-11 items-center rounded-sm text-[15px] font-semibold text-fg underline decoration-transparent decoration-2 underline-offset-4 transition-colors hover:decoration-current"
                   >
                     {link.label}

@@ -18,7 +18,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-bg text-fg">
       <header className="border-b border-line">
         <Container className="flex h-(--header-h) items-center">
-          <Link href="/" aria-label="Ana sayfa" className="rounded-md">
+          <Link href="/" prefetch={false} aria-label="Ana sayfa" className="rounded-md">
             <Wordmark />
           </Link>
         </Container>
@@ -40,7 +40,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
                 <RotateCcw aria-hidden className="size-4" />
                 Tekrar deneyin
               </button>
-              <Link href="/" className={buttonStyles({ variant: "secondary", size: "lg" })}>
+              <Link href="/" prefetch={false} className={buttonStyles({ variant: "secondary", size: "lg" })}>
                 Ana sayfaya dönün
               </Link>
             </div>

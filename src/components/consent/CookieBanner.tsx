@@ -54,7 +54,7 @@ export function CookieBanner({ banner, avoidFloatingButton }: { banner?: CookieB
         <p id="cookie-banner-text" className="text-sm leading-relaxed text-fg-muted">
           {banner.text}{" "}
           {policyHref && (
-            <Link href={policyHref} className="font-semibold text-fg underline decoration-fg/45 decoration-[1.5px] underline-offset-[3px] hover:decoration-fg">
+            <Link href={policyHref} prefetch={false} className="font-semibold text-fg underline decoration-fg/45 decoration-[1.5px] underline-offset-[3px] hover:decoration-fg">
               {banner.policyLink?.label}
             </Link>
           )}
