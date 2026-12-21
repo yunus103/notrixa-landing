@@ -4,6 +4,7 @@ import { Footer } from "@/components/layout/Footer";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import { CookieBanner } from "@/components/consent/CookieBanner";
 import { MotionProvider } from "@/components/site/MotionProvider";
+import { PageviewTracker } from "@/components/tracking/PageviewTracker";
 
 export default async function SiteLayout({
   children,
@@ -15,6 +16,7 @@ export default async function SiteLayout({
 
   return (
     <MotionProvider>
+      <PageviewTracker />
       <div className="flex min-h-dvh flex-col overflow-x-clip bg-bg text-fg">
         <Header
           siteName={settings?.siteName}

@@ -2,6 +2,7 @@ import { createFormHandler } from "@/lib/forms/server";
 import { contactSchema } from "@/lib/forms/validation";
 
 export const POST = createFormHandler({
+  form: "contact",
   schema: contactSchema,
   subject: "Yeni iletişim formu mesajı",
   rows: (data) => [

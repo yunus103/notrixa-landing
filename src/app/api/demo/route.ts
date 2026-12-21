@@ -20,6 +20,7 @@ async function loadSchema(): Promise<z.ZodType<z.output<typeof demoSchema>>> {
 }
 
 export const POST = createFormHandler({
+  form: "demo",
   schema: loadSchema,
   subject: "Yeni demo talebi",
   rows: (data) => [

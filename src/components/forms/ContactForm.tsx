@@ -26,6 +26,7 @@ export function ContactForm({ labels, successMessage, labelledBy }: ContactFormP
     initialValues,
     fieldOrder,
     idPrefix: "contact",
+    trackAs: "contact",
   });
 
   if (status === "success") return <FormSuccess title={labels.successTitle} message={successMessage} />;

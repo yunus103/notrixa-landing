@@ -54,6 +54,7 @@ export function DemoForm({ labels, labelledBy, responseNote }: DemoFormProps) {
     initialValues,
     fieldOrder,
     idPrefix: "demo",
+    trackAs: "demo",
     extraValues: { calc },
   });
 

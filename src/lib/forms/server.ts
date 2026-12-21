@@ -2,6 +2,8 @@ import "server-only";
 import { NextResponse, type NextRequest } from "next/server";
 import nodemailer from "nodemailer";
 import type { z } from "zod";
+import { clientIp, isPanelConfigured, sendToPanel, serverContext } from "@/lib/panel-ingest";
+import { META_FIELD, submissionMetaSchema, type FormName } from "@/lib/tracking/schema";
 import { HONEYPOT_FIELD, toFieldErrors } from "./validation";
 
 const MAX_BODY_BYTES = 16_000;
@@ -11,7 +13,7 @@ const SWEEP_INTERVAL_MS = 60_000;
 
 // In-memory and per server instance: on serverless each warm instance keeps its own
 // counter, so this throttles casual abuse only. Use a shared store (e.g. Redis) if needed.
-function createRateLimiter(max: number, windowMs: number) {
+export function createRateLimiter(max: number, windowMs: number) {
   const hits = new Map<string, { count: number; resetAt: number }>();
   let lastSweep = 0;
   return (key: string) => {
@@ -29,12 +31,6 @@ function createRateLimiter(max: number, windowMs: number) {
     entry.count += 1;
     return entry.count > max;
   };
-}
-
-// Vercel sets x-vercel-forwarded-for itself; x-forwarded-for can be spoofed without a trusted proxy.
-function clientIp(request: NextRequest) {
-  const forwarded = (name: string) => request.headers.get(name)?.split(",")[0]?.trim();
-  return forwarded("x-vercel-forwarded-for") || forwarded("x-forwarded-for") || request.headers.get("x-real-ip") || "unknown";
 }
 
 type BodyResult = { ok: true; data: unknown } | { ok: false; status: 400 | 413 | 415 };
@@ -91,6 +87,11 @@ function renderHtml(heading: string, rows: MailRow[]) {
 const renderText = (heading: string, rows: MailRow[]) =>
   [heading, "", ...rows.map(([label, value]) => `${label}: ${value || "-"}`)].join("\n");
 
+const isMailConfigured = () => {
+  const { SMTP_HOST, SMTP_USER, SMTP_PASS, CONTACT_FORM_TO } = process.env;
+  return Boolean(SMTP_HOST && SMTP_USER && SMTP_PASS && CONTACT_FORM_TO);
+};
+
 async function sendMail(subject: string, rows: MailRow[], replyTo: string) {
   const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, CONTACT_FORM_TO } = process.env;
   if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS || !CONTACT_FORM_TO) throw new Error("SMTP is not configured");
@@ -114,7 +115,16 @@ async function sendMail(subject: string, rows: MailRow[], replyTo: string) {
   });
 }
 
-interface FormHandlerOptions<T extends { email: string }> {
+interface FormFields {
+  name: string;
+  email: string;
+  phone?: string;
+  company?: string;
+}
+
+interface FormHandlerOptions<T extends FormFields> {
+  /** Form name in the panel. */
+  form: FormName;
   /** A schema, or a loader for one (e.g. built from CMS-managed option lists). */
   schema: z.ZodType<T> | (() => Promise<z.ZodType<T>>);
   subject: string;
@@ -122,8 +132,9 @@ interface FormHandlerOptions<T extends { email: string }> {
   rateLimit?: { max: number; windowMs: number };
 }
 
-/** POST handler for a site form: body checks, rate limit, honeypot, zod validation, notification mail. */
-export function createFormHandler<T extends { email: string }>({
+/** POST handler for a site form: body checks, rate limit, honeypot, zod validation, notification mail, panel record. */
+export function createFormHandler<T extends FormFields>({
+  form,
   schema,
   subject,
   rows,
@@ -152,12 +163,44 @@ export function createFormHandler<T extends { email: string }>({
       return NextResponse.json({ error: "validation", fields: toFieldErrors(result.error) }, { status: 400 });
     }
 
-    try {
-      await sendMail(subject, rows(result.data), result.data.email);
-      return NextResponse.json({ ok: true });
-    } catch (error) {
-      console.error(`[form] ${subject}: mail failed`, error instanceof Error ? error.message : error);
-      return NextResponse.json({ error: "server" }, { status: 500 });
+    const mailRows = rows(result.data);
+    let mailSent = false;
+    if (isMailConfigured()) {
+      try {
+        await sendMail(subject, mailRows, result.data.email);
+        mailSent = true;
+      } catch (error) {
+        console.error(`[form] ${subject}: mail failed`, error instanceof Error ? error.message : error);
+      }
     }
+
+    // Tracking metadata is optional: a malformed one never blocks the submission.
+    const meta = submissionMetaSchema.safeParse((data as Record<string, unknown>)[META_FIELD]);
+    const m = meta.success ? meta.data : null;
+    // The panel keeps every submission, so a lead survives a mail outage (and vice versa).
+    const stored =
+      isPanelConfigured() &&
+      (await sendToPanel({
+        kind: "submission",
+        submission: {
+          form,
+          name: result.data.name,
+          email: result.data.email,
+          phone: result.data.phone ?? "",
+          company: result.data.company || null,
+          rows: mailRows,
+          entry: m?.entry ?? null,
+          visitorId: m?.visitorId ?? null,
+          sessionId: m?.sessionId ?? null,
+          attemptId: m?.attemptId ?? null,
+          device: m?.device ?? null,
+          mailSent,
+          ...serverContext(request),
+        },
+      }));
+
+    if (mailSent || stored) return NextResponse.json({ ok: true });
+    console.error(`[form] ${subject}: neither mail nor panel accepted the submission`);
+    return NextResponse.json({ error: "server" }, { status: 500 });
   };
 }
