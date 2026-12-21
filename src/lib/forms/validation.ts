@@ -34,6 +34,8 @@ const calcResult = z.object({
 export const demoSchema = z.object({
   name: text(100, 2),
   company: text(120),
+  // Free text ("magazam.com", "https://…"): visitors type it in many forms; sales only needs to find the store.
+  storeUrl: optionalText(200),
   phone: text(30).refine(isTrPhone, "phone"),
   email: email(),
   platform: choice(),

@@ -110,6 +110,8 @@ export const demoPageType = defineType({
         label("namePlaceholder", "Ad soyad örnek yazısı", "Adınız ve soyadınız"),
         label("companyLabel", "Firma alanı", "Firma / marka adı"),
         label("companyPlaceholder", "Firma örnek yazısı", "Mağazanızın adı"),
+        label("storeUrlLabel", "Mağaza adresi alanı", "Mağaza adresiniz (isteğe bağlı)"),
+        label("storeUrlPlaceholder", "Mağaza adresi örnek yazısı", "magazaniz.com"),
         label("phoneLabel", "Telefon alanı", "Telefon"),
         label("phonePlaceholder", "Telefon örnek yazısı", "05XX XXX XX XX"),
         label("phoneHint", "Telefon alanı açıklaması", "Sizi bu numaradan arayacağız."),

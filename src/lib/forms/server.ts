@@ -120,6 +120,7 @@ interface FormFields {
   email: string;
   phone?: string;
   company?: string;
+  storeUrl?: string;
 }
 
 interface FormHandlerOptions<T extends FormFields> {
@@ -188,6 +189,7 @@ export function createFormHandler<T extends FormFields>({
           email: result.data.email,
           phone: result.data.phone ?? "",
           company: result.data.company || null,
+          website: result.data.storeUrl || null,
           rows: mailRows,
           entry: m?.entry ?? null,
           visitorId: m?.visitorId ?? null,

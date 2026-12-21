@@ -461,6 +461,8 @@ export interface DemoFormLabels extends FormMessages {
   namePlaceholder: string;
   companyLabel: string;
   companyPlaceholder: string;
+  storeUrlLabel: string;
+  storeUrlPlaceholder: string;
   phoneLabel: string;
   phonePlaceholder: string;
   phoneHint: string;

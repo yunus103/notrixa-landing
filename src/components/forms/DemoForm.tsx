@@ -26,6 +26,7 @@ import { useValidatedForm } from "./useValidatedForm";
 const initialValues: DemoInput = {
   name: "",
   company: "",
+  storeUrl: "",
   phone: "",
   email: "",
   platform: "",
@@ -35,7 +36,7 @@ const initialValues: DemoInput = {
   consent: false,
 };
 
-const fieldOrder: (keyof DemoInput)[] = ["name", "company", "phone", "email", "platform", "orders", "carriers", "message", "consent"];
+const fieldOrder: (keyof DemoInput)[] = ["name", "company", "storeUrl", "phone", "email", "platform", "orders", "carriers", "message", "consent"];
 
 interface DemoFormProps {
   labels: DemoFormLabels;
@@ -87,6 +88,22 @@ export function DemoForm({ labels, labelledBy, responseNote }: DemoFormProps) {
           value={values.company}
           onChange={(e) => setValue("company", e.target.value)}
           onBlur={() => validateField("company")}
+        />
+      </Field>
+
+      <Field id={fieldId("storeUrl")} label={labels.storeUrlLabel} error={error("storeUrl")} className="sm:col-span-2">
+        <Input
+          {...fieldAria(fieldId("storeUrl"), undefined, error("storeUrl"))}
+          className={controlClass}
+          type="text"
+          inputMode="url"
+          autoComplete="url"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder={labels.storeUrlPlaceholder}
+          value={values.storeUrl}
+          onChange={(e) => setValue("storeUrl", e.target.value)}
+          onBlur={() => validateField("storeUrl")}
         />
       </Field>
 

@@ -20,6 +20,7 @@ export interface IngestSubmission extends ServerContext {
   email: string;
   phone: string;
   company: string | null;
+  website: string | null;
   rows: MailRow[];
   entry: Entry | null;
   visitorId: string | null;

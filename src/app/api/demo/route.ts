@@ -26,6 +26,7 @@ export const POST = createFormHandler({
   rows: (data) => [
     ["Ad soyad", data.name],
     ["Firma", data.company],
+    ["Mağaza adresi", data.storeUrl],
     ["Telefon", data.phone],
     ["E-posta", data.email],
     ["Mağaza altyapısı", data.platform],
