@@ -211,6 +211,13 @@ export const siteSettingsType = defineType({
       description: "GTM- ile başlayan kimlik. Analytics'i Tag Manager üzerinden kuruyorsanız yalnızca bunu doldurun.",
     }),
     defineField({
+      name: "metaPixelId",
+      title: "Meta Pixel kimliği",
+      type: "string",
+      group: "tracking",
+      description: "Meta Events Manager'daki sayısal Pixel kimliği. Ziyaretçi çerezleri kabul ettikten sonra yüklenir.",
+    }),
+    defineField({
       name: "googleSearchConsoleId",
       title: "Google Search Console doğrulama kodu",
       type: "string",

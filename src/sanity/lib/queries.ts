@@ -22,7 +22,7 @@ export const layoutQuery = groq`{
     favicon { asset->{ _id, url } },
     contactInfo { phone, email, address, whatsappNumber, mapIframe },
     socialLinks[] { platform, url },
-    gaId, gtmId, googleSearchConsoleId,
+    gaId, gtmId, metaPixelId, googleSearchConsoleId,
     loginButton, headerCta, footerText, skipLinkLabel,
     cookieBanner { title, text, acceptLabel, rejectLabel, settingsLabel, policyLink },
     legalLabels,

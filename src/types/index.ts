@@ -84,6 +84,7 @@ export interface SiteSettings {
   socialLinks?: SocialLink[];
   gaId?: string;
   gtmId?: string;
+  metaPixelId?: string;
   googleSearchConsoleId?: string;
   loginButton?: LinkButton;
   headerCta?: LinkButton;

@@ -54,7 +54,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           speed={200}
           crawlSpeed={200}
         />
-        <ConsentAnalytics gaId={settings?.gaId} gtmId={settings?.gtmId} />
+        <ConsentAnalytics gaId={settings?.gaId} gtmId={settings?.gtmId} metaPixelId={settings?.metaPixelId} />
         <JsonLd data={organizationJsonLd(settings)} />
         <JsonLd data={websiteJsonLd(settings)} />
         {children}
