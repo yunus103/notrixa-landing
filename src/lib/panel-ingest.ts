@@ -31,16 +31,16 @@ export interface IngestSubmission extends ServerContext {
 
 type IngestBody = { kind: "events"; events: IngestEvent[] } | { kind: "submission"; submission: IngestSubmission };
 
-export const isPanelConfigured = () => Boolean(process.env.PANEL_INGEST_URL && process.env.PANEL_INGEST_SECRET);
+export const isPanelConfigured = () => Boolean(process.env.PANEL_INGEST_URL && process.env.LANDING_INGEST_SECRET);
 
 /** True when the panel stored it. Never throws. */
 export async function sendToPanel(body: IngestBody): Promise<boolean> {
-  const { PANEL_INGEST_URL, PANEL_INGEST_SECRET } = process.env;
-  if (!PANEL_INGEST_URL || !PANEL_INGEST_SECRET) return false;
+  const { PANEL_INGEST_URL, LANDING_INGEST_SECRET } = process.env;
+  if (!PANEL_INGEST_URL || !LANDING_INGEST_SECRET) return false;
   try {
     const res = await fetch(PANEL_INGEST_URL, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${PANEL_INGEST_SECRET}` },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${LANDING_INGEST_SECRET}` },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(8000),
       cache: "no-store",
@@ -66,7 +66,7 @@ const istanbulDay = () => new Date().toLocaleDateString("en-CA", { timeZone: "Eu
  * device or keeping the IP. Peppered with the ingest secret so it cannot be rebuilt from an IP alone.
  */
 export function serverContext(request: NextRequest): ServerContext {
-  const pepper = process.env.PANEL_INGEST_SECRET;
+  const pepper = process.env.LANDING_INGEST_SECRET;
   const country = request.headers.get("x-vercel-ip-country");
   const dailyId = pepper
     ? createHash("sha256")
