@@ -15,6 +15,9 @@ const noContent = () => new NextResponse(null, { status: 204 });
 export async function POST(request: NextRequest) {
   if (!isPanelConfigured()) return noContent();
   if (BOT_UA.test(request.headers.get("user-agent") ?? "")) return noContent();
+  // Only this site's own pages may report (browsers set Sec-Fetch-Site; older ones omit it).
+  const fetchSite = request.headers.get("sec-fetch-site");
+  if (fetchSite && fetchSite !== "same-origin") return NextResponse.json({ error: "forbidden" }, { status: 403 });
   if (isLimited(clientIp(request))) return NextResponse.json({ error: "rate_limit" }, { status: 429 });
 
   if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) return NextResponse.json({ error: "too_large" }, { status: 413 });

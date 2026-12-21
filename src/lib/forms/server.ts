@@ -195,7 +195,9 @@ export function createFormHandler<T extends FormFields>({
           attemptId: m?.attemptId ?? null,
           device: m?.device ?? null,
           mailSent,
-          ...serverContext(request),
+          // No dailyId: it would tie the submitter's name to their anonymous (no-consent) browsing that day.
+          dailyId: null,
+          country: serverContext(request).country,
         },
       }));
 

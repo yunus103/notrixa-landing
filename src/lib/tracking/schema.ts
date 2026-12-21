@@ -21,7 +21,8 @@ export const utmSchema = z
 
 const id = z.uuid().nullable().optional();
 const path = z.string().startsWith("/").max(300);
-const referrer = z.url().max(500).nullable().optional();
+// Any absolute URL (app referrers such as android-app:// included); a malformed one is dropped, not the event.
+const referrer = z.url().max(500).nullable().optional().catch(null);
 
 export const entrySchema = z.object({ path, referrer, utm: utmSchema });
 export type Entry = z.infer<typeof entrySchema>;

@@ -48,13 +48,25 @@ function device(): ClientEvent["device"] {
   return width < 768 ? "mobile" : width < 1024 ? "tablet" : "desktop";
 }
 
-function externalReferrer() {
+function referrerUrl() {
   try {
-    const ref = new URL(document.referrer);
-    return ref.origin === location.origin ? null : `${ref.origin}${ref.pathname}`.slice(0, 500);
+    return new URL(document.referrer);
   } catch {
     return null;
   }
+}
+
+function externalReferrer() {
+  const ref = referrerUrl();
+  if (!ref || ref.origin === location.origin) return null;
+  // Not ref.origin: app referrers (android-app://com.google.android.googlequicksearchbox/…) have a "null" origin.
+  return `${ref.protocol}//${ref.host}${ref.pathname}`.slice(0, 500);
+}
+
+// A reload or a full-page load from another page of this site continues a visit; only other loads start one.
+function startsVisit() {
+  const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+  return navigation?.type !== "reload" && referrerUrl()?.origin !== location.origin;
 }
 
 function readUtm(): Entry["utm"] {
@@ -94,12 +106,15 @@ function send(event: Omit<ClientEvent, "visitorId" | "sessionId" | "device">) {
   if (!queued) void fetch("/api/t", { method: "POST", body, keepalive: true, headers: { "Content-Type": "application/json" } }).catch(() => {});
 }
 
-export function trackPageview(path: string) {
+export function trackPageview(pathname: string) {
   if (!enabled()) return;
+  const path = pathname.slice(0, 300);
   if (!pageEntry) {
     pageEntry = captureEntry();
-    send({ type: "pageview", path, entry: true, referrer: pageEntry.referrer, utm: pageEntry.utm });
-    return;
+    if (startsVisit()) {
+      send({ type: "pageview", path, entry: true, referrer: pageEntry.referrer, utm: pageEntry.utm });
+      return;
+    }
   }
   send({ type: "pageview", path, entry: false });
 }
@@ -110,5 +125,7 @@ export function trackForm(type: "form_start" | "form_field" | "form_submit", for
 
 export function submissionMeta(attemptId: string): SubmissionMeta | null {
   if (!enabled()) return null;
-  return { attemptId, ...ids(), entry: pageEntry, device: device() };
+  const { visitorId, sessionId } = ids();
+  // Without consent the submission must not be linkable to the anonymous funnel events of the same form view.
+  return { attemptId: visitorId ? attemptId : null, visitorId, sessionId, entry: pageEntry, device: device() };
 }
