@@ -65,7 +65,7 @@ export function ButtonLink({ button, variant = "primary", size = "md", arrow, cl
     );
   }
   return (
-    <Link href={button.href} className={classes} onClick={onClick} aria-current={current ? "page" : undefined}>
+    <Link prefetch={false} href={button.href} className={classes} onClick={onClick} aria-current={current ? "page" : undefined}>
       {content}
     </Link>
   );

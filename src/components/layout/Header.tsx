@@ -133,7 +133,7 @@ export function Header({ siteName, logo, links = [], loginButton, cta, skipLinkL
         )}
       >
         <Container className="flex h-[var(--header-h)] items-center justify-between gap-6">
-          <Link href="/" onClick={onLogoClick} aria-label={`${siteName} ana sayfa`} className="-my-1.5 shrink-0 rounded-md py-1.5">
+          <Link prefetch={false} href="/" onClick={onLogoClick} aria-label={`${siteName} ana sayfa`} className="-my-1.5 shrink-0 rounded-md py-1.5">
             <Wordmark siteName={siteName} logo={logo} priority />
           </Link>
 
@@ -142,6 +142,7 @@ export function Header({ siteName, logo, links = [], loginButton, cta, skipLinkL
               {links.map((item) => (
                 <li key={item.href}>
                   <Link
+                    prefetch={false}
                     href={item.href}
                     target={item.openInNewTab ? "_blank" : undefined}
                     aria-current={isActive(item.href) ? "page" : undefined}
@@ -188,6 +189,7 @@ export function Header({ siteName, logo, links = [], loginButton, cta, skipLinkL
                 {links.map((item) => (
                   <li key={item.href} className="border-b border-line">
                     <Link
+                      prefetch={false}
                       href={item.href}
                       target={item.openInNewTab ? "_blank" : undefined}
                       aria-current={isActive(item.href) ? "page" : undefined}
